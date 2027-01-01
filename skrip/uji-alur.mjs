@@ -1,0 +1,183 @@
+// Uji alur di browser sungguhan dengan data asli di laptop (npm run uji:alur). Tidak jalan di CI karena datanya tidak ada di repo.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright-core';
+import { createServer } from 'vite';
+import { slug } from '../src/inti/gym.ts';
+
+const akar = fileURLToPath(new URL('..', import.meta.url));
+const fSeed = fileURLToPath(new URL('../data-pribadi/seed.json', import.meta.url));
+const seed = JSON.parse(readFileSync(fSeed, 'utf8'));
+const server = await createServer({ root: akar, logLevel: 'silent', server: { port: 5299, strictPort: false } });
+await server.listen();
+const dasar = server.resolvedUrls.local[0];
+const browser = await chromium.launch({ channel: 'msedge' });
+const HP = { width: 390, height: 844 };
+const jum = (p, l) => p.locator(l).count();
+const fokus = (p) => p.evaluate(() => document.activeElement?.textContent?.trim().slice(0, 40) || document.activeElement?.ariaLabel);
+
+const ALUR = {
+  'hari ini: isi lari, evaluasi, galat, batal': ['?hari=2027-01-05#/', async (p) => {
+    await p.getByLabel('Lari selesai').check();
+    await p.getByLabel('Km', { exact: true }).fill('4,2');
+    await p.getByLabel('Durasi').fill('abc'); await p.getByLabel('HR rata-rata').click();
+    await p.locator('.isian-galat').waitFor(); assert.match(await p.locator('.isian-galat').textContent(), /42:30/);
+    await p.getByLabel('Durasi').fill('36,5'); await p.getByLabel('HR rata-rata').fill('150'); await p.keyboard.press('Enter');
+    assert.equal(await p.getByLabel('Durasi').inputValue(), '36:30'); assert.equal(await jum(p, '.isian-galat'), 0);
+    await p.getByText('Pace kamu 8:41 per km').waitFor(); await p.locator('.evaluasi.nada-baik').waitFor();
+    await p.getByLabel('Nyeri, 0–10').fill('5'); await p.keyboard.press('Tab');
+    await p.locator('.evaluasi.nada-bahaya a').click(); await p.waitForURL(/#\/panduan\/.*nyeri/);
+    assert.match(await fokus(p), /nyeri/i);
+    await p.goBack(); await p.getByLabel('Lari selesai').uncheck(); assert.equal(await p.getByLabel('Lari selesai').isChecked(), false);
+    assert.equal(await p.getByLabel('Km', { exact: true }).inputValue(), '4,2');
+    await p.getByLabel('RPE, 1–10').fill('11'); await p.keyboard.press('Tab'); await p.getByText('Isi antara 1 dan 10.').waitFor();
+  }],
+  'ketikan tersimpan saat pindah layar tanpa keluar dari isian': ['?hari=2027-01-05#/', async (p) => {
+    await p.getByRole('textbox', { name: 'Catatan' }).fill('uji'); await p.evaluate(() => { location.hash = '#/race'; }); await p.locator('.race-kepala').waitFor();
+    await p.goBack(); assert.equal(await p.getByRole('textbox', { name: 'Catatan' }).inputValue(), 'uji');
+  }],
+  'senin: timbang dan tautan mobilitas': ['?hari=2027-01-04#/', async (p) => {
+    await p.getByLabel('Berat, kg').fill('70,4'); await p.keyboard.press('Enter');
+    await p.locator('.angka-utama dd', { hasText: '70,4' }).waitFor();
+    await p.getByRole('link', { name: 'Mobilitas Senin' }).click(); await p.waitForURL(/mobilitas/);
+  }],
+  'rabu di gym mengganti daftar gerakan': ['?hari=2027-01-06#/', async (p) => {
+    const nama = () => p.locator('.gerakan .nama').allTextContents();
+    const rumah = await nama(); await p.getByRole('radio', { name: 'Gym, Rp15.000' }).check();
+    assert.deepEqual(await nama(), seed.program.rabuGym.tabel.map((b) => b.gerakan)); assert.notDeepEqual(await nama(), rumah);
+    await p.getByRole('radio', { name: 'Rumah' }).check(); assert.deepEqual(await nama(), rumah);
+  }],
+  'rencana: cari, saring, buka hari, ubah jadwal, kembalikan': ['?hari=2027-01-02#/rencana', async (p) => {
+    assert.equal(await jum(p, '.pekan li'), 365);
+    await p.getByLabel('Fase').selectOption('1 Fondasi'); await p.getByLabel('Jenis').selectOption('Long run');
+    const n = await jum(p, '.pekan li'); assert.equal(n, seed.rencana.filter((h) => h.fase === '1 Fondasi' && h.jenis === 'Long run').length);
+    await p.getByLabel(/Cari sesi/).fill('zzz'); await p.locator('.keadaan-kosong').waitFor();
+    await p.getByRole('button', { name: 'Ke hari ini' }).click(); assert.equal(await jum(p, '.pekan li'), 365);
+    await p.waitForFunction(() => document.activeElement?.id === 'h-2027-01-02'); await p.keyboard.press('Enter');
+    await p.locator('dialog[open]').waitFor(); assert.equal(await fokus(p), seed.rencana[1].sesi);
+    const d = p.locator('dialog'); await d.getByRole('button', { name: 'Ubah jadwal' }).click();
+    await d.getByLabel('Nama sesi').fill('Sesi uji'); await d.getByLabel('Target km').fill('3'); await p.keyboard.press('Tab');
+    await d.getByText('3 km', { exact: true }).waitFor(); await d.getByLabel('Lari selesai').waitFor();
+    await d.getByRole('radio', { name: 'Tarik' }).check(); assert.match(await d.locator('.gerakan .nama').first().textContent(), /\w/);
+    await d.getByRole('button', { name: 'Kembalikan rencana asli' }).click();
+    await d.getByRole('heading', { name: seed.rencana[1].sesi, exact: true }).waitFor(); assert.equal(await d.getByLabel('Lari selesai').count(), 0);
+    await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('dialog'));
+    assert.equal(await p.evaluate(() => document.activeElement?.id), 'h-2027-01-02');
+  }],
+  'mingguan: isi dari lembar minggu': ['?hari=2027-01-12#/rencana/mingguan/1', async (p) => {
+    const d = p.locator('dialog'); await d.getByLabel('Berat, kg').fill('70,3'); await d.getByLabel('HR istirahat').fill("50"); await d.getByLabel(/Refleksi/).fill('uji'); await p.keyboard.press('Tab');
+    await d.getByRole('button', { name: 'Tutup' }).click(); assert.match(await p.locator('#w-1').textContent(), /70,3 kg/);
+  }],
+  'gym: sesi penuh, jeda, sunting, hapus, ganti gerakan, selesai': ['?hari=2027-01-02#/gym/sesi', async (p) => {
+    const kepala = () => p.locator('.gym h1').textContent(); const awal = await kepala();
+    await p.getByRole('button', { name: 'Tambah beban' }).click(); const beban = (await p.locator('.setelan output').first().textContent()).replace('kg', '');
+    await p.getByRole('button', { name: 'Set 1 selesai' }).click(); await p.getByRole('timer').waitFor();
+    await p.getByRole('button', { name: 'Tambah istirahat 15 detik' }).click(); assert.match(await p.getByRole('timer').textContent(), /^1:(30|29)$/);
+    await p.reload(); await p.getByRole('timer').waitFor(); await p.getByRole('button', { name: 'Lewati' }).click();
+    await p.getByRole('button', { name: 'Set 1 selesai' }).click(); await p.getByRole('button', { name: 'Lewati' }).click();
+    await p.getByRole('button', { name: /Ubah set 1/ }).click(); await p.getByRole('button', { name: 'Kurangi repetisi' }).click(); await p.getByRole('button', { name: 'Simpan set 1' }).click();
+    assert.match(await p.locator('.gym-set').textContent(), /× 9/);
+    await p.getByRole('button', { name: /Ubah set 1/ }).click(); await p.getByRole('button', { name: 'Hapus set 1' }).click(); await p.getByRole('button', { name: 'Set 1 selesai' }).waitFor();
+    assert.ok(beban);
+    await p.getByRole('button', { name: 'Alat dipakai orang' }).click(); const g = p.locator('dialog .daftar button').first(); const baru = (await g.locator('.nama').evaluate((e) => e.firstChild.textContent)); await g.click();
+    assert.equal(await kepala(), baru); assert.notEqual(baru, awal); await p.getByText(`Ganti dari ${awal}`).waitFor();
+    await p.getByRole('button', { name: 'Cara' }).click(); await p.locator('dialog .kamus-isi').waitFor(); await p.keyboard.press('Escape');
+    for (let i = 0; i < 60; i++) {
+      if (await p.getByRole('button', { name: 'Selesaikan sesi' }).count()) break;
+      await p.locator('.gym-kendali .tombol').last().click();
+    }
+    await p.getByRole('button', { name: 'Selesaikan sesi' }).click(); await p.waitForURL(/#\/$/);
+    assert.equal(await p.getByLabel('Gym selesai').isChecked(), true); assert.equal(await jum(p, '.gerakan .hasil'), await jum(p, '.gerakan li'));
+    await p.goto(p.url().replace(/#.*/, '#/gym')); assert.match(await p.locator('.daftar').first().textContent(), /Belum ada catatan/);
+  }],
+  'gym: geser pindah gerakan, tautan gerakan, alamat salah': ['?hari=2027-01-02#/gym/sesi/2027-01-02/3', async (p) => {
+    await p.getByText('3/', { exact: false }).first().waitFor();
+    const geser = (dari, ke) => p.evaluate(([a, b]) => { const e = document.querySelector('.gym-isi'); const t = (x) => new Touch({ identifier: 1, target: e, clientX: x, clientY: 200 }); e.dispatchEvent(new TouchEvent('touchstart', { touches: [t(a)], changedTouches: [t(a)], bubbles: true })); e.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [t(b)], bubbles: true })); }, [dari, ke]);
+    await geser(300, 100); await p.getByLabel('Gerakan 4 dari').waitFor(); await geser(100, 300); await p.getByLabel('Gerakan 3 dari').waitFor();
+    await p.evaluate(() => { location.hash = '#/gym/sesi/2027-01-04'; }); await p.waitForURL(/#\/gym$/);
+  }],
+  'pengaturan mengalir ke zona, split, dan tema': ['?hari=2027-01-02#/pengaturan', async (p) => {
+    await p.getByLabel('HR maksimal').fill('190'); await p.getByLabel('Target marathon').fill('4:45:00'); await p.keyboard.press('Enter');
+    await p.getByRole('radio', { name: 'Gelap' }).check(); assert.equal(await p.evaluate(() => document.documentElement.dataset.tema), 'gelap');
+    await p.evaluate(() => { location.hash = '#/progres/lari'; }); await p.getByText('HR maksimal 190').waitFor();
+    await p.evaluate(() => { location.hash = '#/race'; }); await p.getByText('Ikut target utama 4:45:00').waitFor();
+    await p.getByLabel('Ikut').first().check(); const c = p.locator('.checklist .centang input').first(); await c.check(); await p.getByText('1 dari 9 siap').waitFor();
+    await p.reload(); assert.equal(await p.evaluate(() => document.documentElement.dataset.tema), 'gelap');
+  }],
+  'tes lari mengubah pace dan checkpoint': ['?hari=2027-04-01#/progres/lari', async (p) => {
+    const b = p.locator('.tes > li').nth(1); const lama = await b.locator('.fakta').textContent();
+    await b.getByLabel('Hasil').fill('28:00'); await p.keyboard.press('Enter'); assert.notEqual(await b.locator('.fakta').textContent(), lama);
+    await p.evaluate(() => { location.hash = '#/race'; }); await p.getByText('Hasil kamu 28:00').waitFor();
+  }],
+  'strava: 295 aktivitas, saring, cari': ['?hari=2027-01-02#/progres/strava', async (p) => {
+    await p.getByText('295 aktivitas', { exact: true }).waitFor(); await p.getByLabel('Dihitung').selectOption('tidak'); await p.getByText('21 aktivitas', { exact: true }).waitFor();
+    assert.equal(await jum(p, '.aktivitas a[target=_blank]'), 21); await p.getByLabel('Jenis').selectOption('Lari'); await p.getByLabel('Dihitung').selectOption('ya');
+    await p.getByLabel('Tahun').selectOption('2025'); await p.getByText('137 aktivitas', { exact: true }).waitFor();
+    for (let i = 0; i < 3; i++) await p.getByRole('button', { name: /Tampilkan/ }).click(); assert.equal(await jum(p, '.aktivitas li'), 137);
+  }],
+  'panduan dan kamus bisa dicari': ['?hari=2027-01-02#/panduan', async (p) => {
+    assert.equal(await jum(p, '.temuan dt'), 62); await p.getByLabel('Cari di panduan').fill('nyeri'); assert.ok(await jum(p, '.temuan dt') < 20);
+    await p.evaluate(() => { location.hash = '#/gym/kamus'; }); await p.getByText('46 gerakan').waitFor(); await p.getByLabel(/Cari gerakan/).fill('hamstring');
+    await p.locator('.daftar a').first().click(); await p.locator('dialog .kamus-isi').waitFor();
+  }],
+  'impor: berkas salah, berkas rusak, lalu benar': ['?isi=kosong&hari=2027-01-02#/', async (p) => {
+    const f = p.locator('input[type=file]');
+    await f.setInputFiles({ name: 'a.json', mimeType: 'application/json', buffer: Buffer.from('{') }); await p.getByRole('alert').waitFor();
+    const rusak = structuredClone(seed); rusak.rencana[10].km = 99;
+    await f.setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(rusak)) }); await p.getByText(/tidak cocok, jadi berkas ini tidak diimpor/).waitFor();
+    assert.equal(await p.getByRole('button', { name: 'Impor isi rencana' }).count(), 0); await p.getByRole('button', { name: 'Pilih berkas lain' }).click();
+    await f.setInputFiles(fSeed); await p.getByText('58 angka kontrol cocok.').waitFor(); await p.getByRole('button', { name: 'Impor isi rencana' }).click(); await p.locator('.hari').waitFor();
+  }],
+  'cadangan: unduh, tolak berkas asing, pulihkan': ['?hari=2027-01-05#/', async (p) => {
+    await p.getByLabel('Km', { exact: true }).fill('4'); await p.keyboard.press('Enter'); await p.evaluate(() => { location.hash = '#/pengaturan'; });
+    const [u] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Unduh cadangan' }).click()]);
+    const isi = JSON.parse(readFileSync(await u.path(), 'utf8')); assert.equal(isi.catatan['hari-2027-01-05'].km, 4);
+    const f = p.locator('input[type=file]').first(); await f.setInputFiles(fSeed); await p.getByText(/bukan cadangan catatan/).waitFor();
+    isi.catatan['hari-2027-01-05'].km = 7; await f.setInputFiles({ name: 'c.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(isi)) });
+    await p.getByRole('button', { name: /Pulihkan \d+ catatan/ }).click(); await p.evaluate(() => { location.hash = '#/'; }); assert.equal(await p.getByLabel('Km', { exact: true }).inputValue(), '7');
+  }],
+  'cakupan: setiap teks di seed muncul di salah satu layar': ['?hari=2027-01-02#/', async (p) => {
+    const rata = (t) => String(t).replace(/\s+/g, ' ').replace(/ ?× ?/g, '×').trim(); const potongan = []; const tautan = new Set();
+    const ke = async (r, h = p) => { await h.evaluate((x) => { location.hash = x; }, r); await h.evaluate(() => new Promise((f) => requestAnimationFrame(() => requestAnimationFrame(f)))); };
+    const baca = async (pilih = 'body', h = p) => { const t = await h.evaluate((q) => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); const e = document.querySelector(q); return e.innerText + ' ' + [...e.querySelectorAll('input,textarea')].map((i) => i.value).join(' '); }, pilih); potongan.push(rata(t)); };
+    for (const r of ['#/', '#/rencana', '#/rencana/mingguan', '#/gym', '#/gym/program', '#/gym/kamus', '#/progres', '#/progres/lari', '#/race', '#/panduan', '#/pengaturan']) { await ke(r); await baca(); }
+    await ke('#/progres/strava'); await p.getByText('295 aktivitas', { exact: true }).waitFor(); while (await p.getByRole('button', { name: /Tampilkan/ }).count()) await p.getByRole('button', { name: /Tampilkan/ }).click(); await baca();
+    for (const l of await p.locator('.aktivitas a').evaluateAll((a) => a.map((x) => x.href))) tautan.add(l);
+    const lembar = [...seed.rencana.map((h) => `#/rencana/${h.tanggal}`), ...seed.kamus.map((k) => `#/gym/kamus/${slug(k.gerakan)}`)]; const alamat = p.url().replace(/#.*/, '#/');
+    await Promise.all(Array.from({ length: 3 }, async () => { const h = await p.context().newPage(); await h.goto(alamat); await h.locator('.hari').waitFor(); for (let r; (r = lembar.pop()); ) { await ke(r, h); await baca('dialog', h); } }));
+    // Kolom gerakan di rencana sudah dicocokkan satu-satu dengan log gym oleh angka kontrol.
+    // Bentuk yang memang ditulis lain di layar: tanggal, kode, dan kalimat yang dijelaskan di docs/CAKUPAN.md.
+    const LEWAT = new Set(['versi', 'kontrol', 'tanggal', 'waktu', 'mulai', 'kunci', 'slug', 'zonaPace', 'zonaHR', 'link', 'targetPace', 'targetHR']);
+    const semua = potongan.join(' '); const hilang = []; const telusur = (x, jalur) => {
+      if (typeof x === 'string') { const t = rata(x); if (t.length > 2 && !semua.includes(t)) hilang.push(`${jalur}: ${t.slice(0, 50)}`); }
+      else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) if (!LEWAT.has(k) && !(k === 'gerakan' && /^\.rencana\.\d+$/.test(jalur))) telusur(v, `${jalur}.${k}`);
+    };
+    const s = structuredClone(seed); delete s.makan.judul; delete s.makan.keterangan.berat; delete s.makan.keterangan.targetBerat;
+    telusur(s, ''); assert.equal(seed.strava.filter((a) => !tautan.has(a.link)).length, 0);
+    assert.equal([...new Set(hilang)].slice(0, 40).join('\n     '), '');
+  }],
+  'menu dan navigasi lewat keyboard': ['?hari=2027-01-02#/', async (p) => {
+    await p.getByRole('button', { name: 'Menu' }).focus(); await p.keyboard.press('Enter'); await p.locator('.menu-isi').waitFor(); await p.keyboard.press('Escape'); assert.equal(await jum(p, '.menu-isi'), 0);
+    assert.equal(await p.evaluate(() => document.activeElement?.ariaLabel), 'Menu');
+    await p.getByRole('link', { name: 'Race' }).focus(); await p.keyboard.press('Enter'); await p.locator('.race-kepala').waitFor(); assert.match(await fokus(p), /Marathon/); assert.match(await p.title(), /^Race/);
+    for (const r of ['#/apa', '#/rencana/2026-01-01', '#/gym/kamus/tidak-ada', '#/progres/%']) { await p.evaluate((x) => { location.hash = x; }, r); await p.locator('h1').waitFor(); }
+  }],
+};
+
+const pilih = process.argv[2] && new RegExp(process.argv[2]);
+const antre = Object.entries(ALUR).filter(([n]) => !pilih || pilih.test(n)); const hasil = [];
+// Halaman pertama dibuka sendiri dulu, supaya Vite selesai menyiapkan modul sebelum yang lain berebut.
+const pemanas = await browser.newPage(); await pemanas.goto(`${dasar}?hari=2027-01-02#/`); await pemanas.locator('.hari').waitFor(); await pemanas.close();
+await Promise.all(Array.from({ length: 5 }, async () => {
+  for (let a; (a = antre.shift()); ) {
+    const [nama, [url, f]] = a; const ctx = await browser.newContext({ viewport: HP, locale: 'id-ID', timezoneId: 'Asia/Jakarta', hasTouch: true });
+    const p = await ctx.newPage(); p.setDefaultTimeout(6000); const galat = []; p.on('pageerror', (e) => galat.push(e.message)); p.on('console', (m) => m.type() === 'error' && galat.push(m.text()));
+    try { await p.goto(dasar + url); await p.locator('h1').first().waitFor(); await f(p); assert.deepEqual(galat, []); hasil.push([true, nama]); } catch (e) { hasil.push([false, nama, String(e.stack).split('\n').filter((b) => !b.includes('node_modules')).slice(0, 9).join('\n     ')]); }
+    await ctx.close();
+  }
+}));
+await browser.close(); await server.close();
+for (const [ok, n, g] of hasil) console.log(ok ? '  lolos ' : '  GAGAL ', n, g ? `\n     ${g}` : '');
+console.log(`${hasil.filter((h) => h[0]).length} dari ${hasil.length} alur lolos`);
+process.exit(hasil.every((h) => h[0]) ? 0 : 1);

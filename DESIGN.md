@@ -42,7 +42,7 @@ Satu keluarga: **Archivo** 400, 500, 600 (OFL, di-host sendiri, disubset, ±16 K
 | `--huruf-isi` | 16 | 16 | isi |
 | `--huruf-sub` | 20 | 20 | judul bagian |
 | `--huruf-nilai` | 28 | 28 | target lari, isian |
-| `--huruf-gerakan` | 34 | 52 | nama gerakan di mode gym |
+| `--huruf-gerakan` | 34 | 52 | nama gerakan di mode gym, judul halaman |
 | `--huruf-judul` | 40 | 72 | sesi hari ini |
 | `--huruf-angka` | 48 | 56 | angka utama |
 | `--huruf-angka-gym` | 64 | 64 | beban dan repetisi |
@@ -54,6 +54,8 @@ Tebal 600 untuk angka dan judul, 500 untuk nama dan tombol sekunder, 400 untuk s
 
 - Jarak kelipatan 4 (`--j1` sampai `--j8`). Antarbagian `--j7`, di dalam bagian `--j3` sampai `--j5`.
 - Pemisah adalah jarak dan garis 1 px. Tidak ada kartu. Permukaan (`--permukaan`) hanya untuk satu lapis: pilihan aktif, sheet, dan menu.
+- Lembar detail naik dari bawah di HP dan menjadi panel kanan selebar `--lebar-lembar` mulai 768 px. Di belakangnya lapisan redup `--tirai`.
+- Tabel mengikuti lebar tempatnya: di bawah 42rem tiap baris menjadi blok berlabel, jadi tidak ada geser ke samping.
 - Radius 12 px untuk semua tombol dan permukaan, 8 px untuk kotak centang. Tanpa bayangan.
 - Titik ubah: 48rem (768) dan 70rem (1120). Di bawah 70rem navigasinya bilah bawah, di atasnya rel kiri.
 - Target sentuh minimal 44 px, 56 px di mode gym. Tombol −/+ 72 px.

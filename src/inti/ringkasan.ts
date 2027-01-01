@@ -4,10 +4,14 @@ import { selisihHari, tambahHari } from './waktu.ts';
 
 export const TANGGAL_RACE = '2027-11-14';
 type PerHari = Record<string, CatatanHari | undefined>;
+/** Sesi tambahan (bukan dari rencana asli) dihitung kalau dikerjakan, tapi tidak pernah menambah jadwal. */
+type Hari = HariRencana & { lariTambahan?: boolean; gymTambahan?: boolean };
 type PerMinggu = Record<number, CatatanMinggu | undefined>;
 
-const sesi = (h: HariRencana) => Number(h.lari) + Number(h.gym);
-const centang = (h: HariRencana, c: PerHari) =>
+const gymTerjadwal = (h: Hari) => h.gym && !h.gymTambahan;
+const sesi = (h: Hari) => Number(h.lari && !h.lariTambahan) + Number(gymTerjadwal(h));
+const bagian = (selesai: number, jadwal: number) => Math.min(1, selesai / jadwal);
+const centang = (h: Hari, c: PerHari) =>
   Number(h.lari && !!c[h.tanggal]?.lari) + Number(h.gym && !!c[h.tanggal]?.gym);
 const maks = (x: number[]) => x.reduce((a, b) => Math.max(a, b), 0);
 
@@ -15,20 +19,20 @@ export interface RingkasanMinggu {
   minggu: number; kmTarget: number; kmAktual: number; gymTarget: number; gymSelesai: number; kepatuhan: number | null;
   longRunTarget: number; longRunAktual: number; hrEasy: number | null; streak: number | null;
 }
-export function ringkasMinggu(rencana: HariRencana[], minggu: MingguRencana[], c: PerHari, hariIni: string): RingkasanMinggu[] {
-  const per = new Map<number, HariRencana[]>();
+export function ringkasMinggu(rencana: Hari[], minggu: MingguRencana[], c: PerHari, hariIni: string): RingkasanMinggu[] {
+  const per = new Map<number, Hari[]>();
   for (const h of rencana) per.set(h.minggu, [...(per.get(h.minggu) ?? []), h]);
   let streak = 0;
   return minggu.map((m) => {
     const hari = per.get(m.minggu) ?? [];
     const target = jumlah(hari.map(sesi));
-    const kepatuhan = m.mulai > hariIni || !target ? null : jumlah(hari.map((h) => centang(h, c))) / target;
+    const kepatuhan = m.mulai > hariIni || !target ? null : bagian(jumlah(hari.map((h) => centang(h, c))), target);
     const selesai = tambahHari(m.mulai, 6) < hariIni;
     if (selesai) streak = (kepatuhan ?? 0) >= 0.8 ? streak + 1 : 0;
     return {
       minggu: m.minggu,
       kmTarget: jumlah(hari.map((h) => h.km ?? 0)), kmAktual: jumlah(hari.map((h) => c[h.tanggal]?.km ?? 0)),
-      gymTarget: hari.filter((h) => h.gym).length, gymSelesai: hari.filter((h) => h.gym && c[h.tanggal]?.gym).length,
+      gymTarget: hari.filter(gymTerjadwal).length, gymSelesai: hari.filter((h) => h.gym && c[h.tanggal]?.gym).length,
       kepatuhan,
       longRunTarget: maks(hari.map((h) => h.km ?? 0)), longRunAktual: maks(hari.map((h) => c[h.tanggal]?.km ?? 0)),
       hrEasy: rataRata(hari.filter((h) => h.jenis === 'Easy').map((h) => c[h.tanggal]?.hr ?? 0).filter((x) => x > 0)),
@@ -38,7 +42,7 @@ export function ringkasMinggu(rencana: HariRencana[], minggu: MingguRencana[], c
 }
 
 export interface RingkasanBulan { bulan: number; kmAktual: number; kmTarget: number; gymSelesai: number; gymTarget: number; kepatuhan: number | null }
-export function ringkasBulan(rencana: HariRencana[], c: PerHari, hariIni: string): RingkasanBulan[] {
+export function ringkasBulan(rencana: Hari[], c: PerHari, hariIni: string): RingkasanBulan[] {
   return Array.from({ length: 12 }, (_, i) => {
     const hari = rencana.filter((h) => Number(h.tanggal.slice(5, 7)) === i + 1);
     const sampai = hari.filter((h) => h.tanggal <= hariIni);
@@ -46,8 +50,8 @@ export function ringkasBulan(rencana: HariRencana[], c: PerHari, hariIni: string
     return {
       bulan: i + 1,
       kmAktual: jumlah(hari.map((h) => c[h.tanggal]?.km ?? 0)), kmTarget: jumlah(hari.map((h) => h.km ?? 0)),
-      gymSelesai: hari.filter((h) => h.gym && c[h.tanggal]?.gym).length, gymTarget: hari.filter((h) => h.gym).length,
-      kepatuhan: jadwal ? jumlah(sampai.map((h) => centang(h, c))) / jadwal : null,
+      gymSelesai: hari.filter((h) => h.gym && c[h.tanggal]?.gym).length, gymTarget: hari.filter(gymTerjadwal).length,
+      kepatuhan: jadwal ? bagian(jumlah(sampai.map((h) => centang(h, c))), jadwal) : null,
     };
   });
 }
@@ -62,7 +66,7 @@ export interface Dasbor {
   hariMenujuRace: number; beratTerakhir: number | null; targetBeratMingguIni: number | null; fase: string;
   kepatuhan: number | null; kmTahunIni: number; kmRencana: number; sesiGymSelesai: number; sesiGymTotal: number;
 }
-export function dasbor(rencana: HariRencana[], minggu: MingguRencana[], c: PerHari, cm: PerMinggu, hariIni: string): Dasbor {
+export function dasbor(rencana: Hari[], minggu: MingguRencana[], c: PerHari, cm: PerMinggu, hariIni: string): Dasbor {
   const jadwal = jumlah(rencana.filter((h) => h.tanggal < hariIni).map(sesi));
   const selesai = jumlah(rencana.filter((h) => h.tanggal <= hariIni).map((h) => centang(h, c)));
   return {
@@ -70,8 +74,8 @@ export function dasbor(rencana: HariRencana[], minggu: MingguRencana[], c: PerHa
     beratTerakhir: beratTerakhir(minggu, cm),
     targetBeratMingguIni: mingguBerjalan(minggu, hariIni)?.targetBerat ?? null,
     fase: rencana.find((h) => h.tanggal === hariIni)?.fase ?? 'Selesai',
-    kepatuhan: jadwal ? Math.min(1, selesai / jadwal) : null,
+    kepatuhan: jadwal ? bagian(selesai, jadwal) : null,
     kmTahunIni: jumlah(rencana.map((h) => c[h.tanggal]?.km ?? 0)), kmRencana: jumlah(rencana.map((h) => h.km ?? 0)),
-    sesiGymSelesai: rencana.filter((h) => h.gym && c[h.tanggal]?.gym).length, sesiGymTotal: rencana.filter((h) => h.gym).length,
+    sesiGymSelesai: rencana.filter((h) => h.gym && c[h.tanggal]?.gym).length, sesiGymTotal: rencana.filter(gymTerjadwal).length,
   };
 }

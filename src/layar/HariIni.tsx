@@ -1,96 +1,64 @@
 import { useState } from 'react';
-import { Ikon } from '../komponen/Ikon.tsx';
+import { CatatanGym, CatatanLari, CatatanMingguan, DaftarGerakan, kePanduan, persen, PilihRabu, TargetLari, UbahJadwal } from '../komponen/Hari.tsx';
+import { Kepala } from '../komponen/Kepala.tsx';
+import { Lembar } from '../komponen/Lembar.tsx';
 import { Profil } from '../komponen/Profil.tsx';
 import { angka, angkaTetap } from '../inti/angka.ts';
-import { nadaEvaluasi } from '../inti/evaluasi.ts';
 import type { Seed } from '../inti/jenis.ts';
-import type { Catatan, GerakanLengkap, Turunan } from '../inti/turunan.ts';
-import { BULAN, bulanDari, formatDurasi, formatPace, tanggalPendek } from '../inti/waktu.ts';
+import type { Catatan, Turunan } from '../inti/turunan.ts';
+import { BULAN, bulanDari, namaHari, tanggalPendek, tanggalPanjang } from '../inti/waktu.ts';
 
-export const teksTarget = (t: string) => t.replace('×', ' × ');
-export const teksBeban = (s: GerakanLengkap['saran']) => (s === 'badan' ? 'badan' : `${angka(s, 2)} kg`);
-const persen = (x: number | null) => (x === null ? '–' : `${Math.floor(x * 100 + 0.5)}%`);
+export interface PropsLayar { seed: Seed; t: Turunan; catatan: Catatan }
 
-function Centang({ teks, lari, awal }: { teks: string; lari?: boolean; awal: boolean }) {
-  const [nilai, setNilai] = useState(awal);
-  return (
-    <label className={`centang ${lari ? 'untuk-lari' : ''}`}>
-      <input type="checkbox" checked={nilai} onChange={(e) => setNilai(e.target.checked)} />
-      <span className="kotak"><Ikon nama="cek" ukuran={20} /></span>
-      {teks}
-    </label>
-  );
-}
-
-export function HariIni({ seed, t, catatan }: { seed: Seed; t: Turunan; catatan: Catatan }) {
-  const i = Math.max(0, t.hari.findIndex((h) => h.tanggal === t.hariIni));
+export function HariIni({ seed, t, catatan }: PropsLayar) {
+  const [ubah, setUbah] = useState(false);
+  const urut = t.hari.findIndex((h) => h.tanggal === t.hariIni);
+  const i = urut >= 0 ? urut : t.hariIni < t.hari[0]!.tanggal ? 0 : t.hari.length - 1;
   const h = t.hari[i]!;
   const isi = catatan.hari[h.tanggal] ?? {};
   const gerakan = t.gym.get(h.tanggal) ?? [];
   const d = t.dasbor;
   const kini = t.minggu.find((m) => m.minggu === h.minggu)!;
+  const nama = namaHari(h.tanggal);
 
   return (
     <>
-      <header className="kepala">
-        <time dateTime={h.tanggal}>{tanggalPendek(h.tanggal)}</time>
-        <span className="sisa redup">{d.hariMenujuRace} hari lagi</span>
-        <button type="button" aria-label="Menu: Panduan dan Pengaturan"><Ikon nama="menu" /></button>
-      </header>
-
+      <Kepala t={t} />
       <div className="hari">
         <section className="hari-judul">
-          <h1>{h.sesi}</h1>
+          <h1 tabIndex={-1}>{h.sesi}</h1>
           <p>{h.detail}</p>
           {h.info && <p className="hari-info">{h.info}</p>}
-          {h.lari && (
-            <dl className="target-lari">
-              {h.km !== null && <div><dt>Jarak</dt><dd>{angka(h.km)} km</dd></div>}
-              {h.targetPace && <div><dt>Pace, perkiraan</dt><dd>{h.targetPace}</dd></div>}
-              {h.targetHR && <div><dt>Target HR</dt><dd>{h.targetHR}</dd></div>}
-            </dl>
-          )}
+          <TargetLari h={h} />
+          <p className="hari-tautan">
+            <button type="button" className="tautan" onClick={() => setUbah(true)}>{h.diubah ? 'Jadwal diubah' : 'Ubah jadwal'}</button>
+            {nama === 'Senin' && <a className="tautan" href={kePanduan(seed, /mobilitas/i)}>Mobilitas Senin</a>}
+          </p>
         </section>
+
+        {nama === 'Senin' && <section className="hari-minggu" aria-labelledby="jm"><h2 className="subjudul" id="jm">Timbang pagi ini</h2><CatatanMingguan key={h.minggu} minggu={h.minggu} isi={catatan.minggu[h.minggu] ?? {}} apa="timbang" /></section>}
 
         <section className="hari-profil" aria-label="Setahun latihan"><Profil key={h.tanggal} minggu={t.minggu} kini={kini.minggu} /></section>
 
         {h.lari && (
           <section className="hari-lari" aria-labelledby="jl">
             <h2 className="subjudul" id="jl">Catatan lari</h2>
-            <Centang teks="Lari selesai" lari awal={!!isi.lari} />
-            <div className="isian">
-              <label>Km<input inputMode="decimal" defaultValue={isi.km ? angka(isi.km, 2) : ''} placeholder="0" /></label>
-              <label>Durasi<input inputMode="text" defaultValue={isi.durasiDetik ? formatDurasi(isi.durasiDetik) : ''} placeholder="42:30" /></label>
-              <label>HR rata-rata<input inputMode="numeric" defaultValue={isi.hr ?? ''} placeholder="0" /></label>
-              <label>RPE, 1–10<input inputMode="numeric" defaultValue={isi.rpe ?? ''} placeholder="0" /></label>
-              <label>Nyeri, 0–10<input inputMode="numeric" defaultValue={isi.nyeri ?? ''} placeholder="0" /></label>
-              <label className="lebar">Catatan<textarea defaultValue={isi.catatan ?? ''} /></label>
-            </div>
-            {h.paceAktual && <p className="redup" style={{ marginTop: 'var(--j4)' }}>Pace kamu {formatPace(h.paceAktual)} per km</p>}
-            {h.evaluasi && <p className={`evaluasi nada-${nadaEvaluasi(h.evaluasi)}`}>{h.evaluasi}</p>}
+            <CatatanLari key={h.tanggal} h={h} isi={isi} seed={seed} />
           </section>
         )}
 
         {gerakan.length > 0 && (
           <section className="hari-gerakan" aria-labelledby="jg">
             <div className="bagian-kepala"><h2 className="subjudul" id="jg">Gerakan hari ini</h2><span className="redup kecil">Saran beban</span></div>
-            <ul className="gerakan">
-              {gerakan.map((g) => (
-                <li key={g.gerakan}>
-                  <span className="nama">{g.gerakan}</span><span className="alat">{g.alat}</span>
-                  <span className="redup">{teksTarget(g.target)}</span><span className="beban">{teksBeban(g.saran)}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="perkiraan redup kecil">{seed.program.aturan[1]!.replace(/^\d+\.\s*/, '')}</p>
+            <PilihRabu h={h} isi={isi} seed={seed} />
+            <DaftarGerakan gerakan={gerakan} tanggal={h.tanggal} seed={seed} />
           </section>
         )}
 
         {h.gym && (
           <section className="hari-aksi" aria-label="Sesi gym">
-            <a className="tombol" href="#/gym/sesi">Mulai sesi gym</a>
-            <Centang teks="Gym selesai" awal={!!isi.gym} />
-            {!h.lari && h.evaluasi && <p className={`evaluasi nada-${nadaEvaluasi(h.evaluasi)}`}>{h.evaluasi}</p>}
+            <a className="tombol" href={`#/gym/sesi/${h.tanggal}`}>{gerakan.some((g) => g.catatan?.rep) ? 'Lanjutkan sesi gym' : 'Mulai sesi gym'}</a>
+            <CatatanGym key={h.tanggal} h={h} isi={isi} seed={seed} />
           </section>
         )}
 
@@ -100,8 +68,10 @@ export function HariIni({ seed, t, catatan }: { seed: Seed; t: Turunan; catatan:
             <div><dt>dari {d.sesiGymTotal} sesi gym</dt><dd>{d.sesiGymSelesai}</dd></div>
             <div><dt>dari {angka(d.kmRencana, 0)} km lari</dt><dd className="lari">{angka(d.kmTahunIni, 0)}<small>km</small></dd></div>
           </dl>
-          <p className="redup kecil" style={{ marginTop: 'var(--j3)' }}>Kepatuhan {persen(d.kepatuhan)}, target 85%. Fase {d.fase.slice(2)}.</p>
+          <p className="redup kecil di-bawah">Kepatuhan {persen(d.kepatuhan)}, target 85%. Fase {d.fase.replace(/^\d /, '')}. {kini.streak ? `${kini.streak} minggu beruntun di atas 80%. ` : ''}<a className="tautan" href={`#/rencana/mingguan/${h.minggu}`}>Catatan minggu {h.minggu}</a></p>
         </section>
+
+        {nama === 'Minggu' && <section className="hari-minggu hari-refleksi" aria-labelledby="jm"><h2 className="subjudul" id="jm">Tutup minggu {h.minggu}</h2><CatatanMingguan key={h.minggu} minggu={h.minggu} isi={catatan.minggu[h.minggu] ?? {}} apa="refleksi" /></section>}
 
         <section className="hari-tujuh" aria-labelledby="jt">
           <div className="bagian-kepala"><h2 className="subjudul" id="jt">Tujuh hari ke depan</h2></div>
@@ -120,22 +90,20 @@ export function HariIni({ seed, t, catatan }: { seed: Seed; t: Turunan; catatan:
         <section className="hari-bulan" aria-labelledby="jb">
           <div className="bagian-kepala"><h2 className="subjudul" id="jb">Per bulan</h2></div>
           <table className="bulan">
-            <thead><tr><th>Bulan</th><th>Fokus</th><th className="kanan">Km</th><th className="kanan">Sesi gym</th><th className="kanan">Target berat</th><th className="kanan">Kepatuhan</th></tr></thead>
+            <thead><tr><th scope="col">Bulan</th><th scope="col">Fokus</th><th scope="col" className="kanan">Km</th><th scope="col" className="kanan">Sesi gym</th><th scope="col" className="kanan">Target berat</th><th scope="col" className="kanan">Kepatuhan</th></tr></thead>
             <tbody>
-              {t.bulan.map((b) => {
-                const target = seed.mingguan.findLast((m) => m.mulai <= (b.bulan === 12 ? '2028-01-01' : `2027-${String(b.bulan + 1).padStart(2, '0')}-01`))!.targetBerat;
-                return (
-                  <tr key={b.bulan} data-kini={bulanDari(h.tanggal) === b.bulan ? 'ya' : undefined}>
-                    <th scope="row">{BULAN[b.bulan - 1]}</th><td className="fokus">{seed.fokusBulan[b.bulan - 1]}</td>
-                    <td className="kanan lari">{angka(b.kmAktual, 0)}/{angka(b.kmTarget, 0)} km</td><td className="kanan">{b.gymSelesai}/{b.gymTarget} gym</td>
-                    <td className="kanan pelengkap">{angkaTetap(target)} kg</td><td className="kanan pelengkap">{persen(b.kepatuhan)}</td>
-                  </tr>
-                );
-              })}
+              {t.bulan.map((b, k) => (
+                <tr key={b.bulan} data-kini={bulanDari(h.tanggal) === b.bulan ? 'ya' : undefined}>
+                  <th scope="row">{BULAN[k]}</th><td className="fokus">{seed.fokusBulan[k]}</td>
+                  <td className="kanan lari">{angka(b.kmAktual, 0)}/{angka(b.kmTarget, 0)} km</td><td className="kanan">{b.gymSelesai}/{b.gymTarget} gym</td>
+                  <td className="kanan pelengkap">{angkaTetap(t.timbangan[k]!.target)} kg</td><td className="kanan pelengkap">{persen(b.kepatuhan)}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </section>
       </div>
+      {ubah && <Lembar judul="Ubah jadwal" atas={tanggalPanjang(h.tanggal)} tutup={() => setUbah(false)}><UbahJadwal key={h.tanggal} h={h} isi={isi} seed={seed} /></Lembar>}
     </>
   );
 }

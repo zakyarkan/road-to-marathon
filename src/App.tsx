@@ -1,27 +1,63 @@
 import { useEffect, useMemo, useState } from 'react';
+import { keCatatan } from './data/bentuk.ts';
+import { useKeadaan } from './data/gudang.ts';
+import { useRute } from './data/rute.ts';
+import { pasangTema, temaTersimpan } from './data/tema.ts';
 import { Kerangka } from './komponen/Kerangka.tsx';
+import type { Tema } from './inti/jenis.ts';
+import { hitung } from './inti/turunan.ts';
+import { hariIniJakarta } from './inti/waktu.ts';
+import { Gym } from './layar/Gym.tsx';
 import { HariIni } from './layar/HariIni.tsx';
-import { ModeGym } from './layar/ModeGym.tsx';
-import { hitung, type Catatan } from './inti/turunan.ts';
-import type { Seed } from './inti/jenis.ts';
+import { Masuk, MulaiKosong } from './layar/Masuk.tsx';
+import { PintuModeGym } from './layar/ModeGym.tsx';
+import { Panduan } from './layar/Panduan.tsx';
+import { Pengaturan } from './layar/Pengaturan.tsx';
+import { Progres } from './layar/Progres.tsx';
+import { Race } from './layar/Race.tsx';
+import { Rencana } from './layar/Rencana.tsx';
 
-const bacaRute = () => location.hash.replace(/^#/, '') || '/';
+const JUDUL: Record<string, string> = { rencana: 'Rencana', gym: 'Gym', progres: 'Progres', race: 'Race', panduan: 'Panduan', pengaturan: 'Pengaturan' };
+const tanggalKini = () => (import.meta.env.DEV && new URLSearchParams(location.search).get('hari')) || hariIniJakarta();
+
+/** Tanggal ikut berganti kalau aplikasi dibiarkan terbuka melewati tengah malam. */
+function useHariIni() {
+  const [hari, setHari] = useState(tanggalKini);
+  useEffect(() => {
+    const cek = () => setHari(tanggalKini());
+    const jam = setInterval(cek, 30000);
+    document.addEventListener('visibilitychange', cek);
+    return () => { clearInterval(jam); document.removeEventListener('visibilitychange', cek); };
+  }, []);
+  return hari;
+}
 
 export function App() {
-  const [rute, setRute] = useState(bacaRute);
-  const [data, setData] = useState<{ seed: Seed; catatan: Catatan; hariIni: string } | null>(null);
-  const [galat, setGalat] = useState('');
-  useEffect(() => {
-    const ganti = () => setRute(bacaRute());
-    addEventListener('hashchange', ganti);
-    return () => removeEventListener('hashchange', ganti);
-  }, []);
-  useEffect(() => {
-    if (import.meta.env.DEV) import('./data/lokal.ts').then((m) => m.muatLokal()).then(setData, (e: Error) => setGalat(e.message));
-  }, []);
-  const t = useMemo(() => data && hitung(data.seed, data.catatan, data.hariIni), [data]);
+  const k = useKeadaan();
+  const rute = useRute();
+  const hariIni = useHariIni();
+  const catatan = useMemo(() => keCatatan(k.dok), [k.dok]);
+  const t = useMemo(() => k.isi && hitung(k.isi, catatan, hariIni), [k.isi, catatan, hariIni]);
+  const halaman = rute[0] === 'gym' && rute[1] === 'sesi' ? 'sesi' : rute[0] ?? '';
 
-  if (!data || !t) return <main className="isi"><h1 className="subjudul" style={{ paddingTop: 'var(--j7)' }}>Road to Marathon 2027</h1>{galat && <p>{galat}</p>}</main>;
-  if (rute === '/gym/sesi') return <ModeGym t={t} />;
-  return <Kerangka aktif="#/"><HariIni seed={data.seed} t={t} catatan={data.catatan} /></Kerangka>;
+  const tema = k.dok.pengaturan?.tema as Tema | undefined;
+  useEffect(() => { if (tema && tema !== temaTersimpan()) pasangTema(tema); }, [tema]);
+
+  const [lalu, setLalu] = useState<string | null>(null);
+  useEffect(() => {
+    document.title = JUDUL[halaman] ? `${JUDUL[halaman]} · Road to Marathon 2027` : 'Road to Marathon 2027';
+    // Pindah halaman mulai dari atas dan memberi tahu pembaca layar lewat judulnya. Buka lembar tidak ikut menggulir.
+    if (lalu !== null && lalu !== halaman) { scrollTo(0, 0); document.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true }); }
+    setLalu(halaman);
+  }, [halaman, lalu]);
+
+  if (k.tahap === 'keluar') return <Masuk />;
+  if (k.tahap === 'kosong') return <MulaiKosong />;
+  if (!k.isi || !t) return <main className="pintu"><h1 className="judul-halaman">Road to Marathon 2027</h1><p className={k.pesan ? 'nada-bahaya' : 'redup'} role="status">{k.pesan || 'Membuka catatan…'}</p></main>;
+
+  const p = { seed: k.isi, t, catatan };
+  if (halaman === 'sesi') return <PintuModeGym {...p} rute={rute} />;
+  const layar = halaman === 'rencana' ? <Rencana {...p} rute={rute} /> : halaman === 'gym' ? <Gym {...p} rute={rute} /> : halaman === 'progres' ? <Progres {...p} rute={rute} />
+    : halaman === 'race' ? <Race {...p} /> : halaman === 'panduan' ? <Panduan {...p} rute={rute} /> : halaman === 'pengaturan' ? <Pengaturan {...p} /> : <HariIni {...p} />;
+  return <Kerangka aktif={JUDUL[halaman] ? `#/${halaman}` : '#/'}>{layar}</Kerangka>;
 }

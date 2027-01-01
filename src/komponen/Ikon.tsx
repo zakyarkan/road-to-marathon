@@ -11,6 +11,8 @@ const BENTUK = {
   kurang: <path d="M5 12h14" />,
   tambah: <path d="M5 12h14M12 5v14" />,
   cek: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  cari: <><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></>,
+  lanjut: <path d="m9 5 7 7-7 7" />,
 } satisfies Record<string, ReactNode>;
 
 export type NamaIkon = keyof typeof BENTUK;

@@ -24,6 +24,9 @@
   --waspada: light-dark(#8a5a00, #e3b35a);
   --bahaya: light-dark(#b3261e, #f2938c);
 
+  /* Lapisan redup di belakang lembar */
+  --tirai: light-dark(rgb(21 25 26 / 0.4), rgb(0 0 0 / 0.6));
+
   /* Huruf */
   --keluarga: Archivo, system-ui, sans-serif;
   --huruf-kecil: 0.8125rem;
@@ -65,6 +68,9 @@
   --tinggi-profil: 8.5rem;
   --tinggi-nav: 4rem;
   --lebar-rel: 13rem;
+  --lebar-lembar: 34rem;
+  --lebar-teks: 42rem;
+  --sumbu: 3rem;
   --lebar-isi: 72rem;
 }
 

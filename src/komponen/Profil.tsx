@@ -18,7 +18,7 @@ function kurva(t: [number, number][]): string {
     return `${s}C${x0 + h},${y0 + m[i]! * h} ${p[0] - h},${p[1] - m[i + 1]! * h} ${p[0]},${p[1]}`;
   }, `M${t[0]![0]},${t[0]![1]}`);
 }
-const rentangMinggu = (m: Minggu) => {
+export const rentangMinggu = (m: Minggu) => {
   const akhir = m.minggu === 0 ? '2027-01-03' : tambahHari(m.mulai, 6);
   const [a, b] = [bulanDari(m.mulai), bulanDari(akhir)];
   return `${Number(m.mulai.slice(8))}${a === b ? '' : ` ${BULAN_PENDEK[a - 1]}`}–${Number(akhir.slice(8))} ${BULAN_PENDEK[b - 1]}`;

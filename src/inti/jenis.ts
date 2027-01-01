@@ -129,17 +129,27 @@ export interface Seed {
 }
 
 // ── Yang diisi pengguna ──────────────────────────────────────────────
-export interface CatatanGerakan { beban?: number; rep?: (number | null)[]; catatan?: string }
+/** `ganti` = nama gerakan yang benar-benar dikerjakan, kalau alatnya sedang dipakai orang. */
+export interface CatatanGerakan { beban?: number; rep?: (number | null)[]; catatan?: string; ganti?: string }
 export interface CatatanHari {
   lari?: boolean; gym?: boolean; km?: number; durasiDetik?: number;
   hr?: number; rpe?: number; nyeri?: number; catatan?: string;
+  versiRabu?: 'rumah' | 'gym';
+  /** Sesi gym lain yang dikerjakan di hari itu. */
+  sesiPengganti?: SesiGym;
+  ubah?: { sesi?: string; km?: number; detail?: string };
+  gerakan?: Record<string, CatatanGerakan | undefined>;
 }
 export interface CatatanMinggu { berat?: number; hrIstirahat?: number; refleksi?: string }
 export interface CatatanTes {
   lari: Record<string, number | undefined>;
-  aerobik: Record<string, { paceDetik?: number; hr?: number } | undefined>;
+  /** Kuncinya tanggal. Dua tes tambahan memakai kunci "tambahan-1" dan "tambahan-2" dengan tanggal sendiri. */
+  aerobik: Record<string, { paceDetik?: number; hr?: number; tanggal?: string } | undefined>;
 }
+export interface CatatanRace { event: Record<string, boolean | undefined>; checklist: Record<string, boolean | undefined>; hasilMarathonDetik?: number }
+export type Tema = 'sistem' | 'terang' | 'gelap';
 export interface Pengaturan {
   tinggi: number; umur: number; faktorAktivitas: number; hrMaks: number; targetMarathonDetik: number;
-  surplus?: Record<string, number>;
+  surplus?: Record<string, number | undefined>;
+  tema?: Tema;
 }

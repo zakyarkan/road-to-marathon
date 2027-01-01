@@ -18,6 +18,7 @@
     "cek:privasi": "node skrip/cek-privasi.mjs",
     "periksa": "node skrip/periksa.mjs",
     "layar": "node skrip/layar.mjs",
+    "uji:alur": "node skrip/uji-alur.mjs",
     "ikon": "node skrip/ikon.mjs"
   },
   "dependencies": {
