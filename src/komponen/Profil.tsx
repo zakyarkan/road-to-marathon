@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type PointerEvent } from 'react';
 import { angka } from '../inti/angka.ts';
 import { TANGGAL_RACE } from '../inti/ringkasan.ts';
 import type { Turunan } from '../inti/turunan.ts';
@@ -26,6 +26,9 @@ export const rentangMinggu = (m: Minggu) => {
 
 export function Profil({ minggu, kini }: { minggu: Minggu[]; kini: number }) {
   const [pilih, setPilih] = useState(kini);
+  // Minggu di bawah kursor. Hanya dilihat sebentar: begitu kursor pergi, tampilannya kembali ke yang dipilih.
+  const [lewat, setLewat] = useState<number | null>(null);
+  const tampil = lewat ?? pilih;
   const lebar = minggu.length - 1;
   const race = minggu.findLastIndex((x) => x.mulai <= TANGGAL_RACE);
   const puncak = Math.max(...minggu.map((m) => Math.max(m.kmTarget, m.kmAktual)));
@@ -33,16 +36,22 @@ export function Profil({ minggu, kini }: { minggu: Minggu[]; kini: number }) {
   const persen = (i: number) => `${(i / lebar) * 100}%`;
   const rencana = kurva(minggu.map((m, i) => [i, y(m.kmTarget)]));
   const jalan = minggu.slice(0, kini + 1).map((m, i): [number, number] => [i, y(m.kmAktual)]);
-  const m = minggu[pilih]!;
+  const m = minggu[tampil]!;
   const fase = minggu.filter((x, i) => i > 0 && x.fase !== minggu[i - 1]!.fase);
-  const sudah = pilih <= kini;
-  const isi = !m.kmTarget && !(sudah && m.kmAktual) ? 'Tanpa lari' : sudah ? `${angka(m.kmAktual)} dari ${angka(m.kmTarget)} km` : `${angka(m.kmTarget)} km`;
+  const isi = (w: Minggu) => { const sudah = w.minggu <= kini; return !w.kmTarget && !(sudah && w.kmAktual) ? 'Tanpa lari' : sudah ? `${angka(w.kmAktual)} dari ${angka(w.kmTarget)} km` : `${angka(w.kmTarget)} km`; };
+  const dipilih = minggu[pilih]!;
+  // Jari tidak bisa lewat tanpa menyentuh, jadi sentuhan tetap memakai input gesernya saja.
+  const ikuti = (e: PointerEvent<HTMLInputElement>) => {
+    if (e.pointerType === 'touch') return;
+    const b = e.currentTarget.parentElement!.getBoundingClientRect();
+    setLewat(Math.min(lebar, Math.max(0, Math.round(((e.clientX - b.left) / b.width) * lebar))));
+  };
 
   return (
     <figure>
       <figcaption className="profil-kepala">
         <p>Minggu {m.minggu}, {rentangMinggu(m)}</p>
-        <p className="lari">{isi}</p>
+        <p className="lari">{isi(m)}</p>
         <p className="redup kecil" style={{ flexBasis: '100%' }}>{m.fokus}</p>
       </figcaption>
       <div className="profil-bidang">
@@ -53,10 +62,11 @@ export function Profil({ minggu, kini }: { minggu: Minggu[]; kini: number }) {
         </svg>
         <p className="profil-puncak" style={{ left: persen(race) }}>Marathon, {HARI_RACE}</p>
         <span className="profil-tiang" style={{ left: persen(race), bottom: `${100 - y(minggu[race]!.kmTarget)}%` }} />
-        {pilih !== kini && <span className="profil-pilih" style={{ left: persen(pilih) }} />}
+        {tampil !== kini && <span className="profil-pilih" style={{ left: persen(tampil) }} />}
         <span className="profil-titik" style={{ left: persen(kini), top: `${y(kini > 0 ? minggu[kini]!.kmAktual : 0)}%` }} />
-        <input className="profil-geser" type="range" min={0} max={lebar} value={pilih} onChange={(e) => setPilih(Number(e.target.value))}
-          aria-label="Pilih minggu" aria-valuetext={`Minggu ${m.minggu}, ${rentangMinggu(m)}, ${isi}, fase ${m.fase.slice(2)}`} />
+        <input className="profil-geser" type="range" min={0} max={lebar} value={pilih} onChange={(e) => { setPilih(Number(e.target.value)); setLewat(null); }}
+          onPointerMove={ikuti} onPointerLeave={() => setLewat(null)}
+          aria-label="Pilih minggu" aria-valuetext={`Minggu ${dipilih.minggu}, ${rentangMinggu(dipilih)}, ${isi(dipilih)}, fase ${dipilih.fase.slice(2)}`} />
       </div>
       {/* Nomor fase berdiri di garis seperti penanda km. Di HP namanya ditulis di bawahnya, di layar lebar langsung di sampingnya. */}
       <ol className="profil-fase" aria-hidden="true">

@@ -148,6 +148,17 @@ const ALUR = {
     await p.getByLabel('Tahun').selectOption('2025'); await p.getByText('137 aktivitas', { exact: true }).waitFor();
     for (let i = 0; i < 3; i++) await p.getByRole('button', { name: /Tampilkan/ }).click(); assert.equal(await jum(p, '.aktivitas li'), 137);
   }],
+  'profil: minggu tampil saat kursor lewat, klik menahannya, sentuhan dan keyboard tetap': ['?hari=2027-07-04&isi=uji#/', async (p) => {
+    await p.setViewportSize({ width: 1440, height: 900 }); const bidang = p.locator('.profil-bidang'); await bidang.scrollIntoViewIfNeeded(); const judul = () => p.locator('.profil-kepala p').first().textContent(); const nilai = () => p.locator('.profil-geser').inputValue();
+    const ke = async (n) => { const k = await bidang.boundingBox(); await p.mouse.move(k.x + (k.width * n) / 52, k.y + k.height / 2); }; const awal = await judul(); assert.match(awal, /^Minggu 26,/);
+    for (const n of [0, 15, 46, 52]) { await ke(n); assert.match(await judul(), new RegExp(`^Minggu ${n},`)); assert.equal(await p.locator('.profil-kepala p').nth(2).textContent(), seed.mingguan[n].fokus); } assert.equal(await nilai(), '26');
+    const tinggi = new Set(); for (let n = 0; n <= 52; n++) { await ke(n); tinggi.add((await bidang.boundingBox()).y); } assert.equal(tinggi.size, 1, 'grafik bergeser saat kursor lewat');
+    await p.mouse.move(5, 5); await p.waitForFunction((x) => document.querySelector('.profil-kepala p').textContent === x, awal); assert.equal(await p.locator('.profil-pilih').count(), 0);
+    await ke(15); const k = await bidang.boundingBox(); await p.mouse.click(k.x + (k.width * 15) / 52, k.y + k.height / 2); await ke(30); assert.match(await judul(), /^Minggu 30,/); await p.mouse.move(5, 5); await p.waitForFunction(() => document.querySelector('.profil-kepala p').textContent.startsWith('Minggu 15,')); assert.equal(await nilai(), '15');
+    await ke(40); await p.keyboard.press('ArrowRight'); assert.match(await judul(), /^Minggu 16,/); assert.match(await p.locator('.profil-geser').getAttribute('aria-valuetext'), /^Minggu 16,/);
+    const c = await p.context().newCDPSession(p); await p.mouse.move(5, 5); const titik = [{ x: k.x + (k.width * 8) / 52, y: k.y + k.height / 2 }]; await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: titik }); await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await p.waitForFunction(() => document.querySelector('.profil-kepala p').textContent.startsWith('Minggu 8,'));
+  }],
   'tahan banting: satu layar gagal dimuat, yang lain tetap jalan': ['?hari=2027-01-02#/progres', async (p) => {
     p.abaikan = /Failed to fetch dynamically|ERR_FAILED|Strava|error boundary/i; await p.route('**/Strava.tsx*', (r) => r.abort());
     await p.evaluate(() => { location.hash = '#/progres/strava'; }); await p.getByRole('heading', { name: 'Halaman ini gagal dibuka' }).waitFor(); assert.equal(await p.locator('.nav').isVisible(), true);

@@ -66,7 +66,7 @@ Tebal 600 untuk angka dan judul, 500 untuk nama dan tombol sekunder, 400 untuk s
 
 ## Komponen kunci
 
-**Profil elevasi.** Kurva monoton, jadi tidak pernah melampaui angka aslinya. Nomor fase berdiri di garis seperti penanda km. Di HP namanya ditulis di bawah garis, karena enam nama tidak muat berjajar; mulai 1120 px langsung di samping nomornya. Fase 5 hanya tiga minggu, jadi namanya ditulis ke kiri dari tandanya. Di atasnya ada input geser sungguhan, sehingga sentuhan, tetikus, keyboard, dan pembaca layar memakai kendali yang sama.
+**Profil elevasi.** Kurva monoton, jadi tidak pernah melampaui angka aslinya. Nomor fase berdiri di garis seperti penanda km. Di HP namanya ditulis di bawah garis, karena enam nama tidak muat berjajar; mulai 1120 px langsung di samping nomornya. Fase 5 hanya tiga minggu, jadi namanya ditulis ke kiri dari tandanya. Di atasnya ada input geser sungguhan, sehingga sentuhan, tetikus, keyboard, dan pembaca layar memakai kendali yang sama. Dengan tetikus, minggu di bawah kursor langsung tampil tanpa klik; klik menahannya, dan saat kursor pergi tampilannya kembali ke minggu yang dipilih.
 
 **Angka utama.** Satu angka per baris, keterangan di kanan. Rangka awal menaruh tiga angka sebaris, tetapi pada 48 px "0 dari 1.429 km" tidak muat di 390 px.
 
@@ -97,7 +97,7 @@ Semua easing, durasi, dan keyframes ada di `src/gaya/gerak.css`. Tiap gerak haru
 
 **Sengaja tidak dianimasikan**
 
-- Garis pilihan di profil elevasi. Ia harus tepat di bawah jari; perpindahan halus justru membuatnya tertinggal.
+- Garis pilihan di profil elevasi. Ia harus tepat di bawah jari atau kursor; perpindahan halus justru membuatnya tertinggal.
 - Angka: hitung mundur, beban, repetisi, dan semua hasil. Angka sedang dibaca atau dipakai memutuskan.
 - Mengetik, pindah halaman, menu, dan saringan. Terlalu sering, dan isinya sudah jelas.
 - Panel istirahat yang menggantikan tombol −/+. Muncul puluhan kali per sesi dan harus siap ditekan.
