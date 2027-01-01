@@ -4,6 +4,7 @@ import { simpan, simpanBanyak } from '../data/gudang.ts';
 import { angka } from '../inti/angka.ts';
 import { KALIMAT, nadaEvaluasi } from '../inti/evaluasi.ts';
 import { repTerisi, slug } from '../inti/gym.ts';
+import { istilah } from '../inti/istilah.ts';
 import { namaSesiGym, SESI_GYM } from '../inti/jadwal.ts';
 import type { CatatanHari, CatatanMinggu, Seed, SesiGym } from '../inti/jenis.ts';
 import { catatanTerisi, type GerakanLengkap, type HariLengkap } from '../inti/turunan.ts';
@@ -12,7 +13,7 @@ import { Isian } from './Isian.tsx';
 import { Centang, Pilihan } from './Umum.tsx';
 
 export const teksTarget = (t: string) => t.replace('×', ' × ');
-export const teksBeban = (s: GerakanLengkap['saran']) => (s === 'badan' ? 'badan' : `${angka(s, 2)} kg`);
+export const teksBeban = (s: GerakanLengkap['saran']) => (s === 'badan' ? 'bodyweight' : `${angka(s, 2)} kg`);
 /** "6 kg × 10, 10" */
 export const teksHasil = (c: { beban?: number; rep?: (number | null)[] } | undefined) =>
   [c?.beban ? `${angka(c.beban, 2)} kg` : '', repTerisi(c).join(', ')].filter(Boolean).join(' × ');
@@ -100,8 +101,8 @@ export function DaftarGerakan({ gerakan, tanggal, seed }: { gerakan: GerakanLeng
         {gerakan.map((g, i) => (
           <li key={g.kunci}>
             <a href={`#/gym/sesi/${tanggal}/${i + 1}`}>
-              <span className="nama">{g.gerakan}{g.asalnya && <small>Ganti dari {g.asalnya}</small>}</span><span className="alat">{g.alat}</span>
-              <span className="redup">{teksTarget(g.target)}</span><span className="beban">{teksBeban(g.saran)}</span>
+              <span className="nama">{istilah(g.gerakan)}{g.asalnya && <small>Ganti dari {istilah(g.asalnya)}</small>}</span><span className="alat">{g.alat}</span>
+              <span className="redup">{teksTarget(g.target)}</span><span className="beban">{g.saran === 'badan' ? <small>{teksBeban(g.saran)}</small> : teksBeban(g.saran)}</span>
               {catatanTerisi(g.catatan) && <span className="hasil"><strong>{teksHasil(g.catatan)}</strong>{g.hasil && ` ${g.hasil}`}</span>}
             </a>
           </li>
@@ -112,14 +113,14 @@ export function DaftarGerakan({ gerakan, tanggal, seed }: { gerakan: GerakanLeng
   );
 }
 
-/** Berat dan HR istirahat ditimbang Senin pagi, refleksi ditulis Minggu malam. */
+/** Berat dan resting HR dicatat Senin pagi, refleksi ditulis Minggu malam. */
 export function CatatanMingguan({ minggu, isi, apa }: { minggu: number; isi: CatatanMinggu; apa: 'timbang' | 'refleksi' | 'semua' }) {
   const id = idMinggu(minggu);
   return (
     <div className="isian isian-dua">
       {apa !== 'refleksi' && <>
         <Isian label="Berat, kg" jenis="angka" desimal={1} min={30} maks={150} contoh="–" nilai={isi.berat} simpan={(n) => simpan(id, ['berat'], n)} />
-        <Isian label="HR istirahat" jenis="angka" min={30} maks={120} contoh="–" nilai={isi.hrIstirahat} simpan={(n) => simpan(id, ['hrIstirahat'], n)} />
+        <Isian label="Resting HR" jenis="angka" min={30} maks={120} contoh="–" nilai={isi.hrIstirahat} simpan={(n) => simpan(id, ['hrIstirahat'], n)} />
       </>}
       {apa !== 'timbang' && <Isian label="Refleksi satu kalimat" jenis="panjang" lebar nilai={isi.refleksi} simpan={(n) => simpan(id, ['refleksi'], n)} />}
     </div>
@@ -138,7 +139,7 @@ export function UbahJadwal({ h, isi, seed }: { h: HariLengkap; isi: CatatanHari;
     <div className="ubah-jadwal">
       <p className="redup kecil">Rencana asli tetap tersimpan: {h.asli.sesi}{h.asli.km ? `, ${angka(h.asli.km)} km` : ''}. <a className="tautan" href={kePanduan(seed, /berantakan/i)}>Aturan kalau jadwal berantakan</a></p>
       <Pilihan<PilihanSesi> tampilNama nama={`Sesi gym hari ${namaHari(h.tanggal)} ini`} nilai={isi.sesiPengganti ?? 'asli'}
-        pilihan={[['asli', asliGym], ...SESI_GYM.map((s) => [s, s === 'Rumah' ? namaSesiGym(s) : s] as const)]}
+        pilihan={[['asli', asliGym], ...SESI_GYM.map((s) => [s, namaSesiGym(s)] as const)]}
         ubah={(n) => simpan(id, ['sesiPengganti'], n === 'asli' ? undefined : n)} />
       <div className="isian isian-dua">
         <Isian label="Nama sesi" jenis="teks" lebar nilai={u.sesi ?? h.sesi} simpan={(n) => ubah('sesi', n)} />

@@ -43,6 +43,7 @@ Setahun latihan digambar sebagai profil elevasi lomba: tinggi berarti km per min
 
 ## Brand Commitments
 
+- Istilah gym dan lari yang aslinya Inggris ditulis Inggris (Push day, Rest day, deload week, nama gerakan, alat). Kata sehari-hari tetap Indonesia. Diminta pemilik 2 Januari 2027.
 - Bahasa Indonesia santai, "kamu", kalimat pendek. Angka memakai format Indonesia, waktu memakai Asia/Jakarta.
 - Kalimat evaluasi dan isi Panduan berasal dari spreadsheet dan ditampilkan kata demi kata.
 - Bentuk visualnya ditentukan `DESIGN.md`.

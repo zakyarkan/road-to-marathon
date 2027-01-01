@@ -207,7 +207,7 @@ progress { accent-color: var(--tinta); height: var(--j2); }
   .isian, .fakta, .isian-satu, .bulan tr { grid-template-columns: minmax(0, 1fr); } .tes .isian { flex: 1 1 100%; } .bulan .kanan { text-align: left; }
   .isi-panduan ol { columns: 1; }
   .tujuh li a, .gerakan a, .mingguan a, .pekan header { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .tujuh .ujung { justify-content: flex-start; } .mingguan a > *, .gerakan .beban { text-align: left; } .mingguan-nama { grid-row: auto; }
+  .tujuh .ujung { justify-content: flex-start; } .mingguan a > *, .gerakan .beban { justify-self: start; text-align: left; } .mingguan-nama { grid-row: auto; }
   .angka-utama > div, .tes-kepala, .daftar > li > :is(a, button, div) { flex-wrap: wrap; } .angka-utama dt, .ujung-kanan, .aktivitas-angka, .daftar > li > * > .redup:last-child { text-align: left; max-width: none; }
   .hari-judul h1 { overflow-wrap: anywhere; }
 }

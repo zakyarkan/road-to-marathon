@@ -1,5 +1,6 @@
 // Rencana yang berlaku = rencana asli + perubahan yang dicatat pengguna. Rencana asli tidak pernah ditimpa.
 import { BEBAN, slug, tahapGym } from './gym.ts';
+import { istilah } from './istilah.ts';
 import type { BarisLog, CatatanHari, HariRencana, JenisHari, Seed, SesiGym } from './jenis.ts';
 import { selisihHari } from './waktu.ts';
 
@@ -8,8 +9,8 @@ export type HariEfektif = HariRencana & { asli: HariRencana; diubah: boolean; la
 export type BarisEfektif = BarisLog & { kunci: string; asalnya: string | null };
 
 export const SESI_GYM: SesiGym[] = ['Kaki', 'Dorong', 'Tarik', 'Rumah'];
-export const namaSesiGym = (s: SesiGym) => (s === 'Rumah' ? 'Full Body rumah' : `Gym ${s}`);
-const BAGIAN_GYM = /Gym (?:Kaki|Dorong|Tarik)|Full Body rumah/;
+export const namaSesiGym = (s: SesiGym) => (s === 'Rumah' ? 'Full Body rumah' : istilah(`Gym ${s}`));
+const BAGIAN_GYM = new RegExp(SESI_GYM.map(namaSesiGym).join('|'));
 
 export function terapkan(seed: Seed, catatan: Record<string, CatatanHari | undefined>): { hari: HariEfektif[]; log: BarisEfektif[] } {
   const perTanggal = new Map<string, BarisLog[]>();
@@ -53,7 +54,7 @@ export function terapkan(seed: Seed, catatan: Record<string, CatatanHari | undef
     const jenis: JenisHari = lariTambahan ? 'Easy' : pengganti && !h.lari ? (pengganti === 'Rumah' ? 'Rumah' : 'Gym') : h.jenis;
     return {
       ...h, jenis, gym, lari, sesi: u.sesi ?? sesi, km: u.km ?? h.km, detail: u.detail ?? h.detail,
-      gerakan: pengganti || rabuGym ? baris.map((b) => `${b.gerakan} ${b.target}`).join('\n') : h.gerakan,
+      gerakan: pengganti || rabuGym ? baris.map((b) => `${istilah(b.gerakan)} ${b.target}`).join('\n') : h.gerakan,
       zonaPace: h.zonaPace ?? (lariTambahan ? 'easy' : null), zonaHR: h.zonaHR ?? (lariTambahan ? 'easy' : null),
       asli: h, diubah: u.sesi !== undefined || u.km !== undefined || u.detail !== undefined || !!pengganti,
       lariTambahan, gymTambahan: !h.gym && gym,

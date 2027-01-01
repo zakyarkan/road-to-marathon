@@ -1,6 +1,6 @@
 # Cakupan
 
-Setiap blok di spreadsheet dan tempatnya di aplikasi. Nama blok saja, tanpa isinya. Kolom isian ditandai ✎. `npm run uji:alur cakupan` menelusuri semua layar, 365 lembar hari, dan 46 lembar kamus, lalu gagal kalau ada satu teks di seed yang tidak muncul.
+Setiap blok di spreadsheet dan tempatnya di aplikasi. Nama blok saja, tanpa isinya. Kolom isian ditandai ✎. `npm run uji:alur cakupan` menelusuri semua layar, 365 lembar hari, dan 46 lembar kamus, lalu gagal kalau ada satu teks di seed yang tidak muncul. Istilah yang aslinya Inggris dibandingkan setelah lewat `src/inti/istilah.ts`, dan nama lamanya tidak boleh tampil lagi.
 
 | Tab | Blok | Tempat di aplikasi |
 |---|---|---|

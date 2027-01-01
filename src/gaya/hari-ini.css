@@ -50,7 +50,7 @@
 .gerakan .hasil { grid-column: 1 / -1; font-size: var(--huruf-sedang); color: var(--tinta-redup); } .gerakan .hasil strong { color: var(--tinta); font-weight: 600; }
 .gerakan .nama { font-weight: 500; text-wrap: balance; }
 .gerakan .alat { display: none; }
-.gerakan .beban { text-align: right; font-weight: 600; }
+.gerakan .beban { justify-self: end; text-align: right; font-weight: 600; } .gerakan .beban small { font-size: var(--huruf-kecil); font-weight: 500; }
 .bagian-kepala { display: flex; align-items: baseline; justify-content: space-between; gap: var(--j4); margin-bottom: var(--j3); }
 .perkiraan { margin-top: var(--j3); }
 
@@ -89,7 +89,7 @@
 .bulan { width: 100%; border-collapse: collapse; }
 .bulan th, .bulan td { text-align: left; font-weight: 400; vertical-align: baseline; padding: var(--j3) var(--j4) var(--j3) 0; border-top: 1px solid var(--garis); }
 .bulan thead th { border-top: 0; padding-top: 0; font-size: var(--huruf-sedang); color: var(--tinta-redup); }
-.bulan tbody th { font-weight: 500; white-space: nowrap; }
+.bulan tbody th { font-weight: 500; }
 .bulan .kanan { text-align: right; white-space: nowrap; }
 .bulan tr > :last-child { padding-right: 0; }
 .bulan tr[data-kini='ya'] th { font-weight: 600; }

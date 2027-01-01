@@ -6,6 +6,7 @@ import { pasangTema, temaTersimpan } from './data/tema.ts';
 import { Kerangka } from './komponen/Kerangka.tsx';
 import { Penjaga } from './komponen/Penjaga.tsx';
 import { VersiBaru } from './komponen/VersiBaru.tsx';
+import { denganIstilah } from './inti/istilah.ts';
 import type { Tema } from './inti/jenis.ts';
 import { hitung } from './inti/turunan.ts';
 import { hariIniJakarta } from './inti/waktu.ts';
@@ -41,7 +42,8 @@ function Isi() {
   const rute = useRute();
   const hariIni = useHariIni();
   const catatan = useMemo(() => keCatatan(k.dok), [k.dok]);
-  const t = useMemo(() => k.isi && hitung(k.isi, catatan, hariIni), [k.isi, catatan, hariIni]);
+  const isi = useMemo(() => k.isi && denganIstilah(k.isi), [k.isi]);
+  const t = useMemo(() => isi && hitung(isi, catatan, hariIni), [isi, catatan, hariIni]);
   const halaman = rute[0] === 'gym' && rute[1] === 'sesi' ? 'sesi' : rute[0] ?? '';
 
   const tema = k.dok.pengaturan?.tema as Tema | undefined;
@@ -58,9 +60,9 @@ function Isi() {
   if (k.tahap === 'keluar') return <Masuk />;
   if (k.tahap === 'ditolak') return <Ditolak />;
   if (k.tahap === 'kosong') return <MulaiKosong />;
-  if (!k.isi || !t) return <main className="pintu"><h1 className="judul-halaman">Road to Marathon 2027</h1><p className={k.pesan ? 'nada-bahaya' : 'redup'} role="status">{k.pesan || 'Membuka catatan…'}</p></main>;
+  if (!isi || !t) return <main className="pintu"><h1 className="judul-halaman">Road to Marathon 2027</h1><p className={k.pesan ? 'nada-bahaya' : 'redup'} role="status">{k.pesan || 'Membuka catatan…'}</p></main>;
 
-  const p = { seed: k.isi, t, catatan };
+  const p = { seed: isi, t, catatan };
   if (halaman === 'sesi') return <Penjaga key="sesi" tempat={rute.join('/')} utuh><PintuModeGym {...p} rute={rute} /></Penjaga>;
   const layar = halaman === 'rencana' ? <Rencana {...p} rute={rute} /> : halaman === 'gym' ? <Gym {...p} rute={rute} /> : halaman === 'progres' ? <Progres {...p} rute={rute} />
     : halaman === 'race' ? <Race {...p} /> : halaman === 'panduan' ? <Panduan {...p} rute={rute} /> : halaman === 'pengaturan' ? <Pengaturan {...p} /> : <HariIni {...p} />;

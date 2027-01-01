@@ -8,6 +8,7 @@ import { Bagian, Cari, cocok, Kosong, Saring, Subnav } from '../komponen/Umum.ts
 import { rentangMinggu } from '../komponen/Profil.tsx';
 import { angka, angkaTetap } from '../inti/angka.ts';
 import { KALIMAT } from '../inti/evaluasi.ts';
+import { namaJenis } from '../inti/istilah.ts';
 import type { HariLengkap } from '../inti/turunan.ts';
 import { namaHari, tanggalPanjang, tanggalPendek } from '../inti/waktu.ts';
 import type { PropsLayar } from './HariIni.tsx';
@@ -36,7 +37,7 @@ const Harian = memo(function Harian({ t, catatan, sasaran }: PropsHarian) {
   const [cari, setCari] = useState('');
   const [jenis, setJenis] = useState('');
   const [fase, setFase] = useState('');
-  const pilihanJenis = useMemo(() => [...new Set(t.hari.map((h) => h.asli.jenis))].sort(), [t.hari]);
+  const pilihanJenis = useMemo(() => [...new Set(t.hari.map((h) => h.asli.jenis))].sort((a, b) => namaJenis(a).localeCompare(namaJenis(b))), [t.hari]);
   const pilihanFase = useMemo(() => [...new Set(t.hari.map((h) => h.fase))], [t.hari]);
   const tersaring = t.hari.filter((h) => (!jenis || h.jenis === jenis) && (!fase || h.fase === fase) && (!cari || cocok(cari, h.sesi, h.detail, h.info, h.gerakan, tanggalPanjang(h.tanggal))));
   const menyaring = !!(cari || jenis || fase);
@@ -51,7 +52,7 @@ const Harian = memo(function Harian({ t, catatan, sasaran }: PropsHarian) {
     <>
       <div className="saringan">
         <Cari label="Cari sesi, gerakan, atau tanggal" nilai={cari} ubah={setCari} />
-        <Saring label="Jenis" nilai={jenis} ubah={setJenis} pilihan={[['', 'Semua jenis'], ...pilihanJenis.map((j): [string, string] => [j, j])]} />
+        <Saring label="Jenis" nilai={jenis} ubah={setJenis} pilihan={[['', 'Semua jenis'], ...pilihanJenis.map((j): [string, string] => [j, namaJenis(j)])]} />
         <Saring label="Fase" nilai={fase} ubah={setFase} pilihan={[['', 'Semua fase'], ...pilihanFase.map((f): [string, string] => [f, f])]} />
         <button type="button" className="tombol tombol-garis tombol-kecil" onClick={keHariIni}>Ke hari ini</button>
       </div>

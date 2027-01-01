@@ -1,6 +1,7 @@
 // Perubahan jadwal: rencana asli harus selamat, dan rantai saran beban harus mengikuti apa yang benar-benar dikerjakan.
 import { describe, expect, it } from 'vitest';
 import { terapkanPerubahan } from '../src/data/bentuk.ts';
+import { denganIstilah } from '../src/inti/istilah.ts';
 import type { BarisLog, HariRencana, Seed } from '../src/inti/jenis.ts';
 import { hitung, type Catatan } from '../src/inti/turunan.ts';
 import { tambahHari } from '../src/inti/waktu.ts';
@@ -14,7 +15,7 @@ const t = (n: number) => tambahHari(A, n);
 // Senin istirahat, Rabu rumah, Jumat kaki, Sabtu dorong. Dua minggu.
 const rencana = [0, 7].flatMap((g) => [0, 1, 2, 3, 4, 5, 6].map((i) => hari(t(g + i), 1 + g / 7,
   i === 2 ? { jenis: 'Rumah', sesi: 'Full Body rumah', gym: true } : i === 4 ? { jenis: 'Gym', sesi: 'Gym Kaki', gym: true } : i === 5 ? { jenis: 'Gym', sesi: 'Gym Dorong', gym: true } : i === 1 ? { jenis: 'Easy', sesi: 'Easy run 3 km', km: 3, lari: true, zonaPace: 'easy', zonaHR: 'easy' } : {})));
-const seed = {
+const seed = denganIstilah({
   rencana, logGym: [0, 7].flatMap((g) => [baris(t(g + 2), 'Squat ransel', 'Rumah'), baris(t(g + 4), 'Leg press', 'Kaki'), baris(t(g + 4), 'Leg curl', 'Kaki'), baris(t(g + 5), 'Lateral raise', 'Dorong')]),
   kamus: ['Squat ransel', 'Leg press', 'Leg curl', 'Lateral raise', 'Goblet squat', 'Plank'].map((gerakan) => ({ gerakan, alat: `alat ${gerakan}`, otot: '', bebanAwal: '', cara: '', pengganti: '', diRumah: '' })),
   program: { rabuGym: { tabel: [{ gerakan: 'Leg press', alat: 'mesin', target: '3 × 10', sesi: '', bebanAwal: '' }, { gerakan: 'Plank', alat: 'matras', target: '2 × 40 dtk', sesi: '', bebanAwal: '' }] } },
@@ -22,14 +23,14 @@ const seed = {
   makan: { bawaan: { tinggi: 170, umur: 30, faktorAktivitas: 1.4 }, fase: [{ fase: '1 Uji', surplus: 0 }] },
   pace: { bawaan: { hrMaks: 200, targetMarathonDetik: 18000 }, tes: [{ tanggal: '2026-12-31', nama: '', km: 5, hasilDetik: 1800 }], aerobik: [] },
   race: { checkpoint: [], split: [{ segmen: '', km: 42.195, gel: '', pikiran: '' }] },
-} as unknown as Seed;
+} as unknown as Seed);
 const catatan = (h: Catatan['hari']): Catatan => ({ hari: h, minggu: {}, tes: { lari: {}, aerobik: {} }, race: { event: {}, checklist: {} }, pengaturan: {} });
 const lihat = (h: Catatan['hari'], tanggal: string, hariIni = t(13)) => { const r = hitung(seed, catatan(h), hariIni); return { h: r.hari.find((x) => x.tanggal === tanggal)!, g: r.gym.get(tanggal) ?? [], r }; };
 
 describe('perubahan jadwal', () => {
   it('tanpa perubahan sama dengan rencana asli', () => {
     const { r } = lihat({}, A);
-    expect(r.hari.map(({ sesi, km, gym, lari }) => ({ sesi, km, gym, lari }))).toEqual(rencana.map(({ sesi, km, gym, lari }) => ({ sesi, km, gym, lari })));
+    expect(r.hari.map(({ sesi, km, gym, lari }) => ({ sesi, km, gym, lari }))).toEqual(seed.rencana.map(({ sesi, km, gym, lari }) => ({ sesi, km, gym, lari })));
     expect([...r.gym.values()].flat().map((g) => g.gerakan)).toEqual(seed.logGym.map((b) => b.gerakan));
     expect(r.hari.some((h) => h.diubah)).toBe(false);
   });
@@ -41,12 +42,12 @@ describe('perubahan jadwal', () => {
   });
   it('sesi lain di hari gym mengganti daftar, sesi asli tetap tersimpan', () => {
     const { h, g } = lihat({ [t(5)]: { sesiPengganti: 'Kaki' } }, t(5));
-    expect([h.sesi, h.asli.sesi, h.diubah, h.gymTambahan]).toEqual(['Gym Kaki', 'Gym Dorong', true, false]);
+    expect([h.sesi, h.asli.sesi, h.diubah, h.gymTambahan]).toEqual(['Leg day', 'Push day', true, false]);
     expect(g.map((x) => x.gerakan)).toEqual(['Leg press', 'Leg curl']);
   });
   it('sesi tambahan di hari istirahat dihitung selesai tanpa menambah jadwal', () => {
     const { h, r } = lihat({ [A]: { sesiPengganti: 'Dorong', gym: true } }, A);
-    expect([h.sesi, h.jenis, h.gymTambahan]).toEqual(['Gym Dorong', 'Gym', true]);
+    expect([h.sesi, h.jenis, h.gymTambahan]).toEqual(['Push day', 'Gym', true]);
     expect([r.dasbor.sesiGymSelesai, r.dasbor.sesiGymTotal, r.minggu[0]!.gymTarget, r.minggu[0]!.gymSelesai]).toEqual([1, 6, 3, 1]);
     expect(r.minggu[0]!.kepatuhan).toBeCloseTo(1 / 4);
   });

@@ -29,7 +29,7 @@ export function Barbel({ beban }: { beban: number }) {
     return () => { selesai = true; tunggu.disconnect(); isi.current = null; lepas?.(); };
   }, []);
 
-  const teks = piring.length ? `${piring.map((p) => angka(p, 2)).join(' + ')}\u00a0kg` : 'Tanpa piring';
+  const teks = piring.length ? `${piring.map((p) => angka(p, 2)).join(' + ')}\u00a0kg` : 'Tanpa plate';
   useEffect(() => { piringKini.current = piring; isi.current?.(piring); }, [teks]);
 
   return (

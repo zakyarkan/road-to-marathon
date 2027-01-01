@@ -6,6 +6,7 @@ import { Kepala } from '../komponen/Kepala.tsx';
 import { Lembar } from '../komponen/Lembar.tsx';
 import { Bagian, Cari, cocok, Kosong, Subnav, Tabel } from '../komponen/Umum.tsx';
 import { slug, tahapGym } from '../inti/gym.ts';
+import { istilah } from '../inti/istilah.ts';
 import { namaSesiGym, SESI_GYM } from '../inti/jadwal.ts';
 import type { BarisProgram } from '../inti/jenis.ts';
 import { catatanTerisi } from '../inti/turunan.ts';
@@ -26,7 +27,7 @@ export function Gym({ seed, t, rute }: PropsLayar & { rute: string[] }) {
       <h1 className="judul-halaman" tabIndex={-1}>Gym</h1>
       <Subnav nama="Bagian gym" tujuan={TUJUAN} aktif={bagian === 'riwayat' ? '#/gym' : `#/gym/${bagian}`} />
       {bagian === 'riwayat' ? <Riwayat seed={seed} t={t} /> : bagian === 'program' ? <Program seed={seed} t={t} /> : <Kamus seed={seed} />}
-      {nama && <Lembar kunci={nama} judul={nama} atas={kamus?.otot} tutup={() => pergi(dasar)}><DetailGerakan key={nama} nama={nama} kamus={kamus} t={t} /></Lembar>}
+      {nama && <Lembar kunci={nama} judul={istilah(nama)} atas={kamus?.otot} tutup={() => pergi(dasar)}><DetailGerakan key={nama} nama={nama} kamus={kamus} t={t} /></Lembar>}
     </>
   );
 }
@@ -36,7 +37,7 @@ function Riwayat({ t }: Pick<PropsLayar, 'seed' | 't'>) {
   const sesi = [...t.gym].find(([tanggal, g]) => tanggal >= t.hariIni && g.some((x) => !catatanTerisi(x.catatan)));
   const hari = sesi && t.hari.find((h) => h.tanggal === sesi[0]);
   const kelompok = useMemo(() => SESI_GYM.map((s) => ({ s, gerakan: [...t.riwayat].filter(([, r]) => r.some((g) => g.sesi === s)).filter(([, r]) => r[0]!.sesi === s) })), [t.riwayat]);
-  const ada = kelompok.map((k) => ({ ...k, gerakan: k.gerakan.filter(([n]) => !cari || cocok(cari, n)) })).filter((k) => k.gerakan.length);
+  const ada = kelompok.map((k) => ({ ...k, gerakan: k.gerakan.filter(([n]) => !cari || cocok(cari, n, istilah(n))) })).filter((k) => k.gerakan.length);
   return (
     <>
       {hari && (
@@ -56,7 +57,7 @@ function Riwayat({ t }: Pick<PropsLayar, 'seed' | 't'>) {
               return (
                 <li key={nama}>
                   <a href={`#/gym/gerakan/${slug(nama)}`}>
-                    <span className="nama">{nama}<small>{lalu ? `${tanggalPendek(lalu.tanggal)}: ${teksHasil(lalu.catatan)}` : 'Belum ada catatan'}</small></span>
+                    <span className="nama">{istilah(nama)}<small>{lalu ? `${tanggalPendek(lalu.tanggal)}: ${teksHasil(lalu.catatan)}` : 'Belum ada catatan'}</small></span>
                     <span className="beban">{berikut ? teksBeban(berikut.saran) : '–'}</span>
                   </a>
                 </li>
@@ -74,8 +75,8 @@ function TabelProgram({ nama, tabel }: { nama: string; tabel: BarisProgram[] }) 
   return sesi.map((s) => (
     <div key={s} className="program-sesi">
       <h3>{s}</h3>
-      <Tabel nama={`${nama}, ${s}`} kolom={[{ nama: 'Gerakan' }, { nama: 'Alat' }, { nama: 'Set × repetisi' }, { nama: 'Beban awal', kanan: true }]}
-        baris={tabel.filter((b) => b.sesi === s).map((b) => ({ kunci: b.gerakan, sel: [<a href={`#/gym/kamus/${slug(b.gerakan)}`}>{b.gerakan}</a>, b.alat, teksTarget(b.target.replace(/\s*×\s*/, '×')), b.bebanAwal] }))} />
+      <Tabel nama={`${nama}, ${s}`} kolom={[{ nama: 'Gerakan' }, { nama: 'Alat' }, { nama: 'Set × rep' }, { nama: 'Beban awal', kanan: true }]}
+        baris={tabel.filter((b) => b.sesi === s).map((b) => ({ kunci: b.gerakan, sel: [<a href={`#/gym/kamus/${slug(b.gerakan)}`}>{istilah(b.gerakan)}</a>, b.alat, teksTarget(b.target.replace(/\s*×\s*/, '×')), b.bebanAwal] }))} />
     </div>
   ));
 }
@@ -111,14 +112,14 @@ export const Aturan = ({ butir }: { butir: string[] }) => <ul className="butir">
 
 function Kamus({ seed }: Pick<PropsLayar, 'seed'>) {
   const [cari, setCari] = useState('');
-  const ada = seed.kamus.filter((k) => !cari || cocok(cari, k.gerakan, k.otot, k.alat, k.cara, k.pengganti, k.diRumah));
+  const ada = seed.kamus.filter((k) => !cari || cocok(cari, k.gerakan, istilah(k.gerakan), k.otot, k.alat, k.cara, istilah(k.pengganti), k.diRumah));
   return (
     <>
       <div className="saringan"><Cari label="Cari gerakan, otot, atau alat" nilai={cari} ubah={setCari} /></div>
       <p className="redup kecil" role="status">{ada.length} gerakan</p>
       {!ada.length && <Kosong>Tidak ada yang cocok dengan “{cari}”.</Kosong>}
       <ul className="daftar daftar-dua">
-        {ada.map((k) => <li key={k.gerakan}><a href={`#/gym/kamus/${slug(k.gerakan)}`}><span className="nama">{k.gerakan}<small>{k.otot}</small></span><span className="redup kecil">{k.alat}</span></a></li>)}
+        {ada.map((k) => <li key={k.gerakan}><a href={`#/gym/kamus/${slug(k.gerakan)}`}><span className="nama">{istilah(k.gerakan)}<small>{k.otot}</small></span><span className="redup kecil">{k.alat}</span></a></li>)}
       </ul>
     </>
   );

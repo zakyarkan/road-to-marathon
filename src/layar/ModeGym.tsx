@@ -13,6 +13,7 @@ import { Lembar } from '../komponen/Lembar.tsx';
 import { Peraga } from '../komponen/Peraga.tsx';
 import { angka } from '../inti/angka.ts';
 import { bacaTarget, BARBEL, BEBAN, jedaBawaan, repTerisi } from '../inti/gym.ts';
+import { istilah } from '../inti/istilah.ts';
 import type { GerakanLengkap } from '../inti/turunan.ts';
 import { formatPace, tanggalPendek } from '../inti/waktu.ts';
 import type { PropsLayar } from './HariIni.tsx';
@@ -162,7 +163,7 @@ export function ModeGym({ seed, t, tanggal, mulai }: PropsLayar & { tanggal: str
         {daftar.map((x, k) => (
           <li key={x.kunci}>
             <button type="button" aria-current={k === posisi ? 'step' : undefined} onClick={() => pindah(k)}>
-              <strong>{x.gerakan}</strong><span>{beres(x) ? <><Ikon nama="cek" ukuran={20} /><span className="sr">Selesai</span></> : teksBeban(x.saran)}</span>
+              <strong>{istilah(x.gerakan)}</strong><span>{beres(x) ? <><Ikon nama="cek" ukuran={20} /><span className="sr">Selesai</span></> : teksBeban(x.saran)}</span>
               <span className="redup kecil">{jumlahSet(x) ? teksHasil(x.catatan) : teksTarget(x.target)}</span>
             </button>
           </li>
@@ -171,13 +172,13 @@ export function ModeGym({ seed, t, tanggal, mulai }: PropsLayar & { tanggal: str
 
       <section key={g.kunci} className="gym-isi" data-arah={arah} {...geser}>
         <div>
-          <h1 tabIndex={-1}>{g.gerakan}</h1>
-          <p className="redup">{g.asalnya ? `Ganti dari ${g.asalnya}${g.alat ? `. ${g.alat}` : ''}` : g.alat}</p>
+          <h1 tabIndex={-1}>{istilah(g.gerakan)}</h1>
+          <p className="redup">{g.asalnya ? `Ganti dari ${istilah(g.asalnya)}${g.alat ? `. ${g.alat}` : ''}` : g.alat}</p>
           <div className="gym-bantuan"><button type="button" onClick={() => setLembar('cara')}>Cara</button><button type="button" onClick={() => setLembar('alat')}>Alat dipakai orang</button></div>
         </div>
         <dl className="gym-fakta">
           <div><dt>Target</dt><dd>{teksTarget(g.target)}</dd></div>
-          <div><dt>Saran, perkiraan</dt><dd>{badan ? 'Berat badan' : g.saran ? teksBeban(g.saran) : 'Isi sendiri'}</dd></div>
+          <div><dt>Saran, perkiraan</dt><dd>{badan ? 'Bodyweight' : g.saran ? teksBeban(g.saran) : 'Isi sendiri'}</dd></div>
           <div><dt>{g.terakhir ? tanggalPendek(g.terakhir.tanggal) : 'Terakhir'}</dt><dd>{g.terakhir ? teksHasil(g.terakhir.catatan) : 'Belum ada'}</dd></div>
         </dl>
         <ol className="gym-set" aria-label="Set">
@@ -211,14 +212,14 @@ export function ModeGym({ seed, t, tanggal, mulai }: PropsLayar & { tanggal: str
           <div className="gym-selesai">
             <p className="redup">{g.hasil}</p>
             {berikut !== undefined
-              ? <button type="button" className="tombol" onClick={() => pindah(berikut)}>Lanjut: {daftar[berikut]!.gerakan}</button>
+              ? <button type="button" className="tombol" onClick={() => pindah(berikut)}>Lanjut: {istilah(daftar[berikut]!.gerakan)}</button>
               : <button type="button" className="tombol" onClick={akhiri}>Selesaikan sesi</button>}
           </div>
         ) : (
           <>
             <div className="pasangan">
               {!badan && <Setelan nama={g.gerakan === 'Pull-up dibantu' ? 'Bantuan' : 'Beban'} nilai={beban} satuan="kg" ubah={(a) => ubah('beban', beban + a * langkahBeban)} />}
-              <Setelan nama={target.satuan === 'dtk' ? 'Durasi' : 'Repetisi'} nilai={repKini} satuan={satuan} ubah={(a) => ubah('rep', repKini + a * langkahRep)} />
+              <Setelan nama={target.satuan === 'dtk' ? 'Durasi' : 'Rep'} nilai={repKini} satuan={satuan} ubah={(a) => ubah('rep', repKini + a * langkahRep)} />
             </div>
             <button type="button" className="tombol" onClick={selesaikan}>{sunting !== null ? `Simpan set ${setKini + 1}` : `Set ${setKini + 1} selesai`}</button>
           </>
@@ -232,7 +233,7 @@ export function ModeGym({ seed, t, tanggal, mulai }: PropsLayar & { tanggal: str
       </section>
 
       {lembar === 'cara' && (
-        <Lembar judul={g.gerakan} atas="Cara" tutup={() => setLembar(null)}>
+        <Lembar judul={istilah(g.gerakan)} atas="Cara" tutup={() => setLembar(null)}>
           <Peraga nama={g.gerakan} />
           <div className="isian"><Isian key={g.kunci} label="Catatan untuk gerakan ini" jenis="panjang" lebar nilai={g.catatan?.catatan} simpan={(n) => simpan(id, ['gerakan', g.kunci, 'catatan'], n)} /></div>
           <DetailGerakan nama={g.gerakan} kamus={kamus} t={t} ringkas />
@@ -251,15 +252,15 @@ function AlatDipakai({ g, seed, ganti, tutup }: { g: GerakanLengkap; seed: Props
   const diKamus = new Map(seed.kamus.map((k) => [k.gerakan, k]));
   const pilihan = [...saran, ...searah.map((k) => k.gerakan)].filter((n) => n !== g.gerakan);
   return (
-    <Lembar judul="Alat dipakai orang" atas={asli?.gerakan} tutup={tutup}>
-      {asli && <dl className="kamus-isi"><div><dt>Penggantinya</dt><dd>{asli.pengganti}</dd></div><div><dt>Kalau di rumah</dt><dd>{asli.diRumah}</dd></div></dl>}
+    <Lembar judul="Alat dipakai orang" atas={asli && istilah(asli.gerakan)} tutup={tutup}>
+      {asli && <dl className="kamus-isi"><div><dt>Penggantinya</dt><dd>{istilah(asli.pengganti)}</dd></div><div><dt>Kalau di rumah</dt><dd>{asli.diRumah}</dd></div></dl>}
       <div>
         <h3 className="subjudul">Ganti gerakan</h3>
         <p className="redup kecil">Set yang sudah diisi untuk gerakan ini dikosongkan. Bebannya dicatat atas nama gerakan pengganti.</p>
       </div>
       <ul className="daftar">
-        {g.asalnya && <li><button type="button" onClick={() => ganti(undefined)}><span className="nama">{g.asalnya}<small>Kembali ke gerakan semula</small></span></button></li>}
-        {pilihan.map((n, i) => <li key={n}><button type="button" onClick={() => ganti(n)}><span className="nama">{n}<small>{diKamus.get(n)?.alat ?? (i === 0 ? 'Saran dari Kamus' : '')}</small></span></button></li>)}
+        {g.asalnya && <li><button type="button" onClick={() => ganti(undefined)}><span className="nama">{istilah(g.asalnya)}<small>Kembali ke gerakan semula</small></span></button></li>}
+        {pilihan.map((n, i) => <li key={n}><button type="button" onClick={() => ganti(n)}><span className="nama">{istilah(n)}<small>{diKamus.get(n)?.alat ?? (i === 0 ? 'Saran dari Kamus' : '')}</small></span></button></li>)}
       </ul>
     </Lembar>
   );

@@ -1,5 +1,6 @@
 import { angka } from '../inti/angka.ts';
 import { PULL_UP, repTerisi } from '../inti/gym.ts';
+import { istilah } from '../inti/istilah.ts';
 import type { GerakanKamus } from '../inti/jenis.ts';
 import { catatanTerisi, type GerakanLengkap, type Turunan } from '../inti/turunan.ts';
 import { BULAN_PENDEK, selisihHari, tanggalPendek } from '../inti/waktu.ts';
@@ -15,13 +16,13 @@ export function IsiKamus({ k }: { k: GerakanKamus }) {
       <div><dt>Otot</dt><dd>{k.otot}</dd></div>
       <div><dt>Alat</dt><dd>{k.alat}</dd></div>
       <div><dt>Beban awal</dt><dd>{k.bebanAwal}</dd></div>
-      <div><dt>Kalau alat dipakai orang</dt><dd>{k.pengganti}</dd></div>
+      <div><dt>Kalau alat dipakai orang</dt><dd>{istilah(k.pengganti)}</dd></div>
       <div><dt>Kalau di rumah</dt><dd>{k.diRumah}</dd></div>
     </dl>
   );
 }
 
-/** Beban yang dipakai dari sesi ke sesi. Untuk gerakan berat badan, yang digambar repetisi terbaiknya. */
+/** Beban yang dipakai dari sesi ke sesi. Untuk gerakan bodyweight, yang digambar rep terbaiknya. */
 function GrafikBeban({ nama, semua }: { nama: string; semua: GerakanLengkap[] }) {
   const badan = semua[0]!.saran === 'badan';
   // Sesi yang bebannya tidak dicatat dilewati, bukan digambar sebagai 0 kg.
@@ -35,7 +36,7 @@ function GrafikBeban({ nama, semua }: { nama: string; semua: GerakanLengkap[] })
   const satuan = badan ? (r[0]!.target.includes('dtk') ? 'dtk' : 'rep') : 'kg';
   return (
     <Grafik skalaY={s} satuan={satuan} tikX={bulan.filter((b, i) => i === 0 || b.pos - bulan[i - 1]!.pos > 7)}
-      ringkasan={`${badan ? 'Repetisi terbaik' : nama === PULL_UP ? 'Bantuan' : 'Beban'} dari ${angka(nilai[0]!, 2)} menjadi ${angka(nilai.at(-1)!, 2)} ${satuan} dalam ${r.length} sesi.${nama === PULL_UP ? ' Makin kecil makin baik.' : ''}`}>
+      ringkasan={`${badan ? 'Rep terbaik' : nama === PULL_UP ? 'Bantuan' : 'Beban'} dari ${angka(nilai[0]!, 2)} menjadi ${angka(nilai.at(-1)!, 2)} ${satuan} dalam ${r.length} sesi.${nama === PULL_UP ? ' Makin kecil makin baik.' : ''}`}>
       <path className="grafik-otot" d={jalur(t)} /><path className="grafik-titik-otot" d={titik(t)} />
     </Grafik>
   );
@@ -50,9 +51,9 @@ export function DetailGerakan({ nama, kamus, t, ringkas }: { nama: string; kamus
       {!ringkas && <Peraga nama={nama} />}
       {kamus && <IsiKamus k={kamus} />}
       <Bagian judul="Riwayat">
-        {berikut && !ringkas && <p>Berikutnya {tanggalPendek(berikut.tanggal)}: {teksTarget(berikut.target)}, {berikut.saran === 'badan' ? 'berat badan' : `saran ${teksBeban(berikut.saran)}`}.</p>}
+        {berikut && !ringkas && <p>Berikutnya {tanggalPendek(berikut.tanggal)}: {teksTarget(berikut.target)}, {berikut.saran === 'badan' ? 'bodyweight' : `saran ${teksBeban(berikut.saran)}`}.</p>}
         {r.length ? <GrafikBeban nama={nama} semua={r} /> : <p className="redup">Belum ada catatan. Riwayat dan grafiknya muncul setelah sesi pertama.</p>}
-        {r.length > 0 && <Tabel nama={`Riwayat ${nama}`} kolom={[{ nama: 'Tanggal' }, { nama: 'Target' }, { nama: 'Saran', kanan: true }, { nama: 'Beban', kanan: true }, { nama: 'Rep', kanan: true }, { nama: 'Hasil' }, { nama: 'Catatan' }]}
+        {r.length > 0 && <Tabel nama={`Riwayat ${istilah(nama)}`} kolom={[{ nama: 'Tanggal' }, { nama: 'Target' }, { nama: 'Saran', kanan: true }, { nama: 'Beban', kanan: true }, { nama: 'Rep', kanan: true }, { nama: 'Hasil' }, { nama: 'Catatan' }]}
           baris={r.toReversed().slice(0, ringkas ? 4 : undefined).map((g) => ({ kunci: g.tanggal + g.kunci, sel: [<a className="tautan" href={`#/rencana/${g.tanggal}`}>{tanggalPendek(g.tanggal)}</a>, teksTarget(g.target), teksBeban(g.saran), g.catatan?.beban ? `${angka(g.catatan.beban, 2)} kg` : '', repTerisi(g.catatan).join(', '), g.hasil, g.catatan?.catatan ?? ''] }))} />}
       </Bagian>
     </>

@@ -66,6 +66,7 @@ Sepuluh heuristik Nielsen, 0 sampai 4: keadaan sistem 4, bahasa pengguna 3, kend
 
 - Bahannya diganti menjadi kaca, padahal `DESIGN.md` semula melarang kaca buram, bayangan, dan gradasi. Diminta pemilik dan dipilih dari tiga contoh. Aturan lamanya diganti, bukan dikecualikan.
 - Tinta redup, biru, dan tiga warna status digelapkan sedikit, karena di atas biru langit rasionya turun sampai sekitar 4,1. Yang terendah di layar sekarang 4,82:1, turun dari 5,51:1, dan masih di atas batas 4,5.
+- Istilah gym dan lari yang aslinya Inggris tidak lagi tampil seperti di spreadsheet, tetapi dalam bahasa Inggris. Diminta pemilik 2 Januari 2027. Yang tersimpan di Firestore tetap teks aslinya.
 - Di HP yang mendatar kapsul tanggal tidak ikut turun, supaya isi kebagian tempat.
 
 ## Setelah menjadi kaca
