@@ -17,6 +17,15 @@ const HP = { width: 390, height: 844 };
 const jum = (p, l) => p.locator(l).count();
 const fokus = (p) => p.evaluate(() => document.activeElement?.textContent?.trim().slice(0, 40) || document.activeElement?.ariaLabel);
 
+/** Sentuhan baru terasa di bingkai berikutnya, jadi nilainya ditunggu sebentar. */
+async function tunggu(f, harap) { let n; for (let i = 0; i < 40; i++) { if ((n = await f()) === harap) return; await new Promise((r) => setTimeout(r, 25)); } assert.equal(n, harap); }
+
+/** Satu jari sungguhan lewat protokol browser, jadi touch-action dan pembatalan ikut teruji. */
+async function jariDi(p) {
+  const c = await p.context().newCDPSession(p); const kirim = (type, t) => c.send('Input.dispatchTouchEvent', { type, touchPoints: t });
+  return { turun: (x, y) => kirim('touchStart', [{ x, y }]), ke: (x, y) => kirim('touchMove', [{ x, y }]), angkat: () => kirim('touchEnd', []) };
+}
+
 const ALUR = {
   'hari ini: isi lari, evaluasi, galat, batal': ['?hari=2027-01-05#/', async (p) => {
     await p.getByLabel('Lari selesai').check();
@@ -97,6 +106,29 @@ const ALUR = {
     await geser(300, 100); await p.getByLabel('Gerakan 4 dari').waitFor(); await geser(100, 300); await p.getByLabel('Gerakan 3 dari').waitFor();
     await p.evaluate(() => { location.hash = '#/gym/sesi/2027-01-04'; }); await p.waitForURL(/#\/gym$/);
   }],
+  'gerak: lembar masuk, pindah hari tanpa meluncur lagi, ditarik turun, lalu dikurangi': ['?hari=2027-01-02#/rencana', async (p) => {
+    const jari = await jariDi(p); const jalan = () => p.evaluate(() => document.querySelector('dialog')?.getAnimations().map((a) => a.transitionProperty) ?? []);
+    const buka = async () => { await p.locator('#h-2027-01-05').click(); return p.evaluate(() => document.querySelector('dialog').getAnimations().map((a) => a.transitionProperty)); };
+    assert.deepEqual(await buka(), ['transform']); await p.waitForFunction(() => !document.querySelector('dialog').getAnimations().length);
+    const d = p.locator('dialog'); const geser = () => p.evaluate(() => Math.round(new DOMMatrix(getComputedStyle(document.querySelector('dialog')).transform).m42));
+    await d.evaluate((e) => { e.scrollTop = 9999; }); await p.locator('.lembar-pindah a').last().click(); await p.waitForURL(/2027-01-06/); assert.deepEqual(await jalan(), []); assert.equal(await d.evaluate((e) => e.scrollTop), 0); assert.equal(await fokus(p), seed.rencana[5].sesi);
+    const y = (await p.locator('.lembar-kepala h2').boundingBox()).y + 8;
+    // Ditarik sedikit lalu ditahan: kembali. Ditarik jauh: menutup. Jari dan lembarnya bergerak sama jauh.
+    await jari.turun(120, y); await jari.ke(120, y + 7); await jari.ke(120, y + 67); await tunggu(geser, 60); await p.waitForTimeout(80); await jari.angkat(); await p.waitForFunction(() => !document.querySelector('dialog').getAnimations().length); assert.equal(await geser(), 0);
+    await jari.turun(120, y); await jari.ke(120, y + 7); await jari.ke(120, y + 400); await p.waitForTimeout(80); await jari.angkat(); await d.waitFor({ state: 'detached' }); await p.waitForURL(/#\/rencana$/); assert.equal(await p.evaluate(() => document.activeElement.id), 'h-2027-01-05');
+    await buka(); await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await d.waitFor({ state: 'detached' }); await p.waitForURL(/#\/rencana$/);
+    await p.emulateMedia({ reducedMotion: 'reduce' }); assert.deepEqual(await buka(), ['opacity']); await p.getByRole('button', { name: 'Tutup' }).click(); assert.deepEqual(await jalan(), ['opacity']); await d.waitFor({ state: 'detached' });
+  }],
+  'gerak: geseran di gym menempel di jari dan berat di ujung daftar': ['?hari=2027-01-02#/gym/sesi/2027-01-02/1', async (p) => {
+    const jari = await jariDi(p); const posisi = () => p.evaluate(() => Math.round(new DOMMatrix(getComputedStyle(document.querySelector('.gym-isi')).transform).m41)); const di = (n) => tunggu(posisi, n);
+    await p.getByLabel('Gerakan 1 dari').waitFor(); const y = (await p.locator('.gym-fakta').boundingBox()).y;
+    await jari.turun(300, y); await jari.ke(285, y); await jari.ke(260, y + 3); await di(-40); await jari.angkat(); await p.waitForFunction(() => !document.querySelector('.gym-isi').getAnimations().length); await p.getByLabel('Gerakan 1 dari').waitFor(); await di(0);
+    await jari.turun(100, y); await jari.ke(120, y); await jari.ke(250, y); await di(30); await jari.angkat(); await p.getByLabel('Gerakan 1 dari').waitFor();
+    await jari.turun(300, y); await jari.ke(280, y); await jari.ke(180, y); await jari.angkat(); await p.getByLabel('Gerakan 2 dari').waitFor(); assert.equal(await p.locator('.gym-isi').getAttribute('data-arah'), 'maju');
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+    await p.getByRole('button', { name: 'Set 1 selesai' }).click(); const lebar = () => p.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector('.jeda-sisa i')).transform).m11);
+    await p.waitForTimeout(1300); const l = []; for (let i = 0; i < 5; i++) { l.push(await lebar()); await p.waitForTimeout(120); } assert.ok(l.every((v, i) => !i || v < l[i - 1]), `garis tersendat: ${l}`);
+  }],
   'pengaturan mengalir ke zona, split, dan tema': ['?hari=2027-01-02#/pengaturan', async (p) => {
     await p.getByLabel('HR maksimal').fill('190'); await p.getByLabel('Target marathon').fill('4:45:00'); await p.keyboard.press('Enter');
     await p.getByRole('radio', { name: 'Gelap' }).check(); assert.equal(await p.evaluate(() => document.documentElement.dataset.tema), 'gelap');
@@ -117,7 +149,7 @@ const ALUR = {
     for (let i = 0; i < 3; i++) await p.getByRole('button', { name: /Tampilkan/ }).click(); assert.equal(await jum(p, '.aktivitas li'), 137);
   }],
   'panduan dan kamus bisa dicari': ['?hari=2027-01-02#/panduan', async (p) => {
-    assert.equal(await jum(p, '.temuan dt'), 62); await p.getByLabel('Cari di panduan').fill('nyeri'); assert.ok(await jum(p, '.temuan dt') < 20);
+    await p.locator('.temuan dt').first().waitFor(); assert.equal(await jum(p, '.temuan dt'), 62); await p.getByLabel('Cari di panduan').fill('nyeri'); assert.ok(await jum(p, '.temuan dt') < 20);
     await p.evaluate(() => { location.hash = '#/gym/kamus'; }); await p.getByText('46 gerakan').waitFor(); await p.getByLabel(/Cari gerakan/).fill('hamstring');
     await p.locator('.daftar a').first().click(); await p.locator('dialog .kamus-isi').waitFor();
   }],

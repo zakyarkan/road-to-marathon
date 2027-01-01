@@ -26,7 +26,7 @@ export function Gym({ seed, t, rute }: PropsLayar & { rute: string[] }) {
       <h1 className="judul-halaman" tabIndex={-1}>Gym</h1>
       <Subnav nama="Bagian gym" tujuan={TUJUAN} aktif={bagian === 'riwayat' ? '#/gym' : `#/gym/${bagian}`} />
       {bagian === 'riwayat' ? <Riwayat seed={seed} t={t} /> : bagian === 'program' ? <Program seed={seed} t={t} /> : <Kamus seed={seed} />}
-      {nama && <Lembar key={nama} judul={nama} atas={kamus?.otot} tutup={() => pergi(dasar)}><DetailGerakan nama={nama} kamus={kamus} t={t} /></Lembar>}
+      {nama && <Lembar kunci={nama} judul={nama} atas={kamus?.otot} tutup={() => pergi(dasar)}><DetailGerakan key={nama} nama={nama} kamus={kamus} t={t} /></Lembar>}
     </>
   );
 }

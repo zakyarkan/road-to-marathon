@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { pergi } from '../data/rute.ts';
 import { CatatanGym, CatatanLari, CatatanMingguan, DaftarGerakan, kePanduan, persen, PilihRabu, TargetLari, UbahJadwal } from '../komponen/Hari.tsx';
 import { Ikon } from '../komponen/Ikon.tsx';
@@ -24,8 +24,8 @@ export function Rencana({ seed, t, catatan, rute }: PropsLayar & { rute: string[
       <h1 className="judul-halaman" tabIndex={-1}>Rencana</h1>
       <Subnav nama="Tampilan rencana" tujuan={TUJUAN} aktif={mingguan ? '#/rencana/mingguan' : '#/rencana'} />
       {mingguan ? <Mingguan seed={seed} t={t} catatan={catatan} /> : <Harian t={t} catatan={catatan} seed={seed} sasaran={hari?.tanggal} />}
-      {hari && <LembarHari key={hari.tanggal} h={hari} seed={seed} t={t} catatan={catatan} />}
-      {minggu && <LembarMinggu key={minggu.minggu} m={minggu} seed={seed} t={t} catatan={catatan} />}
+      {hari && <LembarHari h={hari} seed={seed} t={t} catatan={catatan} />}
+      {minggu && <LembarMinggu m={minggu} seed={seed} t={t} catatan={catatan} />}
     </>
   );
 }
@@ -88,14 +88,23 @@ function BarisHari({ h, kini, isi }: { h: HariLengkap; kini: boolean; isi: Props
   );
 }
 
-function LembarHari({ h, seed, t, catatan }: PropsLayar & { h: HariLengkap }) {
+function LembarHari(p: PropsLayar & { h: HariLengkap }) {
+  const { h } = p;
+  return (
+    <Lembar kunci={h.tanggal} judul={h.sesi} atas={`${tanggalPanjang(h.tanggal)}, minggu ${h.minggu}, fase ${h.fase.slice(2)}`} tutup={() => pergi('/rencana')}>
+      <IsiHari key={h.tanggal} {...p} />
+    </Lembar>
+  );
+}
+
+function IsiHari({ h, seed, t, catatan }: PropsLayar & { h: HariLengkap }) {
   const [ubah, setUbah] = useState(false);
   const isi = catatan.hari[h.tanggal] ?? {};
   const gerakan = t.gym.get(h.tanggal) ?? [];
   const i = t.hari.indexOf(h);
   const [lalu, nanti] = [t.hari[i - 1], t.hari[i + 1]];
   return (
-    <Lembar judul={h.sesi} atas={`${tanggalPanjang(h.tanggal)}, minggu ${h.minggu}, fase ${h.fase.slice(2)}`} tutup={() => pergi('/rencana')}>
+    <>
       <p>{h.detail}</p>
       {h.info && <p className="redup">{h.info}</p>}
       <TargetLari h={h} />
@@ -117,7 +126,7 @@ function LembarHari({ h, seed, t, catatan }: PropsLayar & { h: HariLengkap }) {
         {lalu ? <a href={`#/rencana/${lalu.tanggal}`}>{tanggalPendek(lalu.tanggal)}</a> : <span />}
         {nanti ? <a href={`#/rencana/${nanti.tanggal}`}>{tanggalPendek(nanti.tanggal)}</a> : <span />}
       </nav>
-    </Lembar>
+    </>
   );
 }
 
@@ -153,7 +162,8 @@ function LembarMinggu({ m, t, catatan }: PropsLayar & { m: Minggu }) {
     ['Target berat', `${angkaTetap(m.targetBerat)} kg`],
   ];
   return (
-    <Lembar judul={`Minggu ${m.minggu}`} atas={`${rentangMinggu(m)}, fase ${m.fase.slice(2)}`} tutup={() => pergi('/rencana/mingguan')}>
+    <Lembar kunci={m.minggu} judul={`Minggu ${m.minggu}`} atas={`${rentangMinggu(m)}, fase ${m.fase.slice(2)}`} tutup={() => pergi('/rencana/mingguan')}>
+      <Fragment key={m.minggu}>
       <p>{m.fokus}</p>
       <CatatanMingguan minggu={m.minggu} isi={catatan.minggu[m.minggu] ?? {}} apa="semua" />
       <dl className="fakta">{angkaMinggu.map(([n, v, lari]) => <div key={n}><dt>{n}</dt><dd className={lari ? 'lari' : undefined}>{v}</dd></div>)}</dl>
@@ -164,6 +174,7 @@ function LembarMinggu({ m, t, catatan }: PropsLayar & { m: Minggu }) {
         {m.minggu > 0 ? <a href={`#/rencana/mingguan/${m.minggu - 1}`}>Minggu {m.minggu - 1}</a> : <span />}
         {m.minggu < t.minggu.length - 1 ? <a href={`#/rencana/mingguan/${m.minggu + 1}`}>Minggu {m.minggu + 1}</a> : <span />}
       </nav>
+      </Fragment>
     </Lembar>
   );
 }

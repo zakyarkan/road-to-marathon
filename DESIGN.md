@@ -77,4 +77,26 @@ Cincin progres, kaca buram, bayangan, gradasi, emoji sebagai ikon, foto stok, co
 
 ## Gerak
 
-Diisi di Tahap 5.
+Semua easing, durasi, dan keyframes ada di `src/gaya/gerak.css`. Tiap gerak harus lolos dua pertanyaan dulu: seberapa sering dilihat, dan untuk apa. Kalau tujuannya tidak bisa disebut, tidak ada gerak.
+
+| Before | After | Why |
+|---|---|---|
+| Tombol tidak bereaksi saat ditekan | `scale(0.97)`, 160 ms, `--laju-keluar` | Umpan balik. Kilat sentuh bawaan dimatikan, jadi tanpa ini tekanan di HP tidak terasa |
+| Tautan, baris daftar, dan ikon tidak bereaksi | Meredup ke 0,55 seketika, pulih dalam 160 ms | Umpan balik. Baris selebar layar yang mengecil terlihat goyang, jadi cukup meredup |
+| Centang muncul tiba-tiba | Warna kotak 160 ms, tandanya dari `scale(0.9)` dan pudar | Penanda keadaan, paling banyak beberapa kali sehari |
+| Garis set berganti warna tiba-tiba | Warna garis 160 ms | Penanda keadaan. Terjadi sekitar 28 kali per sesi, jadi dibuat hampir tidak terasa |
+| Lembar muncul dan hilang seketika | Masuk 320 ms, keluar 220 ms, `--laju-laci`, latar ikut meredup | Kesinambungan ruang: terlihat datang dari mana dan pergi ke mana. Keluar lewat jalan yang sama, sedikit lebih cepat |
+| Lembar hanya bisa ditutup dengan tombol | Di HP, kepalanya bisa ditarik turun: menempel di jari, menutup kalau dijentik atau lewat seperempat tinggi | Gestur yang biasa dicoba orang pada lembar bawah. Tombol tutup dan Esc tetap ada |
+| Pindah hari di dalam lembar memasang lembar baru | Lembarnya tetap, hanya isinya berganti | Kalau tidak, lembar meluncur naik lagi di setiap hari |
+| Geser gerakan gym baru bereaksi setelah jari diangkat | Isinya menempel di jari, seperlima jarak di ujung daftar; yang baru masuk 24 px dari arahnya, 200 ms | Kesinambungan ruang dan tanda bahwa daftar sudah habis |
+| Garis sisa istirahat melompat tiap detik | Surut rata, `1s linear` | Gerak tetap memakai `linear`. Garisnya sampai tepat saat angkanya berganti |
+| Pemberitahuan versi baru muncul tiba-tiba | Naik setengah tingginya dan pudar, 320 ms | Jarang terjadi, dan tidak boleh mengagetkan saat sedang mengisi |
+
+**Sengaja tidak dianimasikan**
+
+- Garis pilihan di profil elevasi. Ia harus tepat di bawah jari; perpindahan halus justru membuatnya tertinggal.
+- Angka: hitung mundur, beban, repetisi, dan semua hasil. Angka sedang dibaca atau dipakai memutuskan.
+- Mengetik, pindah halaman, menu, dan saringan. Terlalu sering, dan isinya sudah jelas.
+- Panel istirahat yang menggantikan tombol −/+. Muncul puluhan kali per sesi dan harus siap ditekan.
+
+**Gerak dikurangi** (`prefers-reduced-motion`): lembar dan gerakan gym hanya memudar tanpa berpindah, tombol meredup tanpa mengecil, garis istirahat melangkah per detik. Yang mengikuti jari tetap ada, karena geraknya dari tanganmu sendiri.

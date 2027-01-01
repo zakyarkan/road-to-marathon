@@ -1,1 +1,61 @@
-/* Satu-satunya tempat easing, durasi, dan keyframes. Diisi di Tahap 5. */
+/* Satu-satunya tempat easing, durasi, dan keyframes. Alasannya ada di DESIGN.md, bagian "Gerak". */
+:root {
+  --laju-keluar: cubic-bezier(0.23, 1, 0.32, 1);
+  --laju-laci: cubic-bezier(0.32, 0.72, 0, 1);
+  --tekan: 160ms;
+  --pindah: 200ms;
+  --lembar-masuk: 320ms;
+  --lembar-keluar: 220ms;
+}
+
+/* Tekan. Yang punya badan mengecil, yang hanya teks atau ikon meredup. */
+:is(.tombol, .setelan button, .gym-bantuan button) { transition: transform var(--tekan) var(--laju-keluar); }
+:is(.tombol, .setelan button, .gym-bantuan button):active:not(:disabled) { transform: scale(0.97); }
+:is(a, summary, button):not(.tombol, .setelan button, .gym-bantuan button) { transition: opacity var(--tekan) var(--laju-keluar); }
+:is(a, summary, button):not(.tombol, .setelan button, .gym-bantuan button):active:not(:disabled) { opacity: 0.55; transition-duration: 0s; }
+
+/* Centang sesi dan set yang selesai. Kotaknya jadi lapisan sendiri, jadi sentuhan diteruskan ke input di bawahnya. */
+.centang .kotak { pointer-events: none; transition: background-color var(--tekan) ease, transform var(--tekan) var(--laju-keluar); }
+.centang .kotak svg { opacity: 0; transform: scale(0.9); transition: opacity var(--tekan) var(--laju-keluar), transform var(--tekan) var(--laju-keluar); }
+.centang input:checked + .kotak svg { opacity: 1; transform: none; }
+.centang:active .kotak { transform: scale(0.94); }
+.gym-set li, .gym-langkah i { transition: border-color var(--tekan) ease, background-color var(--tekan) ease; }
+
+/* Lembar: naik dari bawah di HP, masuk dari kanan di layar lebar, dan pergi lewat jalan yang sama. */
+.lembar { --luar: translateY(100%); transition: transform var(--lembar-masuk) var(--laju-laci), opacity var(--lembar-masuk) var(--laju-keluar); }
+.lembar::backdrop { transition: opacity var(--lembar-masuk) var(--laju-keluar); }
+.lembar[data-tutup] { transform: var(--luar); transition-duration: var(--lembar-keluar); pointer-events: none; }
+.lembar[data-tutup]::backdrop { opacity: 0; transition-duration: var(--lembar-keluar); }
+@starting-style {
+  .lembar[open] { transform: var(--luar); }
+  .lembar[open]::backdrop { opacity: 0; }
+}
+@media (min-width: 48rem) { .lembar { --luar: translateX(100%); } }
+@media (max-width: 47.99rem) { .lembar-kepala { touch-action: none; } }
+
+/* Pindah gerakan: yang baru datang dari arah tujuannya. Saat digeser, isinya menempel di jari. */
+.gym { overflow-x: clip; }
+.gym-isi { --dari: 0; touch-action: pan-y; transition: transform var(--pindah) var(--laju-keluar), opacity var(--pindah) var(--laju-keluar); }
+.gym-isi[data-arah='maju'] { --dari: 1.5rem; }
+.gym-isi[data-arah='mundur'] { --dari: -1.5rem; }
+@starting-style { .gym-isi:is([data-arah='maju'], [data-arah='mundur']) { opacity: 0; transform: translateX(var(--dari)); } }
+
+/* Sisa istirahat surut rata, satu detik per detik. */
+.jeda-sisa i { transition: transform 1s linear; }
+
+.versi-baru { --luar: translateY(50%); transition: transform var(--lembar-masuk) var(--laju-keluar), opacity var(--lembar-masuk) var(--laju-keluar); }
+.pintu + .versi-baru { --luar: translateY(-50%); }
+@starting-style { .versi-baru:not([hidden]) { opacity: 0; transform: var(--luar); } }
+
+/* Gerak dikurangi: perpindahan tempat diganti pudar, tekan cukup meredup. */
+@media (prefers-reduced-motion: reduce) {
+  :is(.tombol, .setelan button, .gym-bantuan button) { transition: opacity var(--tekan) var(--laju-keluar); }
+  :is(.tombol, .setelan button, .gym-bantuan button):active:not(:disabled) { transform: none; opacity: 0.55; }
+  .centang .kotak svg, .centang:active .kotak { transform: none; }
+  .lembar[data-tutup] { transform: none; opacity: 0; }
+  @starting-style {
+    .lembar[open] { transform: none; opacity: 0; }
+    .gym-isi:is([data-arah='maju'], [data-arah='mundur']), .versi-baru:not([hidden]) { transform: none; }
+  }
+  .jeda-sisa i { transition: none; }
+}

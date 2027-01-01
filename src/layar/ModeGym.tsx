@@ -58,6 +58,7 @@ export function ModeGym({ seed, t, tanggal, mulai }: PropsLayar & { tanggal: str
   const [jeda, setJeda] = useState(() => (lalu?.jeda && lalu.jeda.sampai > Date.now() && mulai === null ? lalu.jeda : null));
   const [lamaJeda, setLamaJeda] = useState<Record<string, number>>(lalu?.lama ?? {});
   const [ubahan, setUbahan] = useState<Record<string, { beban?: number; rep?: number }>>({});
+  const [arah, setArah] = useState<'maju' | 'mundur'>();
   const [sunting, setSunting] = useState<number | null>(null);
   const [lembar, setLembar] = useState<'cara' | 'alat' | null>(null);
   const [sekarang, setSekarang] = useState(() => Date.now());
@@ -89,7 +90,7 @@ export function ModeGym({ seed, t, tanggal, mulai }: PropsLayar & { tanggal: str
   const habis = berjalan && sisa === 0;
   useEffect(() => { if (habis) { navigator.vibrate?.(200); setJeda(null); } }, [habis]);
 
-  const pindah = (k: number) => { if (k < 0 || k >= daftar.length) return; setPosisi(k); setJeda(null); setSunting(null); };
+  const pindah = (k: number) => { if (k < 0 || k >= daftar.length || k === posisi) return; setArah(k > posisi ? 'maju' : 'mundur'); setPosisi(k); setJeda(null); setSunting(null); };
   const ubah = (apa: 'beban' | 'rep', nilai: number) => setUbahan({ ...ubahan, [g.kunci]: { ...u, [apa]: Math.max(0, nilai) } });
   const tulisSet = (k: number, nilai: number | null) => {
     const baru = Array.from({ length: Math.max(target.set, g.catatan?.rep?.length ?? 0) }, (_, i) => (i === k ? nilai : g.catatan?.rep?.[i] ?? null));
@@ -120,11 +121,23 @@ export function ModeGym({ seed, t, tanggal, mulai }: PropsLayar & { tanggal: str
     setUbahan({ ...ubahan, [g.kunci]: {} }); setSunting(null); setLembar(null);
   };
 
-  const sentuh = useRef<{ x: number; y: number } | null>(null);
+  const sentuh = useRef<{ x: number; y: number; datar?: boolean } | null>(null);
+  const lepas = (e: React.TouchEvent<HTMLElement>) => { sentuh.current = null; e.currentTarget.style.transition = ''; e.currentTarget.style.transform = ''; };
   const geser = {
-    onTouchStart: (e: React.TouchEvent) => { const p = e.touches[0]!; sentuh.current = e.touches.length === 1 ? { x: p.clientX, y: p.clientY } : null; },
-    onTouchEnd: (e: React.TouchEvent) => {
-      const a = sentuh.current; const p = e.changedTouches[0]!; sentuh.current = null;
+    onTouchStart: (e: React.TouchEvent<HTMLElement>) => { const p = e.touches[0]!; if (e.touches.length === 1) sentuh.current = { x: p.clientX, y: p.clientY }; else lepas(e); },
+    onTouchMove: (e: React.TouchEvent<HTMLElement>) => {
+      const a = sentuh.current; const p = e.touches[0]!;
+      if (!a) return;
+      const [dx, dy] = [p.clientX - a.x, p.clientY - a.y];
+      if (a.datar === undefined) { if (Math.hypot(dx, dy) < 8) return; a.datar = Math.abs(dx) > Math.abs(dy); }
+      if (!a.datar) return;
+      // Di ujung daftar isinya masih ikut, tetapi berat, supaya terasa tidak ada lanjutannya.
+      const ujung = daftar[posisi + (dx < 0 ? 1 : -1)] === undefined;
+      e.currentTarget.style.transition = 'none'; e.currentTarget.style.transform = `translateX(${ujung ? dx / 5 : dx}px)`;
+    },
+    onTouchCancel: lepas,
+    onTouchEnd: (e: React.TouchEvent<HTMLElement>) => {
+      const a = sentuh.current; const p = e.changedTouches[0]!; lepas(e);
       if (!a) return;
       const [dx, dy] = [p.clientX - a.x, p.clientY - a.y];
       if (Math.abs(dx) > 56 && Math.abs(dx) > 1.5 * Math.abs(dy)) pindah(posisi + (dx < 0 ? 1 : -1));
@@ -153,7 +166,7 @@ export function ModeGym({ seed, t, tanggal, mulai }: PropsLayar & { tanggal: str
         ))}
       </ol>
 
-      <section className="gym-isi" {...geser}>
+      <section key={g.kunci} className="gym-isi" data-arah={arah} {...geser}>
         <div>
           <h1 tabIndex={-1}>{g.gerakan}</h1>
           <p className="redup">{g.asalnya ? `Ganti dari ${g.asalnya}${g.alat ? `. ${g.alat}` : ''}` : g.alat}</p>
@@ -181,7 +194,8 @@ export function ModeGym({ seed, t, tanggal, mulai }: PropsLayar & { tanggal: str
           <div className="jeda">
             <p>{semuaSet ? 'Gerakan selesai. Istirahat' : `Istirahat sebelum set ${setKini + 1}`}</p>
             <output role="timer">{formatPace(sisa)}</output>
-            <div className="jeda-sisa"><i style={{ transform: `scaleX(${Math.min(1, (sisa * 1000) / jeda.lama)})` }} /></div>
+            {/* Tujuannya sisa detik berikutnya, jadi garisnya sampai tepat saat angkanya berganti. */}
+            <div className="jeda-sisa"><i style={{ transform: `scaleX(${Math.min(1, ((sisa - 1) * 1000) / jeda.lama)})` }} /></div>
             <div className="jeda-tombol">
               <button type="button" className="tombol tombol-garis" aria-label="Kurangi istirahat 15 detik" onClick={() => geserJeda(-15)}>−15</button>
               <button type="button" className="tombol tombol-garis" aria-label="Tambah istirahat 15 detik" onClick={() => geserJeda(15)}>+15</button>
