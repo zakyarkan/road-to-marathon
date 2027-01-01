@@ -43,6 +43,7 @@ Sepuluh heuristik Nielsen, 0 sampai 4: keadaan sistem 4, bahasa pengguna 3, kend
 | P2 | Fokus hilang dari pandangan saat berada di tombol kalender isian tanggal | Seluruh isian ditandai |
 | P3 | `aria-controls` merujuk menu yang belum ada | Hanya dipasang saat menu terbuka |
 | P3 | Kata yatim di akhir paragraf | `text-wrap: pretty` |
+| P3 | Pesan sinkron yang panjang memecah "hari lagi" jadi tiga baris | Sisa hari tidak ikut menyusut |
 | P3 | "Coba lagi sebentar lagi" | "Tunggu sebentar, lalu coba lagi" |
 
 ## Yang sengaja dibiarkan
@@ -65,13 +66,14 @@ Sepuluh heuristik Nielsen, 0 sampai 4: keadaan sistem 4, bahasa pengguna 3, kend
 | `npm run uji:alur` | 20 alur di browser, termasuk jari, keyboard, teks ekstrem, dan layar yang gagal dimuat |
 | `npm run uji:sinkron` | 9 skenario dua perangkat, offline, ditolak, dan versi baru, dengan server Firestore tiruan |
 | `npm run uji:audit` | Kontras, nama kendali, ARIA, fokus, 320 px, teks 200%, mendatar, kecepatan |
+| `npm run uji:tayang` | Situs yang sudah naik: terbuka, bisa dipasang, offline, pintu Google, isinya sama dengan build lokal |
 | `node skrip/layar.mjs` | 77 layar: terang dan gelap, 360 sampai 1440 px |
 
-Tiga uji browser butuh data asli, jadi hanya jalan di laptop, tidak di CI.
+`uji:alur`, `uji:audit`, dan `layar.mjs` butuh data asli, jadi hanya jalan di laptop, tidak di CI.
 
 ## Belum diuji
 
-- Login Google dan aturan Firestore yang sungguhan. Ujinya memakai server tiruan.
+- Login Google sampai selesai dan aturan Firestore yang sungguhan. Yang terbukti: jendela Google terbuka untuk domain ini. Sisanya diuji dengan server tiruan.
 - HP fisik: memasang aplikasi, layar tetap menyala, getar, dan papan ketik angka.
 - Pembaca layar sungguhan (TalkBack, NVDA). Yang diperiksa struktur dan namanya.
 - Safari dan Firefox. Semua uji memakai Edge.
