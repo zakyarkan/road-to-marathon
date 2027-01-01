@@ -23,9 +23,9 @@ svg { display: block; }
 
 .tombol {
   display: flex; align-items: center; justify-content: center; gap: var(--j2); width: 100%; min-height: var(--tombol-utama);
-  padding: 0 var(--j5); border-radius: var(--radius); font-weight: 600; font-size: var(--huruf-tombol);
-  background: var(--tinta); color: var(--di-atas-tinta);
+  padding: 0 var(--j5); border-radius: var(--radius-tombol); font-weight: 600; font-size: var(--huruf-tombol);
+  background: var(--tinta); color: var(--di-atas-tinta); box-shadow: var(--angkat-tombol);
 }
 .tombol-lari { background: var(--biru); color: var(--di-atas-biru); }
-.tombol-garis { background: none; color: var(--tinta); box-shadow: inset 0 0 0 1px var(--garis-kendali); font-weight: 500; }
-.tombol:focus-visible { border-radius: var(--radius); }
+.tombol-garis { color: var(--tinta); font-weight: 500; }
+.tombol:focus-visible { border-radius: var(--radius-tombol); }

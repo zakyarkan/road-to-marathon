@@ -1,6 +1,6 @@
 # Desain
 
-Ditulis di Tahap 2. Setelah disetujui, desain ini beku: komponen hanya memakai token dari `src/gaya/token.css`, dan perubahan warna, ukuran, atau tata letak dilakukan di sana menurut aturan di bawah. Gerak bukan urusan dokumen ini, kecuali bagian terakhir yang diisi di Tahap 5.
+Ditulis di Tahap 2. Setelah disetujui, desain ini beku: komponen hanya memakai token dari `src/gaya/token.css`, dan perubahan warna, ukuran, atau tata letak dilakukan di sana menurut aturan di bawah. Bahannya diganti menjadi kaca pada 1 Januari 2027: diminta pemilik, dipilih dari tiga contoh. Gerak bukan urusan dokumen ini, kecuali bagian terakhir yang diisi di Tahap 5.
 
 ## Gagasan
 
@@ -15,21 +15,39 @@ Tidak ada gambar di `data-pribadi/referensi/` saat desain ini dibuat, jadi arahn
 - Hijau, kuning, dan merah hanya untuk status dan selalu ditemani kata. Satu pengecualian: merah `--otot` menandai otot yang bekerja di peraga gerakan, seperti gambar anatomi, dan nama ototnya tetap ditulis di bawahnya.
 - Fokus keyboard memakai garis biru di semua tempat.
 
-Kontras dihitung dari token (rasio terang / gelap):
+Kontras dihitung dari token di warna langit yang paling tidak menguntungkan (rasio terang / gelap):
 
-| Pasangan | Terang | Gelap |
+| Pasangan | Langsung di langit | Di kartu kaca |
 |---|---|---|
-| tinta di latar | 16,47 | 16,42 |
-| tinta redup di latar | 5,84 | 7,40 |
-| biru di latar | 6,36 | 8,82 |
-| baik di latar | 6,02 | 9,36 |
-| waspada di latar | 5,51 | 9,67 |
-| bahaya di latar | 6,08 | 8,30 |
-| garis kendali di latar (batas tombol dan isian) | 3,40 | 4,33 |
+| tinta | 12,14 / 10,52 | 15,41 / 11,56 |
+| tinta redup | 5,60 / 6,16 | 7,12 / 6,77 |
+| biru | 5,37 / 5,65 | 6,82 / 6,20 |
+| baik | 5,17 / 6,00 | 6,57 / 6,59 |
+| waspada | 4,89 / 6,19 | 6,21 / 6,80 |
+| bahaya | 5,08 / 5,32 | 6,45 / 5,84 |
+| garis kendali (garis isian dan kotak centang) | 3,21 / 3,45 | 4,08 / 3,79 |
 
-Batas bawah: 5,5 untuk teks, 3 untuk batas kendali. `--garis` hanya pemisah hiasan, jadi tidak boleh menjadi satu-satunya tanda sebuah kendali.
+Batas bawah: 4,5 untuk teks, 3 untuk garis isian dan kotak centang. Di atas kaca hitungan saja tidak cukup, karena isi yang lewat di belakangnya ikut menentukan. Jadi `uji:audit` membaca warna yang sungguh tampil sambil menggulir halaman. Tombol dikenali dari kata atau ikonnya, bukan dari tepinya. `--garis` hanya pemisah hiasan, jadi tidak boleh menjadi satu-satunya tanda sebuah kendali.
 
 Tema mengikuti sistem lewat `light-dark()`. `data-tema="terang"` atau `"gelap"` di `<html>` menimpanya.
+
+## Kaca
+
+Seperti iPhone: kaca buram yang mengambang di atas langit pagi. Kaca hanya terlihat kalau ada warna di belakangnya, jadi latarnya tiga warna lembut (biru dan peach di atas, hijau embun di bawah) yang diam saat halaman digulir.
+
+| Lapisan | Dipakai untuk | Bahan |
+|---|---|---|
+| Kartu | Satu per bagian halaman, panel kendali dan daftar gerakan di mode gym | `--kaca`, tanpa buram |
+| Bilah | Bilah bawah, rel kiri, kapsul tanggal | `--kaca-bilah`, `--buram` |
+| Lembar | Lembar, menu titik tiga, pemberitahuan versi baru | `--kaca-tebal`, `--buram-tebal` |
+
+- **Buram sungguhan hanya untuk yang menimpa isi bergerak.** Kartu duduk di atas langit yang halus, jadi buram tidak akan terlihat dan hanya membebani HP.
+- Makin tinggi lapisannya, makin tebal kacanya dan makin jauh bayangannya. Bayangan hanya untuk kaca dan tombol, tidak untuk teks atau grafik.
+- Tidak ada kartu di dalam kartu, dan tidak ada kartu di dalam lembar.
+- Judul halaman, aksi utama, dan isian cari tidak masuk kartu. Judul dan angka di kartu tetap sejajar, karena kartunya yang melebar keluar sebesar bantalannya (`--dalam`).
+- Tombol padat tetap tinta atau biru. Yang dari kaca hanya tombol sekunder.
+- Kaca menjadi padat kalau perangkatnya meminta transparansi dikurangi atau kontras lebih, atau kalau browsernya tidak bisa membuat buram.
+- Semua nilainya di `token.css`. Siapa memakai yang mana ada di `kaca.css`.
 
 ## Huruf
 
@@ -52,11 +70,12 @@ Tebal 600 untuk angka dan judul, 500 untuk nama dan tombol sekunder, 400 untuk s
 
 ## Tata letak
 
-- Jarak kelipatan 4 (`--j1` sampai `--j8`). Antarbagian `--j7`, di dalam bagian `--j3` sampai `--j5`.
-- Pemisah adalah jarak dan garis 1 px. Tidak ada kartu. Permukaan (`--permukaan`) hanya untuk satu lapis: pilihan aktif, sheet, dan menu.
+- Jarak kelipatan 4 (`--j1` sampai `--j8`). Antarkartu `--j5`, di dalam kartu `--j3` sampai `--j5`.
+- Pemisah antarbagian adalah kartu, pemisah di dalamnya jarak dan garis 1 px. Garis hanya di antara dua baris, tidak di awal atau akhir daftar.
+- Yang mengambang berjarak `--sela` (12 px) dari tepi layar; lembar dan panel kendali di HP 8 px. Yang difokuskan tidak boleh berhenti di baliknya (`scroll-padding`).
 - Lembar detail naik dari bawah di HP dan menjadi panel kanan selebar `--lebar-lembar` mulai 768 px. Di belakangnya lapisan redup `--tirai`.
 - Tabel mengikuti lebar tempatnya: di bawah 42rem tiap baris menjadi blok berlabel, jadi tidak ada geser ke samping.
-- Radius 12 px untuk semua tombol dan permukaan, 8 px untuk kotak centang. Tanpa bayangan.
+- Tombol dan isian berbentuk kapsul, kartu 28 px, lembar di HP 34 px, kotak centang 8 px.
 - Titik ubah: 48rem (768) dan 70rem (1120). Di bawah 70rem navigasinya bilah bawah, di atasnya rel kiri berisi ikon saja.
 - Target sentuh minimal 44 px, 56 px di mode gym. Tombol −/+ 72 px.
 - Baris daftar: nama di kiri, angka rata kanan, garis tipis di antaranya.
@@ -70,11 +89,11 @@ Tebal 600 untuk angka dan judul, 500 untuk nama dan tombol sekunder, 400 untuk s
 
 **Angka utama.** Satu angka per baris, keterangan di kanan. Rangka awal menaruh tiga angka sebaris, tetapi pada 48 px "0 dari 1.429 km" tidak muat di 390 px.
 
-**Rel kiri.** Diminta pemilik 1 Januari 2027: seperti taskbar Windows, hanya ikon selebar 72 px (`--lebar-rel-ikon`), dan melebar jadi 208 px (`--lebar-rel`) saat kursor ke sana. Melebarnya di atas isi, jadi halaman tidak bergeser; karena itu ia memakai `--permukaan` dan garis kendali seperti menu. Ikonnya tidak pindah tempat. Fokus keyboard juga membukanya, dan Esc menutupnya. Di layar lebar tanpa kursor (tablet) relnya tetap lebar dengan katanya, karena tidak ada yang bisa digeser ke sana. Status sinkron di rel berupa ikon awan yang bentuknya berbeda tiap keadaan. Kalau bermasalah, kalimatnya juga tampil di bawah tanggal, supaya tidak ada warna tanpa kata.
+**Rel kiri.** Diminta pemilik 1 Januari 2027: seperti taskbar Windows, hanya ikon selebar 72 px (`--lebar-rel-ikon`), dan melebar jadi 208 px (`--lebar-rel`) saat kursor ke sana. Melebarnya di atas isi, jadi halaman tidak bergeser, dan isi yang tertutup terlihat buram di baliknya. Ikonnya tidak pindah tempat. Fokus keyboard juga membukanya, dan Esc menutupnya. Di layar lebar tanpa kursor (tablet) relnya tetap lebar dengan katanya, karena tidak ada yang bisa digeser ke sana. Status sinkron di rel berupa ikon awan yang bentuknya berbeda tiap keadaan. Kalau bermasalah, kalimatnya juga tampil di bawah tanggal, supaya tidak ada warna tanpa kata.
 
 **Mode gym.** Kendali selalu di bagian bawah, dalam jangkauan jempol; penjelasan di atas. Satu tombol penuh untuk tindakan berikutnya. Hitung mundur mengambil tempat tombol −/+, jadi tidak ada lapisan baru. Di desktop daftar gerakan tampil di kiri.
 
-**Peraga gerakan.** Badan berotot abu-abu yang melakukan gerakannya, otot utama merah, otot pembantu merah muda. Diminta pemilik 1 Januari 2027. Ada di paling atas lembar gerakan dan di lembar "Cara", tingginya tetap (`--tinggi-peraga`) supaya isi di bawahnya tidak bergeser. Di bawahnya nama otot, tombol jeda, dan tombol putar. Alatnya sengaja polos dan abu-abu supaya yang dilihat ototnya. Bayangan di lantai hanya penanda pijakan; ini satu-satunya tempat bayangan dipakai. Di mode gym ada versi kecil di sisa tinggi di bawah set (mulai 1120 px di kanan nama gerakan), tanpa tombol, dan menyentuhnya membuka "Cara". Kalau sisanya kurang dari 5,5rem tidak ditampilkan. Gerakan barbel memakai tempat itu untuk barbelnya, jadi peraganya ada di "Cara". Gerakan pengganti yang tidak ada di Kamus tidak diberi peraga, kecuali kalau memang gerakan yang sama dengan nama lain.
+**Peraga gerakan.** Badan berotot abu-abu yang melakukan gerakannya, otot utama merah, otot pembantu merah muda. Diminta pemilik 1 Januari 2027. Ada di paling atas lembar gerakan dan di lembar "Cara", tingginya tetap (`--tinggi-peraga`) supaya isi di bawahnya tidak bergeser. Di bawahnya nama otot, tombol jeda, dan tombol putar. Alatnya sengaja polos dan abu-abu supaya yang dilihat ototnya. Bayangan di lantai hanya penanda pijakan. Di mode gym ada versi kecil di sisa tinggi di bawah set (mulai 1120 px di kanan nama gerakan), tanpa tombol, dan menyentuhnya membuka "Cara". Kalau sisanya kurang dari 5,5rem tidak ditampilkan. Gerakan barbel memakai tempat itu untuk barbelnya, jadi peraganya ada di "Cara". Gerakan pengganti yang tidak ada di Kamus tidak diberi peraga, kecuali kalau memang gerakan yang sama dengan nama lain.
 
 **Barbel.** Disetujui 1 Januari 2027 setelah desain beku, sebagai pengecualian dari "tanpa pustaka". Hanya di empat gerakan barbel, karena hanya di sana ada yang perlu dihitung: piring apa di tiap sisi. Warnanya tinta, bukan biru, dan tidak memakai bayangan jatuh. Tempatnya sisa tinggi di antara daftar set dan kendali: teks di bawahnya kalau sisanya 9rem atau lebih, di sampingnya kalau 3rem sampai 9rem, dan hanya teks kalau kurang. Supaya muat di HP yang tingginya sampai 54rem, tombol −/+ memakai tinggi 56 px dan hitung mundur 64 px. Tinggi kendali sama di semua keadaan, jadi barbelnya tidak berubah ukuran saat istirahat. Mulai 1120 px barbelnya di kanan tombol bantuan. Teksnya selalu ada, jadi gambarnya boleh gagal.
 
@@ -82,7 +101,7 @@ Tebal 600 untuk angka dan judul, 500 untuk nama dan tombol sekunder, 400 untuk s
 
 ## Tidak dipakai
 
-Cincin progres, kaca buram, bayangan, gradasi, emoji sebagai ikon, foto stok, confetti, kalimat motivasi.
+Cincin progres, gradasi pada teks atau tombol, emoji sebagai ikon, foto stok, confetti, kalimat motivasi.
 
 ## Gerak
 
@@ -102,7 +121,7 @@ Semua easing, durasi, dan keyframes ada di `src/gaya/gerak.css`. Tiap gerak haru
 | Pemberitahuan versi baru muncul tiba-tiba | Naik setengah tingginya dan pudar, 320 ms | Jarang terjadi, dan tidak boleh mengagetkan saat sedang mengisi |
 | Piring berganti seketika saat beban diubah | Masuk dari ujung batang 280 ms, keluar 180 ms, selisih 55 dan 30 ms, `--laju-keluar`. Yang terluar lepas dulu. Ditekan lagi di tengah jalan, piringnya berbalik dari tempatnya | Menunjukkan piring mana yang dilepas dan dipasang, sesuai urutan di gym |
 | Cara melakukan gerakan hanya berupa teks | Badannya bergerak dari pose awal ke akhir dan kembali: 1 sampai 1,9 detik sekali jalan mengikuti tempo di "Cara", berhenti sebentar di ujungnya. Tangan dan kaki melengkung di sendinya, bukan lurus | Menjelaskan. Gerakan lebih cepat dipahami dengan dilihat |
-| Rel kiri berisi kata terus-menerus | Melebar 200 ms dengan `--laju-keluar`, katanya memudar masuk 160 ms. Baru mulai setelah kursor singgah 100 ms, begitu juga saat menutup. Dengan keyboard langsung terbuka tanpa gerak | Kesinambungan ruang: menunya keluar dari ikon yang ditunjuk. Jedanya mencegah menu terbuka oleh kursor yang hanya lewat |
+| Rel kiri berisi kata terus-menerus | Kacanya melebar 200 ms dengan `--laju-keluar`, katanya memudar masuk 160 ms. Baru mulai setelah kursor singgah 100 ms, begitu juga saat menutup. Dengan keyboard langsung terbuka tanpa gerak | Kesinambungan ruang: menunya keluar dari ikon yang ditunjuk. Jedanya mencegah menu terbuka oleh kursor yang hanya lewat |
 | Peraga berjalan terus | Di lembar bisa dijeda, dan berhenti sendiri saat tergulir keluar layar. Di mode gym berhenti sendiri dalam lima detik, di pose kerjanya | Yang bergerak terus di sebelah angka yang sedang dibaca mengganggu, dan memakai baterai |
 | Peraga hanya terlihat dari satu sisi | Digeser mendatar: menempel di jari. Tombolnya memutar seperempat lingkaran | Melihat punggung atau kaki yang tertutup |
 | Barbel hanya terlihat dari satu sisi | Kamera mengikuti tetikus sampai 20°. Dengan sentuhan diam | Melihat piring kecil yang tertutup piring besar |

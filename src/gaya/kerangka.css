@@ -1,42 +1,51 @@
-.kerangka { min-height: 100dvh; padding-bottom: calc(var(--tinggi-nav) + env(safe-area-inset-bottom)); }
+/* Yang difokuskan atau dituju tidak boleh berhenti di balik kapsul kepala atau bilah bawah. */
+html { scroll-padding: calc(var(--sela) + var(--tinggi-kepala) + var(--j4) + env(safe-area-inset-top)) 0 calc(var(--tinggi-nav) + var(--bawah-nav) + var(--j4)); }
+.kerangka { min-height: 100dvh; padding-bottom: calc(var(--tinggi-nav) + var(--bawah-nav) + var(--j5)); }
 .isi { max-width: calc(var(--lebar-isi) + 2 * var(--tepi)); margin: 0 auto; padding: env(safe-area-inset-top) var(--tepi) var(--j8); }
 
+/* HP: kapsul kaca yang mengambang di atas isi. */
 .nav {
-  position: fixed; inset: auto 0 0; z-index: 10; background: var(--latar); border-top: 1px solid var(--garis);
-  padding-bottom: env(safe-area-inset-bottom);
+  position: fixed; inset: auto var(--sela) var(--bawah-nav); z-index: 10; max-width: 30rem; margin-inline: auto; padding: var(--j1);
+  border-radius: var(--tinggi-nav); background: var(--kaca-bilah); backdrop-filter: var(--buram); box-shadow: var(--angkat);
 }
 .nav ul { display: grid; grid-template-columns: repeat(5, 1fr); }
 .nav a {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: var(--tinggi-nav);
-  font-size: var(--huruf-nav); line-height: 1.3; text-align: center; color: var(--tinta-redup);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: calc(var(--tinggi-nav) - 2 * var(--j1)); border-radius: var(--tinggi-nav);
+  font-size: var(--huruf-nav); font-weight: 500; line-height: 1.3; text-align: center; white-space: nowrap;
 }
-.nav a[aria-current='page'] { color: var(--tinta); font-weight: 600; }
+.nav a[aria-current='page'] { background: var(--pil); font-weight: 600; }
 .nav a:focus-visible { outline-offset: -4px; }
 .nav :is(.nav-judul, .nav-bawah, .nav-sinkron) { display: none; }
+/* Huruf sangat besar: kapsulnya hampir selebar layar, supaya lima kata itu tetap muat tanpa dikecilkan. */
+@media (max-width: 15rem) { .nav { inset-inline: 4px; padding-inline: 0; border-radius: 1rem; } .nav a { white-space: normal; border-radius: 1rem; } }
 
+/* Layar lebar: panel kaca di kiri. Kacanya lapisan sendiri, supaya bisa melebar tanpa menggeser ikonnya. */
 @media (min-width: 70rem) {
-  .kerangka { padding: 0 0 0 var(--lebar-rel); }
-  .nav { inset: 0 auto 0 0; width: var(--lebar-rel); display: flex; flex-direction: column; border-top: 0; border-right: 1px solid var(--garis); padding: var(--j6) var(--j3); }
+  html { scroll-padding-bottom: var(--j4); }
+  .kerangka { padding: 0 0 0 calc(var(--lebar-rel) + var(--sela)); }
+  .nav { inset: var(--sela) auto var(--sela) var(--sela); width: var(--lebar-rel); max-width: none; margin: 0; display: flex; flex-direction: column; padding: var(--j5) var(--j3); background: none; backdrop-filter: none; box-shadow: none; }
+  .nav::before { content: ''; position: absolute; z-index: -1; inset: 0 auto 0 0; width: var(--lebar-rel); border-radius: var(--radius-kartu); background: var(--kaca-bilah); backdrop-filter: var(--buram); box-shadow: var(--angkat); }
   .nav .nav-judul { display: block; padding: 0 var(--j3) var(--j6); font-weight: 600; line-height: 1.25; }
   .nav ul { grid-template-columns: minmax(0, 1fr); gap: var(--j1); }
-  .nav a { flex-direction: row; justify-content: flex-start; gap: var(--j3); height: var(--sentuh); padding: 0 var(--j3); font-size: var(--huruf-isi); border-radius: var(--radius); }
+  .nav a { flex-direction: row; justify-content: flex-start; gap: var(--j3); height: var(--sentuh); padding: 0 var(--j3); font-size: var(--huruf-isi); font-weight: 400; border-radius: 1rem; }
   .nav svg { flex-shrink: 0; }
   .nav .nav-bawah { display: grid; margin-top: auto; }
   .nav .nav-sinkron { display: block; }
-  .nav .sinkron { display: flex; align-items: flex-start; gap: var(--j3); padding: var(--j3) var(--j3) 0; } .nav .sinkron span { padding-top: 0.1875rem; }
+  .nav .sinkron { display: flex; align-items: flex-start; gap: var(--j3); padding: var(--j3) var(--j3) 0; } .nav .sinkron span { padding-top: 0.1875rem; } .nav .sinkron.redup { color: var(--tinta); }
 }
 /* Rel ikon. Melebar di atas isi saat kursor atau fokus keyboard ke sana, jadi isinya tidak ikut bergeser.
    Tanpa kursor (tablet) tidak ada yang bisa digeser ke sana, jadi relnya tetap lebar seperti di atas. */
 @media (min-width: 70rem) and (hover: hover) {
-  .kerangka { padding-left: var(--lebar-rel-ikon); }
-  .nav { --isi-rel: calc(var(--lebar-rel) - 2 * var(--j3)); width: var(--lebar-rel-ikon); border-right: 0; background: none; }
-  .nav::before { content: ''; position: absolute; z-index: -1; inset: 0 auto 0 0; width: var(--lebar-rel); background: var(--latar); border-right: 1px solid var(--garis); transform: translateX(calc(var(--lebar-rel-ikon) - var(--lebar-rel))); }
+  .kerangka { padding-left: calc(var(--lebar-rel-ikon) + var(--sela)); }
+  .nav { --isi-rel: calc(var(--lebar-rel) - 2 * var(--j3)); width: var(--lebar-rel-ikon); }
+  .nav::before { width: var(--lebar-rel-ikon); background: var(--kaca); }
   /* Selebar menu yang terbuka sejak awal, supaya tidak ada baris yang terlipat ulang. Yang belum terlihat tidak bisa ditunjuk. */
   .nav :is(.nav-judul, .sinkron) { width: var(--isi-rel); pointer-events: none; }
+  .nav a { width: calc(var(--lebar-rel-ikon) - 2 * var(--j3)); }
   .nav a span { white-space: nowrap; pointer-events: none; }
   .nav :is(.nav-judul, a span, .sinkron span) { opacity: 0; }
   .nav:is(:hover, :has(:focus-visible)):not([data-tutup]) {
-    &::before { transform: none; background: var(--permukaan); border-color: var(--garis-kendali); }
+    &::before { width: var(--lebar-rel); background: var(--kaca-bilah); }
     a { width: var(--isi-rel); }
     :is(.nav-judul, a span, .sinkron span) { opacity: 1; }
   }

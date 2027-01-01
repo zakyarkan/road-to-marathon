@@ -80,7 +80,8 @@ const SKENARIO = {
     await a.ctx.setOffline(true); await a.isi('Durasi', '36:30'); await a.isi('RPE, 1–10', '3'); await a.p.locator('dialog').getByLabel('Lari selesai').check();
     await tunggu(async () => (await a.status()) === 'Offline, 3 perubahan menunggu', 'hitungan offline salah');
     await b.isi('Nyeri, 0–10', '2'); await tunggu(() => t.isi(DOK)?.nyeri === 2, 'B tidak sampai'); assert.equal(t.isi(DOK).durasiDetik, undefined);
-    await a.p.reload(); await a.p.locator('dialog[open]').waitFor(); assert.deepEqual([await a.nilai('Durasi'), await a.nilai('RPE, 1–10'), await a.nilai('Km')], ['36:30', '3', '4,2']);
+    await a.p.reload(); await a.p.locator('dialog[open]').waitFor(); // Antreannya sendiri langsung ada. Yang sudah sampai server dibaca dari simpanan lokal, jadi boleh menyusul sebentar.
+    assert.deepEqual([await a.nilai('Durasi'), await a.nilai('RPE, 1–10')], ['36:30', '3']); await tunggu(async () => (await a.nilai('Km')) === '4,2', 'Km hilang setelah dimuat ulang tanpa sinyal');
     await tunggu(async () => (await a.status()) === 'Offline, 3 perubahan menunggu', 'hitungan hilang setelah muat ulang');
     await a.ctx.setOffline(false); await tunggu(() => t.isi(DOK)?.durasiDetik === 2190, 'tulisan offline tidak sampai', 25000); await a.tersinkron();
     const { diubah: _, ...d } = t.isi(DOK); assert.deepEqual(d, { km: 4.2, hr: 149, durasiDetik: 2190, rpe: 3, lari: true, nyeri: 2 });

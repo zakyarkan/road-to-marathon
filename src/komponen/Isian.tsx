@@ -64,7 +64,7 @@ export function Isian<N extends string | number>({ label, nilai, jenis, simpan, 
     <div className={lebar ? 'lebar' : undefined}>
       <label htmlFor={id} className={labelTersembunyi ? 'sr' : undefined}>{label}</label>
       {jenis === 'panjang'
-        ? <textarea {...bersama} onChange={(e) => ubah(e.target.value)} />
+        ? <textarea {...bersama} onChange={(e) => ubah(e.target.value)} onFocus={(e) => e.currentTarget.scrollIntoView({ block: 'nearest' }) /* Browser hanya memastikan kursornya terlihat, jadi sisanya bisa tertinggal di balik bilah bawah. */} />
         : <input {...bersama} type={jenis === 'tanggal' ? 'date' : 'text'} className={jenis === 'teks' || jenis === 'tanggal' ? 'kata' : undefined} autoComplete="off" enterKeyHint="done"
             inputMode={jenis === 'angka' ? (desimal ? 'decimal' : 'numeric') : undefined}
             onChange={(e) => ubah(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />}

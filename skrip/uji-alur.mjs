@@ -169,7 +169,8 @@ const ALUR = {
   'peraga: semua gerakan di kamus punya gambar, dengan gerak dikurangi jadi dua pose diam': ['?hari=2027-01-02#/gym/kamus', async (p) => {
     await p.emulateMedia({ reducedMotion: 'reduce' }); await p.setViewportSize({ width: 360, height: 700 });
     for (const k of seed.kamus) { await p.evaluate((s) => { location.hash = '#/gym/kamus/' + s; }, slug(k.gerakan)); await p.locator('dialog h2', { hasText: new RegExp('^' + k.gerakan + '$') }).waitFor(); await p.locator('dialog .peraga canvas').waitFor(); assert.equal(await jum(p, '.peraga button'), 1, k.gerakan); }
-    const n = await p.locator('canvas').getAttribute('data-bingkai'); await p.waitForTimeout(400); assert.equal(await p.locator('canvas').getAttribute('data-bingkai'), n, 'bergerak padahal gerak dikurangi');
+    // Saat baru tampil gambarnya dibuat dua atau tiga kali (ukuran, lalu terlihat). Setelah itu harus berhenti.
+    const bingkai = () => p.locator('canvas').getAttribute('data-bingkai'); await p.waitForTimeout(300); const n = await bingkai(); await p.waitForTimeout(600); assert.equal(await bingkai(), n, 'bergerak padahal gerak dikurangi');
   }],
   'peraga: di mode gym sekilas lalu diam, disentuh membuka cara, dan kembali setelah ditutup': ['?hari=2027-01-02#/gym/sesi/2027-01-02/1', async (p) => {
     const kecil = p.locator('.peraga-sekilas canvas'); await kecil.waitFor(); const bingkai = () => kecil.evaluate((e) => Number(e.dataset.bingkai)); const a = await bingkai(); await p.waitForTimeout(600); assert.ok((await bingkai()) > a, 'tidak bergerak');
@@ -268,12 +269,12 @@ const ALUR = {
   }],
   'rel: hanya ikon, melebar saat kursor atau fokus ke sana, isi halaman tidak bergeser': ['?hari=2027-01-02#/', async (p) => {
     await p.setViewportSize({ width: 1280, height: 720 }); const c = await p.context().newCDPSession(p); await c.send('Emulation.setTouchEmulationEnabled', { enabled: false }); assert.equal(await p.evaluate(() => matchMedia('(hover: hover)').matches), true);
-    const lebar = () => p.evaluate(() => { const n = document.querySelector('.nav'); return Math.round(new DOMMatrix(getComputedStyle(n, '::before').transform).m41 + parseFloat(getComputedStyle(n, '::before').width)); });
+    const lebar = () => p.evaluate(() => { const n = document.querySelector('.nav'); return Math.round(parseFloat(getComputedStyle(n, '::before').width)); });
     const kata = () => p.locator('.nav a span').first().evaluate((e) => Number(getComputedStyle(e).opacity)); const isi = () => p.locator('.hari-judul h1').evaluate((e) => e.getBoundingClientRect().x);
     const IKON = 72; const LEBAR = 208; await p.mouse.move(700, 300); await tunggu(lebar, IKON); await tunggu(kata, 0); const x = await isi(); for (const n of ['Hari ini', 'Rencana', 'Panduan', 'Pengaturan']) assert.equal(await p.locator('.nav').getByRole('link', { name: n, exact: true }).count(), 1, n);
     // Di tempat kata yang belum terlihat, kursor tidak membuka apa-apa. Yang hanya lewat juga tidak.
-    await p.mouse.move(130, 175); await p.waitForTimeout(300); assert.equal(await lebar(), IKON); await p.evaluate(() => { window.puncak = -Infinity; const n = document.querySelector('.nav'); const t0 = performance.now(); const f = () => { window.puncak = Math.max(window.puncak, new DOMMatrix(getComputedStyle(n, '::before').transform).m41); if (performance.now() - t0 < 500) requestAnimationFrame(f); }; f(); });
-    await p.mouse.move(40, 300); await p.mouse.move(400, 300); await p.waitForTimeout(550); assert.equal(Math.round(await p.evaluate(() => window.puncak)), IKON - LEBAR, 'terbuka padahal kursor hanya lewat');
+    await p.mouse.move(130, 175); await p.waitForTimeout(300); assert.equal(await lebar(), IKON); await p.evaluate(() => { window.puncak = -Infinity; const n = document.querySelector('.nav'); const t0 = performance.now(); const f = () => { window.puncak = Math.max(window.puncak, parseFloat(getComputedStyle(n, '::before').width)); if (performance.now() - t0 < 500) requestAnimationFrame(f); }; f(); });
+    await p.mouse.move(40, 300); await p.mouse.move(400, 300); await p.waitForTimeout(550); assert.equal(Math.round(await p.evaluate(() => window.puncak)), IKON, 'terbuka padahal kursor hanya lewat');
     await p.mouse.move(40, 300); await tunggu(lebar, LEBAR); await tunggu(kata, 1); assert.equal(await isi(), x, 'isi halaman bergeser'); await p.mouse.move(180, 300); await p.waitForTimeout(250); assert.equal(await lebar(), LEBAR);
     await p.keyboard.press('Escape'); await tunggu(lebar, IKON); await p.mouse.move(500, 300); await p.mouse.move(40, 300); await tunggu(lebar, LEBAR);
     await p.mouse.click(110, 174); await p.waitForURL(/#\/rencana$/); await p.mouse.move(700, 300); await tunggu(lebar, IKON);
@@ -283,6 +284,16 @@ const ALUR = {
     const di = p.locator('.kepala .sinkron'); assert.equal(await di.isVisible(), false); await p.evaluate(async () => { const g = await import('/road-to-marathon/src/data/gudang.ts'); g.atur({ sinkron: { jenis: 'offline', menunggu: 3 } }); }); await di.waitFor(); assert.equal(await di.textContent(), 'Offline, 3 perubahan menunggu'); assert.ok(await p.locator('.nav .sinkron svg').isVisible());
     // Tanpa kursor, relnya tetap lebar dengan katanya.
     await c.send('Emulation.setTouchEmulationEnabled', { enabled: true }); await c.send('Emulation.setEmulatedMedia', { features: [{ name: 'hover', value: 'none' }] }); if (await p.evaluate(() => matchMedia('(hover: none)').matches)) { assert.equal(await p.locator('.nav').evaluate((e) => e.offsetWidth), LEBAR); assert.equal(await kata(), 1); } else assert.fail('tidak bisa meniru layar tanpa kursor');
+  }],
+  'kaca: yang difokuskan tidak tertutup bilah, menu di atas bilah, padat kalau transparansi dikurangi': ['?hari=2027-07-04&isi=uji#/', async (p) => {
+    // Turun lalu naik dengan Tab. Yang sedang difokuskan harus terlihat utuh di antara kapsul kepala dan bilah bawah.
+    const tertutup = () => p.evaluate(() => { const e = document.activeElement; if (!e || e === document.body || e.closest('.nav, .kepala')) return null; const r = (e.closest('label') ?? e).getBoundingClientRect(); const atas = document.querySelector('.kepala').getBoundingClientRect().bottom; const bawah = document.querySelector('.nav').getBoundingClientRect().top; return r.height < bawah - atas && (r.top < atas - 1 || r.bottom > bawah + 1) ? `${(e.ariaLabel ?? e.textContent).trim().slice(0, 20)} ${Math.round(r.top)}–${Math.round(r.bottom)}, ruangnya ${Math.round(atas)}–${Math.round(bawah)}` : ''; });
+    await p.locator('.hari-judul h1').evaluate((e) => e.focus()); let dilihat = 0; for (const arah of ['Tab', 'Shift+Tab']) for (let i = 0; i < 26; i++) { await p.keyboard.press(arah); const r = await tertutup(); if (r === null) continue; dilihat++; assert.equal(r, '', arah); } assert.ok(dilihat > 30, `hanya ${dilihat} yang terlihat`);
+    await p.evaluate(() => scrollTo(0, 500)); await p.waitForFunction(() => Math.round(document.querySelector('.kepala').getBoundingClientRect().top) === 12);
+    // Layar rendah: menunya sampai ke bilah bawah dan harus di atasnya.
+    const asal = p.viewportSize(); await p.setViewportSize({ width: 390, height: 300 }); await p.evaluate(() => scrollTo(0, 0)); await p.getByRole('button', { name: 'Menu' }).click(); assert.equal(await p.evaluate(() => { const r = document.querySelector('.menu-isi').getBoundingClientRect(); const n = document.querySelector('.nav').getBoundingClientRect(); return r.bottom > n.top && !!document.elementFromPoint(r.left + r.width / 2, Math.min(r.bottom, innerHeight) - 6).closest('.menu-isi'); }), true); await p.keyboard.press('Escape'); await p.setViewportSize(asal);
+    const bahan = () => p.evaluate(() => { const n = getComputedStyle(document.querySelector('.nav')); const k = document.createElement('canvas').getContext('2d'); k.fillStyle = n.backgroundColor; k.fillRect(0, 0, 1, 1); return [n.backdropFilter !== 'none', k.getImageData(0, 0, 1, 1).data[3] === 255]; });
+    assert.deepEqual(await bahan(), [true, false]); const c = await p.context().newCDPSession(p); await c.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }] }); assert.deepEqual(await bahan(), [false, true]);
   }],
   'menu dan navigasi lewat keyboard': ['?hari=2027-01-02#/', async (p) => {
     await p.getByRole('button', { name: 'Menu' }).focus(); await p.keyboard.press('Enter'); await p.locator('.menu-isi').waitFor(); await p.keyboard.press('Escape'); assert.equal(await jum(p, '.menu-isi'), 0);

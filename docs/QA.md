@@ -64,14 +64,28 @@ Sepuluh heuristik Nielsen, 0 sampai 4: keadaan sistem 4, bahasa pengguna 3, kend
 - Rel kiri hanya ikon sampai kursor ke sana, diminta pemilik. Kata yang tersembunyi tetap terbaca pembaca layar. Menunya bisa ditutup dengan Esc tanpa memindahkan kursor (WCAG 1.4.13), dan status sinkron yang bermasalah ditulis juga di kepala halaman.
 - Hitung mundur di gerakan barbel turun dari 96 ke 64 px di HP yang tingginya sampai 54rem, lalu berlaku juga untuk gerakan lain yang punya peraga. Kalau tetap 96, gambarnya menyusut setiap kali istirahat.
 
+- Bahannya diganti menjadi kaca, padahal `DESIGN.md` semula melarang kaca buram, bayangan, dan gradasi. Diminta pemilik dan dipilih dari tiga contoh. Aturan lamanya diganti, bukan dikecualikan.
+- Tinta redup, biru, dan tiga warna status digelapkan sedikit, karena di atas biru langit rasionya turun sampai sekitar 4,1. Yang terendah di layar sekarang 4,82:1, turun dari 5,51:1, dan masih di atas batas 4,5.
+- Di HP yang mendatar kapsul tanggal tidak ikut turun, supaya isi kebagian tempat.
+
+## Setelah menjadi kaca
+
+| Diperiksa | Hasil |
+|---|---|
+| Kontras dari gambar layar, 21 layar × HP dan laptop × terang dan gelap | 14.633 tulisan, terendah 4,82:1 |
+| Gulir di layar HP, prosesor 6× lebih lambat, kartu grafis laptop | ±7 ms per gambar, sama dengan atau tanpa buram |
+| Yang difokuskan dengan Tab | Tidak tertutup bilah. Isian catatan semula separuh tertutup, sudah diperbaiki |
+| Teks 200% | Label bilah bawah keluar dari kapsul dan kabut kepala lembar menutupi isi, sudah diperbaiki |
+| Transparansi dikurangi dan kontras tinggi | Kacanya menjadi padat |
+
 ## Yang dijalankan
 
 | Perintah | Isi |
 |---|---|
 | `npm run periksa` | Tipe, tes, `cek:batas`, build, `cek:privasi`. Juga di CI |
-| `npm run uji:alur` | 29 alur di browser, termasuk jari, keyboard, teks ekstrem, dan layar yang gagal dimuat |
+| `npm run uji:alur` | 30 alur di browser, termasuk jari, keyboard, teks ekstrem, dan layar yang gagal dimuat |
 | `npm run uji:sinkron` | 9 skenario dua perangkat, offline, ditolak, dan versi baru, dengan server Firestore tiruan |
-| `npm run uji:audit` | Kontras, nama kendali, ARIA, fokus, 320 px, teks 200%, mendatar, kecepatan |
+| `npm run uji:audit` | Kontras dari gambar layar, nama kendali, ARIA, fokus, 320 px, teks 200%, mendatar, kecepatan. Sebagian layar saja: `npm run uji:audit -- hari-ini,sesi` |
 | `npm run uji:tayang` | Situs yang sudah naik: terbuka, bisa dipasang, offline, pintu Google, isinya sama dengan build lokal |
 | `node skrip/layar.mjs` | 79 layar: terang dan gelap, 360 sampai 1440 px |
 
@@ -80,7 +94,7 @@ Sepuluh heuristik Nielsen, 0 sampai 4: keadaan sistem 4, bahasa pengguna 3, kend
 ## Belum diuji
 
 - Login Google sampai selesai dan aturan Firestore yang sungguhan. Yang terbukti: jendela Google terbuka untuk domain ini. Sisanya diuji dengan server tiruan.
-- HP fisik: kelancaran barbel dan peraga gerakan, memasang aplikasi, layar tetap menyala, getar, dan papan ketik angka.
+- HP fisik: kelancaran kaca buram, barbel, dan peraga gerakan, memasang aplikasi, layar tetap menyala, getar, dan papan ketik angka.
 - Pembaca layar sungguhan (TalkBack, NVDA). Yang diperiksa struktur dan namanya.
 - Ketepatan pose peraga menurut pelatih. Posenya disusun dari teks "Cara melakukan" dan diperiksa dengan dilihat.
 - Safari dan Firefox. Semua uji memakai Edge.

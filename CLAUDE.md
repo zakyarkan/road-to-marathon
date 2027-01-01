@@ -54,6 +54,7 @@ Ketiga skill ini masing-masing merasa berhak mengatur semuanya: Taste juga bicar
 ## Catatan kerja
 
 - Pengecualian yang disetujui pemilik (1 Januari 2027): Three.js, hanya untuk barbel di mode gym (`src/komponen/barbel3d.ts`) dan peraga gerakan (`src/komponen/peraga/`), dan selalu dimuat belakangan. Grafik tetap SVG buatan sendiri.
+- Tampilan kaca seperti iPhone (1 Januari 2027, dipilih pemilik dari tiga contoh): bahannya di `token.css`, siapa memakai yang mana di `src/gaya/kaca.css`, aturannya di `DESIGN.md` bagian "Kaca". Buram sungguhan hanya untuk yang menimpa isi bergerak.
 - Peraga gerakan: pose dan alatnya di `peraga/gerakan.ts`, ototnya di `peraga/daftar.ts`. Tubuhnya `src/aset/tubuh.bin`, dibuat `npm run tubuh` dari `skrip/tubuh.ts`; jangan disunting langsung. Gerakan baru di Kamus butuh pose baru, dan `npm run tes` di laptop ini gagal kalau ada yang belum punya.
 - `npm run periksa` menjalankan semua pemeriksaan (tipe, tes, cek:batas, build, lalu cek:privasi). Wajib lolos sebelum commit.
 - `.claude/skills/` tidak dilacak git. Pasang ulang dengan tiga perintah di bagian 2, dan tambahkan `--no-hooks` untuk Impeccable.

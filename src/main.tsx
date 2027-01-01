@@ -6,6 +6,7 @@ import './gaya/kerangka.css';
 import './gaya/hari-ini.css';
 import './gaya/mode-gym.css';
 import './gaya/layar.css';
+import './gaya/kaca.css';
 import './gaya/gerak.css';
 import { App } from './App.tsx';
 import { atur } from './data/gudang.ts';

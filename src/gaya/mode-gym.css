@@ -12,7 +12,7 @@
 .gym-isi h1 { font-size: var(--huruf-gerakan); font-weight: 600; line-height: 1.06; letter-spacing: var(--rapat-judul); text-wrap: balance; }
 .gym-isi h1 + p { margin-top: var(--j2); }
 .gym-bantuan { display: flex; flex-wrap: wrap; gap: var(--j3); margin-top: var(--j4); }
-.gym-bantuan button { min-height: var(--sentuh-gym); padding: 0 var(--j4); border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--garis-kendali); font-weight: 500; }
+.gym-bantuan button { min-height: var(--sentuh-gym); padding: 0 var(--j5); font-weight: 500; }
 .gym-fakta { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: var(--j4); }
 .gym-fakta dt { font-size: var(--huruf-sedang); color: var(--tinta-redup); }
 .gym-fakta dd { font-size: var(--huruf-sub); font-weight: 600; }
@@ -46,14 +46,16 @@
 .peraga-sekilas .peraga-kanvas { display: none; width: 100%; height: 100%; cursor: pointer; }
 @container peraga (min-height: 5.5rem) { .peraga-sekilas .peraga-kanvas { display: block; } }
 
-.gym-kendali { padding: var(--j4) var(--tepi); border-top: 1px solid var(--garis); display: grid; gap: var(--j3); }
+/* Di HP kendalinya panel kaca dengan jarak yang sama dari tepi seperti lembar. Isinya tetap sejajar dengan gerakan di atasnya. */
+.gym-kendali { padding: var(--j4) var(--tepi); display: grid; gap: var(--j3); }
+@media (max-width: 69.99rem) { .gym-kendali { margin: 0 var(--j2) var(--j2); padding-inline: calc(var(--tepi) - var(--j2)); padding-bottom: var(--j1); border-radius: var(--radius-lembar); background: var(--kaca); box-shadow: var(--angkat); } }
 .setelan { display: grid; grid-template-columns: var(--setelan) 1fr var(--setelan); align-items: center; }
-.setelan button { display: grid; place-items: center; width: var(--setelan); height: var(--setelan); border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--garis-kendali); }
+.setelan button { display: grid; place-items: center; width: var(--setelan); height: var(--setelan); }
 .setelan output { text-align: center; font-size: var(--huruf-angka-gym); font-weight: 600; line-height: 1; letter-spacing: var(--rapat-angka); white-space: nowrap; }
 .setelan output small { font-size: var(--huruf-sub); font-weight: 500; letter-spacing: 0; color: var(--tinta-redup); margin-left: var(--j1); }
 .gym-kendali .tombol { min-height: var(--tombol-gym); font-size: var(--huruf-tombol-gym); }
 .gym-pindah { display: grid; grid-template-columns: 1fr 1fr; gap: var(--j3); }
-.gym-pindah button { min-height: var(--sentuh-gym); font-weight: 500; border-radius: var(--radius); }
+.gym-pindah button { min-height: var(--sentuh-gym); font-weight: 500; border-radius: var(--radius-tombol); padding-inline: var(--j2); }
 .gym-pindah button:first-child { text-align: left; } .gym-pindah button:last-child { text-align: right; }
 .gym-pindah button:disabled { color: var(--tinta-redup); cursor: default; }
 
@@ -68,15 +70,15 @@
 
 @media (min-width: 70rem) {
   .gym { grid-template-columns: 26rem minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
-  .gym-kepala { grid-column: 1 / -1; border-bottom: 1px solid var(--garis); min-height: 4.5rem; padding: 0 var(--j5); }
+  .gym-kepala { grid-column: 1 / -1; min-height: 4.5rem; padding: 0 var(--j5); }
   .gym-langkah { display: none; }
-  .gym-daftar { display: block; grid-row: 2 / 4; border-right: 1px solid var(--garis); padding: var(--j5); overflow-y: auto; }
-  .gym-daftar button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--j3); width: 100%; min-height: 4.25rem; align-items: center; text-align: left; padding: var(--j3) var(--j4); border-radius: var(--radius); }
-  .gym-daftar button[aria-current='step'] { background: var(--permukaan); box-shadow: inset 0 0 0 1px var(--garis); }
+  .gym-daftar { display: block; grid-row: 2 / 4; margin: 0 0 var(--sela) var(--sela); padding: var(--j3); overflow-y: auto; border-radius: var(--radius-kartu); background: var(--kaca); box-shadow: var(--angkat-kartu); }
+  .gym-daftar button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--j3); width: 100%; min-height: 4.25rem; align-items: center; text-align: left; padding: var(--j3) var(--j4); border-radius: 1rem; }
+  .gym-daftar button[aria-current='step'] { background: var(--pil); }
   .gym-daftar strong { font-weight: 500; } .gym-daftar [aria-current='step'] strong { font-weight: 600; }
   .gym-isi, .gym-kendali { width: 100%; max-width: 52rem; margin: 0 auto; }
   .gym-isi { padding-top: var(--j7); justify-content: space-evenly; }
-  .gym-kendali { border-top: 0; padding-bottom: var(--j6); gap: var(--j4); }
+  .gym-kendali { padding-bottom: var(--j6); gap: var(--j4); }
   .gym-kendali .pasangan { display: grid; grid-template-columns: 1fr 1fr; gap: var(--j6); }
   /* Di layar lebar barbelnya di kanan tombol bantuan, di bawah judul. Di bawah set tingginya berubah saat istirahat. */
   .gym-isi:has(.barbel) { display: grid; grid-template-columns: minmax(0, 1fr); align-content: space-evenly; }
@@ -105,7 +107,7 @@
 }
 @media (max-height: 32rem) and (min-width: 40rem) and (max-width: 69.99rem) {
   .gym { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); } .gym-kepala { grid-column: 1 / -1; }
-  .gym-kendali { border-top: 0; border-left: 1px solid var(--garis); align-content: safe center; overflow-y: auto; }
+  .gym-kendali { margin-top: var(--j2); align-content: safe center; overflow-y: auto; }
 }
 @media (max-width: 69.99rem) { .gym-kendali .pasangan { display: grid; gap: var(--j3); } }
 @media (max-width: 69.99rem) {
@@ -116,9 +118,9 @@
 @media (min-width: 70rem) and (max-width: 79.99rem) { .gym-kendali .pasangan { gap: var(--j5); } .setelan output { font-size: var(--huruf-angka); } }
 /* Kendalinya dipadatkan seperti di layar pendek supaya barbel atau peraganya muat, dan tingginya sama di semua keadaan supaya gambarnya tidak berubah ukuran. */
 @media (max-height: 54rem) and (max-width: 69.99rem) {
-  .gym:has(.barbel, .peraga-sekilas) { .setelan button { height: var(--sentuh-gym); } .setelan output { font-size: var(--huruf-angka); } .gym-isi { padding-top: var(--j4); gap: var(--j4); } .gym-kendali { padding-block: var(--j3); gap: var(--j2); } .jeda output { font-size: var(--huruf-angka-gym); } }
+  .gym:has(.barbel, .peraga-sekilas) { .setelan button { height: var(--sentuh-gym); } .setelan output { font-size: var(--huruf-angka); } .gym-isi { padding-top: var(--j4); gap: var(--j4); } .gym-kendali { padding-top: var(--j3); gap: var(--j2); } .jeda output { font-size: var(--huruf-angka-gym); } }
   .gym:has(.barbel, .peraga-sekilas) :is(.jeda, .gym-selesai) { --dua-baris: calc(2 * var(--sentuh-gym) + var(--j3) + var(--j2)); }
 }
 @media (max-height: 46rem) and (max-width: 69.99rem) {
-  .setelan button { height: var(--sentuh-gym); } .setelan output { font-size: var(--huruf-angka); } .gym-isi { padding-top: var(--j4); gap: var(--j4); } .gym-kendali { padding-block: var(--j3); gap: var(--j2); }
+  .setelan button { height: var(--sentuh-gym); } .setelan output { font-size: var(--huruf-angka); } .gym-isi { padding-top: var(--j4); gap: var(--j4); } .gym-kendali { padding-top: var(--j3); gap: var(--j2); }
 }

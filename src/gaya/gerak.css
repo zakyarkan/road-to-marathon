@@ -26,7 +26,7 @@
 .gym-set li, .gym-langkah i { transition: border-color var(--tekan) ease, background-color var(--tekan) ease; }
 
 /* Lembar: naik dari bawah di HP, masuk dari kanan di layar lebar, dan pergi lewat jalan yang sama. */
-.lembar { --luar: translateY(100%); transition: transform var(--lembar-masuk) var(--laju-laci), opacity var(--lembar-masuk) var(--laju-keluar); }
+.lembar { --luar: translateY(calc(100% + 1.5rem)); transition: transform var(--lembar-masuk) var(--laju-laci), opacity var(--lembar-masuk) var(--laju-keluar); }
 .lembar::backdrop { transition: opacity var(--lembar-masuk) var(--laju-keluar); }
 .lembar[data-tutup] { transform: var(--luar); transition-duration: var(--lembar-keluar); pointer-events: none; }
 .lembar[data-tutup]::backdrop { opacity: 0; transition-duration: var(--lembar-keluar); }
@@ -34,7 +34,7 @@
   .lembar[open] { transform: var(--luar); }
   .lembar[open]::backdrop { opacity: 0; }
 }
-@media (min-width: 48rem) { .lembar { --luar: translateX(100%); } }
+@media (min-width: 48rem) { .lembar { --luar: translateX(calc(100% + 2rem)); } }
 @media (max-width: 47.99rem) { .lembar-kepala { touch-action: none; } }
 
 /* Pindah gerakan: yang baru datang dari arah tujuannya. Saat digeser, isinya menempel di jari. */
@@ -47,9 +47,10 @@
 /* Rel ikon melebar di layar lebar. Ditunda sebentar, supaya kursor yang hanya lewat tidak membukanya dan yang meleset sedikit tidak menutupnya.
    Dengan keyboard langsung terbuka: fokusnya harus terbaca saat itu juga. */
 @media (min-width: 70rem) and (hover: hover) {
-  .nav::before { transition: transform var(--pindah) var(--laju-keluar) var(--singgah), background-color var(--pindah) ease var(--singgah), border-color var(--pindah) ease var(--singgah); }
+  .nav::before { transition: width var(--pindah) var(--laju-keluar) var(--singgah), background-color var(--pindah) ease var(--singgah); }
+  nav.nav a { transition: width var(--pindah) var(--laju-keluar) var(--singgah), opacity var(--tekan) var(--laju-keluar); }
   .nav :is(.nav-judul, a span, .sinkron span) { transition: opacity var(--tekan) var(--laju-keluar) var(--singgah); }
-  .nav:has(:focus-visible) { &::before, .nav-judul, a span, .sinkron span { transition: none; } }
+  .nav:has(:focus-visible) { &::before, a, .nav-judul, a span, .sinkron span { transition: none; } }
 }
 
 /* Sisa istirahat surut rata, satu detik per detik. */
@@ -75,5 +76,5 @@
     .gym-isi:is([data-arah='maju'], [data-arah='mundur']), .versi-baru:not([hidden]) { transform: none; }
   }
   .jeda-sisa i { transition: none; }
-  .nav::before { transition-duration: 0s; }
+  .nav::before, nav.nav a { transition-duration: 0s; }
 }

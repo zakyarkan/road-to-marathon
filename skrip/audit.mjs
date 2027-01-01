@@ -5,27 +5,16 @@ import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
 
 const server = await createServer({ root: fileURLToPath(new URL('..', import.meta.url)), logLevel: 'silent', server: { port: 5599, strictPort: false } });
-await server.listen(); const dasar = server.resolvedUrls.local[0]; const browser = await chromium.launch({ channel: 'msedge' });
+await server.listen(); const dasar = server.resolvedUrls.local[0]; // Satu browser memotret bergantian, jadi dibagi ke empat.
+const PERAMBAN = await Promise.all(Array.from({ length: 4 }, () => chromium.launch({ channel: 'msedge' }))); let giliran = 0; const browser = () => PERAMBAN[giliran++ % PERAMBAN.length];
 const UJI = '?hari=2027-07-04&isi=uji';
 const LAYAR = Object.fromEntries([['hari-ini', '#/'], ['rencana', '#/rencana'], ['hari', '#/rencana/2027-07-04'], ['mingguan', '#/rencana/mingguan'], ['minggu', '#/rencana/mingguan/20'], ['gym', '#/gym'], ['program', '#/gym/program'], ['kamus', '#/gym/kamus'], ['gerakan', '#/gym/gerakan/leg-press'], ['sesi', '#/gym/sesi'], ['berat', '#/progres'], ['lari', '#/progres/lari'], ['strava', '#/progres/strava'], ['race', '#/race'], ['panduan', '#/panduan'], ['pengaturan', '#/pengaturan']].map(([n, h]) => [n, UJI + h])
   .concat([['sesi-isi', '?hari=2027-01-02#/gym/sesi'], ['sesi-barbel', '?hari=2027-07-09#/gym/sesi'], ['masuk', '?isi=keluar#/'], ['kosong', '?isi=kosong#/'], ['ditolak', '?isi=ditolak#/']]));
 
 const periksa = () => {
   const masalah = []; const catat = (jenis, apa) => masalah.push(`${jenis}: ${apa}`);
-  const lapis = document.querySelector('dialog[open]') ?? document.body; const kanvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-  const warna = (c) => { kanvas.clearRect(0, 0, 1, 1); kanvas.fillStyle = c; kanvas.fillRect(0, 0, 1, 1); const [r, g, b, a] = kanvas.getImageData(0, 0, 1, 1).data; return [r, g, b, a / 255]; };
-  const campur = ([r, g, b, a], [R, G, B]) => [r * a + R * (1 - a), g * a + G * (1 - a), b * a + B * (1 - a), 1];
-  const latar = (e) => { const tumpuk = []; for (let x = e; x; x = x.parentElement) { const c = warna(getComputedStyle(x).backgroundColor); if (c[3] > 0) { tumpuk.push(c); if (c[3] === 1) break; } if (x.tagName === 'DIALOG') break; } return tumpuk.reverse().reduce((b, c) => campur(c, b), warna(getComputedStyle(document.body).backgroundColor)); };
-  const terang = (c) => { const [r, g, b] = c.map((v) => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-  const rasio = (a, b) => { const [x, y] = [terang(a), terang(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const lapis = document.querySelector('dialog[open]') ?? document.body;
   const tampak = (e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !e.closest('.sr') && !(getComputedStyle(e).clipPath.includes('50%')); };
-  let terendah = 99;
-  for (const e of lapis.querySelectorAll('*')) {
-    if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) || !tampak(e) || e.closest('[aria-hidden=true] thead')) continue;
-    const s = getComputedStyle(e); const k = rasio(campur(warna(e instanceof SVGElement ? s.fill : s.color), latar(e)), latar(e));
-    if (e.closest('thead') && getComputedStyle(e.closest('thead')).position === 'absolute') continue;
-    terendah = Math.min(terendah, k); if (k < 4.5 && !e.matches(':disabled')) catat('kontras', `${k.toFixed(2)} "${e.textContent.trim().slice(0, 30)}"`);
-  }
   // Judul: satu h1, tidak melompati tingkat.
   const j = [...lapis.querySelectorAll('h1,h2,h3,h4')].map((h) => Number(h.tagName[1])); if (lapis === document.body && j.filter((n) => n === 1).length !== 1) catat('judul', `${j.filter((n) => n === 1).length} h1`);
   j.forEach((n, i) => { if (i && n > j[i - 1] + 1) catat('judul', `h${j[i - 1]} ke h${n}`); });
@@ -39,23 +28,58 @@ const periksa = () => {
   for (const e of document.querySelectorAll('svg')) if (!e.closest('[aria-hidden=true]') && !e.getAttribute('aria-label') && !e.getAttribute('role')) catat('svg', e.outerHTML.slice(0, 80));
   if (!document.querySelector('main')) catat('landmark', 'tanpa main'); if (document.documentElement.lang !== 'id') catat('bahasa', document.documentElement.lang);
   const ukur = [...lapis.querySelectorAll('p,li,dd')].filter(tampak).filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim().length > 90)).map((e) => { const r = document.createRange(); r.selectNodeContents(e); return [e.textContent.length / new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size, e]; }).filter(([n]) => n > 82); if (ukur.length) catat('baris panjang', `${ukur.length}× terpanjang ±${Math.round(Math.max(...ukur.map(([n]) => n)))} huruf`);
-  return { masalah, terendah };
+  return masalah;
+};
+// Kontras dibaca dari gambar layar, bukan dihitung dari CSS: di belakang kaca ada langit dan isi yang lewat. Teksnya dibuat tembus pandang dulu, jadi yang terpotret hanya latarnya.
+// Halaman digulir supaya tombol dan grafik sempat lewat di belakang bilah. Yang dipakai persentil ke-10, supaya garis tipis yang kebetulan melintas tidak dihitung sebagai latar.
+const tulisan = () => {
+  const kan = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); const warna = (c) => { kan.clearRect(0, 0, 1, 1); kan.fillStyle = c; kan.fillRect(0, 0, 1, 1); return [...kan.getImageData(0, 0, 1, 1).data]; };
+  const lembar = document.querySelector('dialog[open]'); const bilah = innerWidth < 1120 ? document.querySelector('.nav')?.getBoundingClientRect().top ?? Infinity : Infinity; const kepala = (lembar ? lembar.querySelector('.lembar-kepala') : document.querySelector('.isi > .kepala'))?.getBoundingClientRect().bottom ?? -99;
+  const batas = lembar ? lembar.getBoundingClientRect().bottom : Math.min(innerHeight, bilah); const o = []; const j = document.createTreeWalker(lembar ?? document.body, NodeFilter.SHOW_TEXT);
+  for (let x; (x = j.nextNode()); ) {
+    const e = x.parentElement; if (!x.textContent.trim() || e.closest('.sr, :disabled, option') || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    const mengambang = e.closest('.nav, .kepala, .lembar-kepala, .versi-baru'); const a = document.createRange(); a.selectNodeContents(x);
+    for (const q of a.getClientRects()) {
+      if (q.width < 4 || q.top < 0 || q.bottom > innerHeight || (!mengambang && (q.bottom > batas || q.top < kepala + 30))) continue;
+      const di = document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2); if (!di || !(e.contains(di) || di.contains(e))) { if (!di?.closest('label, .nav, .profil-bidang')) continue; }
+      o.push([q.x, q.y, q.width, q.height, warna(getComputedStyle(e).color), x.textContent.trim().slice(0, 28)]);
+    }
+  }
+  return o;
+};
+// Halaman kosong untuk membaca gambarnya, satu per browser.
+const alat = await Promise.all(PERAMBAN.map(async (b) => (await b.newContext()).newPage())); let baca = 0;
+const kontras = async (p, langkah, paling) => {
+  const tinggi = await p.evaluate(() => (document.querySelector('dialog[open]') ?? document.documentElement).scrollHeight); const buruk = new Map(); let min = 99; let n = 0;
+  for (let y = 0; y < Math.min(tinggi, langkah * paling); y += langkah) {
+    await p.evaluate((y) => { const d = document.querySelector('dialog[open]'); d ? (d.scrollTop = y) : scrollTo(0, y); }, y); const teks = await p.evaluate(tulisan); if (!teks.length) continue;
+    const gaya = await p.evaluateHandle(() => { const s = document.createElement('style'); s.textContent = '*{color:transparent!important;text-decoration-color:transparent!important;transition:none!important}::placeholder{color:transparent!important}'; document.head.append(s); return new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => ok(s), 60)))); });
+    const png = (await p.screenshot()).toString('base64'); await gaya.evaluate((s) => s.remove());
+    const nilai = await alat[baca++ % alat.length].evaluate(async ([png, teks]) => {
+      const i = new Image(); i.src = 'data:image/png;base64,' + png; await i.decode(); const c = new OffscreenCanvas(i.width, i.height).getContext('2d', { willReadFrequently: true }); c.drawImage(i, 0, 0);
+      const L = (r, g, b) => [r, g, b].map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, n) => s + v * [0.2126, 0.7152, 0.0722][n], 0);
+      return teks.map(([x, y, w, h, k, t]) => { const q = c.getImageData(Math.max(0, x), y, Math.max(1, w), Math.max(1, h)).data; const lt = L(k[0], k[1], k[2]); const r = []; for (let n = 0; n < q.length; n += 16) { const lb = L(q[n], q[n + 1], q[n + 2]); r.push((Math.max(lt, lb) + 0.05) / (Math.min(lt, lb) + 0.05)); } r.sort((a, b) => a - b); return [r[Math.floor(r.length * 0.1)], t]; });
+    }, [png, teks]);
+    for (const [v, t] of nilai) { n++; min = Math.min(min, v); if (v < 4.5) buruk.set(t, Math.min(v, buruk.get(t) ?? 99)); }
+  }
+  return { min, n, buruk: [...buruk].map(([t, v]) => `kontras: ${v.toFixed(2)} "${t}"`) };
 };
 const meluap = () => {
   const d = document.documentElement; const lapis = document.querySelector('dialog[open]') ?? document.body; const m = [];
   if (d.scrollWidth > d.clientWidth) m.push(`geser ${d.scrollWidth - d.clientWidth} px`);
   for (const e of lapis.querySelectorAll('*')) { if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) || e.closest('.sr') || !e.checkVisibility() || (e.closest('thead') && getComputedStyle(e.closest('thead')).position === 'absolute')) continue; const r = e.getBoundingClientRect(); if (r.right > innerWidth + 1 || r.left < -1) m.push(`keluar: "${e.textContent.trim().slice(0, 28)}"`); else if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline') m.push(`terpotong: "${e.textContent.trim().slice(0, 28)}"`); }
+  const nav = document.querySelector('.nav')?.getBoundingClientRect(); if (nav && innerWidth < 1120) { const s = [...document.querySelectorAll('.nav a > span')].filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect()); if (s.some((r, i) => r.left < nav.left || r.right > nav.right || (i && r.left < s[i - 1].right))) m.push('label bilah bawah keluar atau bertumpuk'); }
   return m.slice(0, 6);
 };
 const buka = async (nama, pilihan, sebelum) => {
-  const ctx = await browser.newContext({ locale: 'id-ID', timezoneId: 'Asia/Jakarta', reducedMotion: 'reduce', ...pilihan }); const p = await ctx.newPage(); if (sebelum) await sebelum(p);
+  const ctx = await browser().newContext({ locale: 'id-ID', timezoneId: 'Asia/Jakarta', reducedMotion: 'reduce', ...pilihan }); const p = await ctx.newPage(); if (sebelum) await sebelum(p);
   await p.goto(dasar + LAYAR[nama]); await p.locator('h1').first().waitFor(); await p.waitForFunction(() => document.querySelector('.kepala, .gym, .pintu .tombol') && !document.querySelector('[role=status]')?.textContent.startsWith('Membuka'));
   await p.evaluate(() => Promise.all([document.fonts.ready, ...document.getAnimations().map((a) => a.finished.catch(() => 0))])); return p;
 };
-const HP = { width: 390, height: 844 }; const LAPTOP = { width: 1440, height: 900 }; const temuan = []; const catat = (di, apa) => temuan.push(`${di.padEnd(24)} ${apa}`); let terendah = 99; const angka = [];
-const TUGAS = [];
-for (const n of Object.keys(LAYAR)) {
-  for (const [v, t] of [[HP, 'light'], [HP, 'dark'], [LAPTOP, 'light']]) TUGAS.push(async () => { const p = await buka(n, { viewport: v, colorScheme: t }); const r = await p.evaluate(periksa); terendah = Math.min(terendah, r.terendah); r.masalah.forEach((m) => catat(`${n} ${v.width} ${t === 'dark' ? 'gelap' : 'terang'}`, m)); await p.context().close(); });
+const HP = { width: 390, height: 844 }; const LAPTOP = { width: 1440, height: 900 }; const temuan = []; const catat = (di, apa) => temuan.push(`${di.padEnd(24)} ${apa}`); let terendah = [99, '']; let dibaca = 0; const angka = [];
+const TUGAS = []; const pilih = process.argv[2]?.split(','); // Sebagian layar saja: npm run uji:audit -- hari-ini,sesi
+for (const n of Object.keys(LAYAR).filter((n) => !pilih || pilih.includes(n))) {
+  for (const [v, t] of [[HP, 'light'], [HP, 'dark'], [LAPTOP, 'light'], [LAPTOP, 'dark']]) TUGAS.push(async () => { const p = await buka(n, { viewport: v, colorScheme: t }); const k = await kontras(p, ...(n === 'hari-ini' ? [130, 12] : [Math.round(v.height * 0.55), 5])); dibaca += k.n; if (k.min < terendah[0]) terendah = [k.min, `${n} ${v.width} ${t === 'dark' ? 'gelap' : 'terang'}`]; [...k.buruk, ...await p.evaluate(periksa)].forEach((m) => catat(`${n} ${v.width} ${t === 'dark' ? 'gelap' : 'terang'}`, m)); await p.context().close(); });
   TUGAS.push(async () => { const p = await buka(n, { viewport: { width: 320, height: 568 } }); (await p.evaluate(meluap)).forEach((m) => catat(`${n} 320`, m)); await p.context().close(); });
   // Teks 200% di HP: pengaturan ukuran huruf browser, jadi rem ikut membesar.
   TUGAS.push(async () => { const p = await buka(n, { viewport: HP }, async (q) => { const c = await q.context().newCDPSession(q); await c.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } }); }); (await p.evaluate(meluap)).forEach((m) => catat(`${n} teks 200%`, m)); await p.context().close(); });
@@ -81,9 +105,9 @@ const KETIK = "const e=document.querySelector(a[0]);Object.getOwnPropertyDescrip
 { const p = await lambat('hari-ini'); angka.push(['geser profil', await tengah((i) => sampaiTampil(p, KETIK, ['.profil-geser', String(5 + i * 7)]))]); angka.push(['centang', await tengah(() => sampaiTampil(p, "document.querySelector('.centang input').click()"))]); await p.context().close(); }
 { const p = await lambat('sesi-barbel'); await p.locator('.barbel canvas').waitFor(); angka.push(['tambah beban barbel', await tengah(() => sampaiTampil(p, "document.querySelector('.setelan button:last-child').click()"))]); await p.context().close(); }
 { const p = await lambat('sesi-isi'); angka.push(['tambah beban', await tengah(() => sampaiTampil(p, "document.querySelector('.setelan button:last-child').click()"))]); await p.context().close(); }
-await browser.close(); await server.close();
+await Promise.all(PERAMBAN.map((b) => b.close())); await server.close();
 const ringkas = new Map(); for (const t of temuan) { const [di, apa] = [t.slice(0, 24).trim(), t.slice(25)]; (ringkas.get(apa) ?? ringkas.set(apa, []).get(apa)).push(di); }
-console.log(`${selesai.length} dari ${TUGAS.length} pemeriksaan selesai, kontras teks terendah ${terendah.toFixed(2)}:1`);
+console.log(`${selesai.length} dari ${TUGAS.length} pemeriksaan selesai, kontras teks terendah ${terendah[0].toFixed(2)}:1 (${terendah[1]}) dari ${dibaca} tulisan`);
 console.log(`waktu sampai tampil, prosesor 4× lebih lambat: ${angka.map(([n, ms]) => `${n} ${ms} ms`).join(', ')}`);
 for (const [apa, di] of ringkas) console.log(`- ${apa}  (${di.length}: ${di.slice(0, 4).join(', ')})`);
 console.log(ringkas.size ? `${ringkas.size} temuan` : 'tidak ada temuan'); process.exit(ringkas.size ? 1 : 0);

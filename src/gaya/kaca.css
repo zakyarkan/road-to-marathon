@@ -1,0 +1,31 @@
+/* Bahan kaca: siapa memakai yang mana. Nilainya di token.css, alasannya di DESIGN.md bagian "Kaca".
+   Buram sungguhan hanya untuk yang menimpa isi bergerak: bilah, kepala, menu, lembar. Kartu duduk di atas langit yang halus, jadi cukup tembus pandang. */
+
+/* Langit pagi di belakang semua halaman. Diam saat halaman digulir, dan setinggi layar terbesar supaya tidak berubah saat bilah alamat HP mengecil. */
+body::before {
+  content: ''; position: fixed; inset: 0 0 auto; height: 100lvh; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(70vmax 60vmax at 8% -8%, var(--langit), transparent 72%),
+    radial-gradient(64vmax 54vmax at 104% 22%, var(--fajar), transparent 70%),
+    radial-gradient(76vmax 54vmax at 40% 112%, var(--embun), transparent 72%);
+}
+
+/* Kartu: satu per bagian halaman. Melebar sebesar bantalannya, jadi teksnya tetap sejajar dengan judul. Di dalam lembar tidak ada kartu lagi, karena lembarnya sendiri sudah kaca. */
+.isi :is(.hari > section:not(.hari-judul, .hari-aksi), .bagian, .pekan, .gym-berikut, .isi-panduan):not(.lembar *),
+.isi > :is(.mingguan, .daftar) {
+  margin-inline: calc(-1 * var(--dalam)); padding: 1.25rem var(--dalam);
+  border-radius: var(--radius-kartu); background: var(--kaca); box-shadow: var(--angkat-kartu);
+}
+
+/* Tombol dan isian dari kaca. Yang padat tetap tinta atau biru. */
+:is(.tombol-garis, .pilihan span, .cari input, .saring select, .gym-bantuan button, .setelan button, .peraga button) {
+  border: 0; border-radius: var(--radius-tombol); background: var(--kaca); box-shadow: var(--angkat-tombol-kaca);
+}
+.lembar :is(.cari input, .saring select) { background: var(--pil); box-shadow: none; }
+
+/* Isi yang tergulir ke tepi atas memudar buram, jadi tidak terpotong tajam di atas kapsul kepala. */
+body:has(.isi > .kepala)::after {
+  content: ''; position: fixed; inset: 0 0 auto; height: calc(5.5rem + env(safe-area-inset-top)); z-index: 5; pointer-events: none;
+  backdrop-filter: var(--buram-tepi); mask-image: linear-gradient(black 35%, transparent);
+}
+@media (max-height: 32rem) { body:has(.isi > .kepala)::after { display: none; } }

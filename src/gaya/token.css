@@ -6,29 +6,55 @@
 :root {
   color-scheme: light dark;
 
-  /* Dasar */
-  --latar: light-dark(#f5f7f7, #0f1314);
+  /* Dasar: langit pagi. Latar polosnya di bawah, tiga warna lembut di atasnya. */
+  --latar: light-dark(#edf2f5, #0b1013);
+  --langit: light-dark(#bcd9f6, #16385c);
+  --fajar: light-dark(#fbdcc0, #4a2f22);
+  --embun: light-dark(#c9e9e4, #113a3a);
   --permukaan: light-dark(#ffffff, #171c1e);
-  --garis: light-dark(#dbe1e2, #2a3235);
-  --garis-kendali: light-dark(#7c888a, #6f7c7f);
+  --garis: light-dark(rgb(21 40 60 / 0.13), rgb(255 255 255 / 0.13));
+  --garis-kendali: light-dark(#6a7679, #7f8c8f);
 
   /* Dua tinta: otot dan teks, lalu lari */
   --tinta: light-dark(#15191a, #edf1f1);
-  --tinta-redup: light-dark(#586264, #9aa5a7);
+  --tinta-redup: light-dark(#465155, #b1bcbe);
   --di-atas-tinta: light-dark(#ffffff, #0f1314);
-  --biru: light-dark(#1f5aa6, #86b5f2);
+  --biru: light-dark(#1a5199, #86b5f2);
   --di-atas-biru: light-dark(#ffffff, #0f1314);
 
   /* Status, selalu ditemani kata */
-  --baik: light-dark(#1e6b45, #7cc79e);
-  --waspada: light-dark(#8a5a00, #e3b35a);
-  --bahaya: light-dark(#b3261e, #f2938c);
+  --baik: light-dark(#19603d, #7cc79e);
+  --waspada: light-dark(#7a4f00, #e3b35a);
+  --bahaya: light-dark(#a5211a, #f2938c);
 
   /* Otot yang bekerja di peraga gerakan. Hanya di sana. */
   --otot: light-dark(#d13324, #e2503f);
 
   /* Lapisan redup di belakang lembar */
-  --tirai: light-dark(rgb(21 25 26 / 0.4), rgb(0 0 0 / 0.6));
+  --tirai: light-dark(rgb(21 32 42 / 0.26), rgb(0 0 0 / 0.5));
+  /* Latar yang sudah kena tirai, untuk tempat batang gulir yang tidak dijangkau lapisan itu. */
+  --latar-bertirai: light-dark(#b5bbc0, #06080a);
+
+  /* Kaca. Makin tebal, makin banyak isi yang lewat di belakangnya: kartu, lalu bilah, lalu lembar dan menu. */
+  --kaca: light-dark(rgb(255 255 255 / 0.62), rgb(38 46 50 / 0.6));
+  --kaca-bilah: light-dark(rgb(255 255 255 / 0.66), rgb(28 34 37 / 0.78));
+  --kaca-tebal: light-dark(rgb(255 255 255 / 0.8), rgb(24 30 33 / 0.8));
+  --kaca-kepala: light-dark(rgb(255 255 255 / 0.3), rgb(24 30 33 / 0.3));
+  --pil: light-dark(rgb(21 25 26 / 0.08), rgb(255 255 255 / 0.13));
+  --buram: blur(22px) saturate(180%);
+  --buram-tebal: blur(40px) saturate(180%);
+  --buram-kepala: blur(16px);
+  --buram-tepi: blur(9px);
+
+  /* Kilau di tepi kaca, garis tipis di luarnya, lalu bayangan menurut tingginya. */
+  --kilau: inset 0 1px 0 light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.2)), inset 0 0 0 1px light-dark(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.07));
+  --tepi-kaca: 0 0 0 1px light-dark(rgb(24 44 66 / 0.08), rgb(0 0 0 / 0.35));
+  --tepi-tombol: 0 0 0 1px light-dark(rgb(24 44 66 / 0.16), rgb(255 255 255 / 0.12));
+  --tepi-titik: 0 0 0 3px light-dark(rgb(255 255 255 / 0.85), rgb(11 16 19 / 0.7));
+  --angkat: var(--kilau), var(--tepi-kaca), 0 10px 34px light-dark(rgb(28 48 72 / 0.17), rgb(0 0 0 / 0.45));
+  --angkat-kartu: var(--kilau), var(--tepi-kaca), 0 6px 22px light-dark(rgb(28 48 72 / 0.08), rgb(0 0 0 / 0.25));
+  --angkat-tombol-kaca: var(--kilau), var(--tepi-tombol), 0 2px 8px light-dark(rgb(28 48 72 / 0.07), rgb(0 0 0 / 0.2));
+  --angkat-tombol: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 6px 18px light-dark(rgb(21 32 42 / 0.2), rgb(0 0 0 / 0.35));
 
   /* Huruf */
   --keluarga: Archivo, system-ui, sans-serif;
@@ -59,11 +85,18 @@
   --j6: 2rem;
   --j7: 3rem;
   --j8: 4.5rem;
-  --tepi: 1.25rem;
+  /* Tepi halaman, bantalan kartu, dan sela antara kaca yang mengambang dan tepi layar. Di layar sempit atau huruf besar mengikuti lebar layar. */
+  --tepi: min(1.75rem, 8vw);
+  --dalam: min(1rem, 4.5vw);
+  --sela: 12px;
 
   /* Bentuk dan sentuhan */
   --radius: 0.75rem;
   --radius-kecil: 0.5rem;
+  /* Tombol setinggi 72 px atau kurang menjadi kapsul. Yang lebih tinggi karena teksnya panjang tetap rapi. */
+  --radius-tombol: 2.25rem;
+  --radius-kartu: 1.75rem;
+  --radius-lembar: 2.125rem;
   --sentuh: 2.75rem;
   --sentuh-gym: 3.5rem;
   --setelan: 4.5rem;
@@ -73,6 +106,8 @@
   --tinggi-profil: 8.5rem;
   --tinggi-peraga: min(18rem, 60dvh);
   --tinggi-nav: 4rem;
+  --bawah-nav: max(var(--sela), calc(env(safe-area-inset-bottom) - var(--j2)));
+  --tinggi-kepala: 3.5rem;
   --lebar-rel: 13rem;
   --lebar-rel-ikon: 4.5rem;
   --lebar-lembar: 34rem;
@@ -85,10 +120,24 @@
 :root[data-tema='gelap'] { color-scheme: dark; }
 
 @media (min-width: 48rem) {
-  :root { --tepi: 2.5rem; --huruf-judul: 3.25rem; --tinggi-profil: 12rem; }
+  :root { --tepi: 2.75rem; --dalam: 1.5rem; --huruf-judul: 3.25rem; --tinggi-profil: 12rem; }
 }
 @media (min-width: 70rem) {
   :root { --tepi: 4rem; --huruf-judul: 4.5rem; --huruf-gerakan: 3.25rem; --huruf-angka: 3.5rem; --tinggi-profil: 15rem; --tinggi-peraga: min(21rem, 50dvh); }
 }
 /* Laptop pendek: nama gerakan dua baris, target, dan set harus muat di atas kendalinya. */
 @media (min-width: 70rem) and (max-height: 50rem) { .gym { --huruf-gerakan: 2.5rem; } }
+
+/* Kaca dijadikan padat kalau diminta di perangkatnya, atau kalau browsernya tidak bisa membuat buram. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --kaca: var(--permukaan); --kaca-bilah: var(--permukaan); --kaca-tebal: var(--permukaan); --kaca-kepala: var(--permukaan);
+    --buram: none; --buram-tebal: none; --buram-kepala: none; --buram-tepi: none; --langit: var(--latar); --fajar: var(--latar); --embun: var(--latar);
+  }
+}
+@media (prefers-contrast: more) {
+  :root { --kaca: var(--permukaan); --kaca-bilah: var(--permukaan); --kaca-tebal: var(--permukaan); --kaca-kepala: var(--permukaan); --garis: var(--garis-kendali); --tepi-kaca: 0 0 0 1px var(--garis-kendali); --tepi-tombol: 0 0 0 1px var(--garis-kendali); }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --kaca-bilah: var(--permukaan); --kaca-tebal: var(--permukaan); --kaca-kepala: var(--permukaan); }
+}
