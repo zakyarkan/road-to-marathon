@@ -1,0 +1,41 @@
+# Data pribadi: TIDAK PERNAH masuk repo. Baris ini harus tetap yang pertama.
+data-pribadi/
+
+# Jaga-jaga kalau berkas data tersalin ke tempat lain
+*.xlsx
+seed.json
+seed*.json
+uji-rumus.json
+
+# Hasil build dan dependensi
+node_modules/
+dist/
+dev-dist/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# Lingkungan dan log
+.env
+.env.*
+!.env.example
+*.log
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.firebase/
+
+# Editor dan sistem
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Setelan lokal Claude Code
+.claude/settings.local.json
+
+# Skill pihak ketiga: dipasang ulang per laptop (perintahnya ada di CLAUDE.md)
+.claude/skills/
+.claude/agents/
+.impeccable/
+.taste-skill/

@@ -1,0 +1,39 @@
+{
+  "name": "road-to-marathon",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run tipe && npm run bangun && npm run cek:privasi",
+    "bangun": "vite build",
+    "preview": "vite preview",
+    "tipe": "tsc --noEmit",
+    "tes": "vitest run",
+    "ekstrak": "node skrip/ekstrak.mjs",
+    "cek:batas": "node skrip/cek-batas.mjs",
+    "cek:privasi": "node skrip/cek-privasi.mjs",
+    "periksa": "node skrip/periksa.mjs"
+  },
+  "dependencies": {
+    "firebase": "^13.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "workbox-build": "^7.4.1",
+    "workbox-window": "^7.4.1",
+    "xlsx": "^0.18.5"
+  }
+}

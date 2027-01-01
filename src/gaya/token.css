@@ -1,0 +1,5 @@
+/* Satu-satunya tempat warna. Isinya dibekukan di akhir Tahap 2 (lihat DESIGN.md). */
+:root {
+  --latar: #f5f7f7;
+  --tinta: #15191a;
+}
