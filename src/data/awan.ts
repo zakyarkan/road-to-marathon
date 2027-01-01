@@ -4,6 +4,7 @@ import { browserLocalPersistence, browserPopupRedirectResolver, GoogleAuthProvid
 import { CACHE_SIZE_UNLIMITED, clearIndexedDbPersistence, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, terminate, type Firestore } from 'firebase/firestore';
 import { hapusSemuaAntre } from './antre.ts';
 import { atur, lihat, pakaiBelakang } from './gudang.ts';
+import { ingat, lupakan } from './ingatan.ts';
 import { belakangAwal } from './mulai.ts';
 import { AKUN, akunTersimpan, hapusSalinan } from './salinan.ts';
 import { mulaiSinkron } from './sinkron.ts';
@@ -17,7 +18,7 @@ const pesanMasuk = (kode = '') =>
   /popup-closed|cancelled-popup/.test(kode) ? 'Jendela Google tertutup sebelum selesai. Coba masuk lagi.'
   : /popup-blocked/.test(kode) ? 'Browser memblokir jendela Google. Izinkan pop-up untuk situs ini, lalu coba lagi.'
   : /network/.test(kode) ? 'Tidak ada sambungan. Masuk pertama kali butuh internet.'
-  : 'Belum bisa masuk. Coba lagi sebentar lagi.';
+  : 'Belum bisa masuk. Tunggu sebentar, lalu coba lagi.';
 
 export async function mulaiAwan() {
   // Nama sendiri, supaya login ini tidak bercampur dengan aplikasi lain di alamat yang sama.
@@ -46,7 +47,7 @@ export async function mulaiAwan() {
   const sambungkan = async (user: User) => {
     if (uidJalan === user.uid) return;
     uidJalan = user.uid;
-    localStorage.setItem(AKUN, user.uid);
+    ingat(AKUN, user.uid);
     atur({ akun: user.email, pesan: '', ...(lihat().isi ? {} : { tahap: 'memuat' as const }) });
     jalan = await mulaiSinkron(db ??= bukaFirestore(app), user.uid);
     pakaiBelakang({ ...jalan, masuk, keluar });
@@ -56,7 +57,7 @@ export async function mulaiAwan() {
   onAuthStateChanged(auth, (user) => {
     if (user) { void sambungkan(user); return; }
     jalan?.henti(); jalan = null; uidJalan = '';
-    localStorage.removeItem(AKUN); void hapusSalinan();
+    lupakan(AKUN); void hapusSalinan();
     atur({ tahap: 'keluar', isi: null, dok: {}, akun: null });
   });
 }

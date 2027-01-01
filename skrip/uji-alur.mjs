@@ -75,7 +75,7 @@ const ALUR = {
     assert.equal(await p.evaluate(() => document.activeElement?.id), 'h-2027-01-02');
   }],
   'mingguan: isi dari lembar minggu': ['?hari=2027-01-12#/rencana/mingguan/1', async (p) => {
-    const d = p.locator('dialog'); await d.getByLabel('Berat, kg').fill('70,3'); await d.getByLabel('HR istirahat').fill("50"); await d.getByLabel(/Refleksi/).fill('uji'); await p.keyboard.press('Tab');
+    const d = p.locator('dialog'); await d.getByLabel('Berat, kg').fill('70,3'); await d.getByLabel('HR istirahat').fill('50'); await d.getByLabel(/Refleksi/).fill('uji'); await p.keyboard.press('Tab');
     await d.getByRole('button', { name: 'Tutup' }).click(); assert.match(await p.locator('#w-1').textContent(), /70,3 kg/);
   }],
   'gym: sesi penuh, jeda, sunting, hapus, ganti gerakan, selesai': ['?hari=2027-01-02#/gym/sesi', async (p) => {
@@ -148,6 +148,19 @@ const ALUR = {
     await p.getByLabel('Tahun').selectOption('2025'); await p.getByText('137 aktivitas', { exact: true }).waitFor();
     for (let i = 0; i < 3; i++) await p.getByRole('button', { name: /Tampilkan/ }).click(); assert.equal(await jum(p, '.aktivitas li'), 137);
   }],
+  'tahan banting: satu layar gagal dimuat, yang lain tetap jalan': ['?hari=2027-01-02#/progres', async (p) => {
+    p.abaikan = /Failed to fetch dynamically|ERR_FAILED|Strava|error boundary/i; await p.route('**/Strava.tsx*', (r) => r.abort());
+    await p.evaluate(() => { location.hash = '#/progres/strava'; }); await p.getByRole('heading', { name: 'Halaman ini gagal dibuka' }).waitFor(); assert.equal(await p.locator('.nav').isVisible(), true);
+    await p.getByRole('link', { name: 'Race' }).click(); await p.locator('.race-kepala').waitFor();
+  }],
+  'tahan banting: teks panjang tanpa spasi, emoji, dan ingatan browser mati': ['?hari=2027-01-05#/', async (p) => {
+    const panjang = 'Lariii'.repeat(40) + ' 🏃‍♂️💨 <b>&amp;</b>'; const pas = async (di) => assert.deepEqual(await p.evaluate(() => { const lapis = document.querySelector("dialog") ?? document.documentElement; return lapis.scrollWidth <= lapis.clientWidth ? [] : [...lapis.querySelectorAll("*")].filter((e) => e.getBoundingClientRect().right > innerWidth + 1).slice(0, 4).map((e) => `${e.tagName} ${e.className}`); }), [], `meluap di ${di}`);
+    await p.setViewportSize({ width: 360, height: 640 }); await p.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('penuh', 'QuotaExceededError'); }; });
+    await p.getByRole('textbox', { name: 'Catatan' }).fill(panjang.repeat(20)); await p.keyboard.press('Tab'); await pas('hari ini');
+    await p.evaluate(() => { location.hash = '#/rencana/2027-01-05'; }); const d = p.locator('dialog'); await d.getByRole('button', { name: 'Ubah jadwal' }).click(); await d.getByLabel('Nama sesi').fill(panjang); await d.getByLabel('Target km').fill('123456'); await p.keyboard.press('Tab'); await d.getByRole('heading', { name: /Lariii/ }).waitFor(); await pas('lembar');
+    for (const h of ['#/rencana', '#/rencana/mingguan/1', '#/', '#/progres/lari', '#/race']) { await p.evaluate((x) => { location.hash = x; }, h); await p.locator('h1').first().waitFor(); await p.waitForTimeout(450); await pas(h); }
+    await p.evaluate(() => { location.hash = '#/gym/sesi/2027-01-02/1'; }); await p.getByRole('button', { name: 'Set 1 selesai' }).click(); await p.getByRole('button', { name: 'Set 2 selesai' }).waitFor(); await pas('sesi');
+  }],
   'panduan dan kamus bisa dicari': ['?hari=2027-01-02#/panduan', async (p) => {
     await p.locator('.temuan dt').first().waitFor(); assert.equal(await jum(p, '.temuan dt'), 62); await p.getByLabel('Cari di panduan').fill('nyeri'); assert.ok(await jum(p, '.temuan dt') < 20);
     await p.evaluate(() => { location.hash = '#/gym/kamus'; }); await p.getByText('46 gerakan').waitFor(); await p.getByLabel(/Cari gerakan/).fill('hamstring');
@@ -205,7 +218,7 @@ await Promise.all(Array.from({ length: 5 }, async () => {
   for (let a; (a = antre.shift()); ) {
     const [nama, [url, f]] = a; const ctx = await browser.newContext({ viewport: HP, locale: 'id-ID', timezoneId: 'Asia/Jakarta', hasTouch: true });
     const p = await ctx.newPage(); p.setDefaultTimeout(6000); const galat = []; p.on('pageerror', (e) => galat.push(e.message)); p.on('console', (m) => m.type() === 'error' && galat.push(m.text()));
-    try { await p.goto(dasar + url); await p.locator('h1').first().waitFor(); await f(p); assert.deepEqual(galat, []); hasil.push([true, nama]); } catch (e) { hasil.push([false, nama, String(e.stack).split('\n').filter((b) => !b.includes('node_modules')).slice(0, 9).join('\n     ')]); }
+    try { await p.goto(dasar + url); await p.locator('h1').first().waitFor(); await f(p); assert.deepEqual(galat.filter((g) => !p.abaikan?.test(g)), []); hasil.push([true, nama]); } catch (e) { hasil.push([false, nama, String(e.stack).split('\n').filter((b) => !b.includes('node_modules')).slice(0, 9).join('\n     ')]); }
     await ctx.close();
   }
 }));

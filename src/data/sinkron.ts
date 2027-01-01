@@ -6,6 +6,7 @@ import {
 import { denganAntre, isiAntre, jumlahAntre, tambahAntre, ubahAntre } from './antre.ts';
 import { POLA_ID, type Dok, type KumpulanDok, type Nilai, type Perubahan } from './bentuk.ts';
 import { atur, lihat, simpan, simpanBanyak, type Belakang, type Sinkron } from './gudang.ts';
+import { ingat, ingatan } from './ingatan.ts';
 import { pecahSeed, rakitSeed, type MetaIsi } from './isi.ts';
 import { tulisSalinan } from './salinan.ts';
 
@@ -131,7 +132,7 @@ export async function mulaiSinkron(db: Firestore, uid: string): Promise<Omit<Bel
         tersambung = !s.metadata.fromCache;
         // Ambilan penuh pertama: yang tidak ada di server dibuang dari salinan lama.
         if (tersambung && utuh) { utuh = false; const ada = new Set(s.docs.map((d) => d.id)); for (const id of Object.keys(server)) if (!ada.has(id)) delete server[id]; }
-        if (tersambung) { jam = jamKini(); localStorage.setItem(LENGKAP, String(Object.keys(server).length)); cocokkanAntre(); }
+        if (tersambung) { jam = jamKini(); ingat(LENGKAP, String(Object.keys(server).length)); cocokkanAntre(); }
         terbit(); status();
       }, gagal),
     ];
@@ -143,7 +144,7 @@ export async function mulaiSinkron(db: Firestore, uid: string): Promise<Omit<Bel
   const [isiLama, catatanLama] = await Promise.all([lihat().isi ? kosong : getDocsFromCache(isi).catch(() => kosong), getDocsFromCache(catatan).catch(() => kosong)]);
   const meta = isiLama.docs.find((d) => d.id === 'meta')?.data() as MetaIsi | undefined;
   if (meta) pakaiIsi(meta, isiLama.docs);
-  const tercatat = Number(localStorage.getItem(LENGKAP));
+  const tercatat = Number(ingatan(LENGKAP));
   if (tercatat && catatanLama.docs.length >= tercatat) { catatanLama.docs.forEach(catat); terbit(); }
   else { catatanLama.docs.forEach((d) => d.metadata.hasPendingWrites && menunggu.add(d.id)); server = { ...lihat().dok }; }
 

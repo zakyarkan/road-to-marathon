@@ -2,6 +2,7 @@
 // Hanya ada setelah login, dan dihapus saat keluar.
 import type { Seed } from '../inti/jenis.ts';
 import type { KumpulanDok } from './bentuk.ts';
+import { ingatan } from './ingatan.ts';
 
 const NAMA = 'marathon-salinan';
 const alamat = (uid: string, apa: 'isi' | 'dok') => `${import.meta.env.BASE_URL}__salinan/${uid}/${apa}`;
@@ -21,4 +22,4 @@ export const hapusSalinan = async () => { try { await caches.delete(NAMA); } cat
 
 /** Siapa yang terakhir masuk di perangkat ini. */
 export const AKUN = 'marathon-uid';
-export const akunTersimpan = () => { try { return localStorage.getItem(AKUN); } catch { return null; } };
+export const akunTersimpan = () => ingatan(AKUN);

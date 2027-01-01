@@ -1,0 +1,77 @@
+# Pemeriksaan
+
+Tahap 6, dengan Impeccable, 1 Januari 2027. Desain sudah beku: temuan soal warna, ukuran, dan tata letak diperbaiki menurut `DESIGN.md`, soal gerak menurut `gerak.css`.
+
+**Batas tinjauan ini.** Impeccable menyarankan dua peninjau terpisah. Di sini satu jalan, oleh pembuat yang sama, jadi skornya penilaian sendiri. Yang bisa diukur diserahkan ke mesin (`uji:audit`, `uji:alur`, `uji:sinkron`, `detect`), dan angkanya ada di bawah.
+
+## Hasil
+
+| | Sebelum | Sesudah |
+|---|---|---|
+| Temuan P0 | 0 | 0 |
+| Temuan P1 | 4 | 0 |
+| `uji:audit`, 124 pemeriksaan | 90 temuan | 0 temuan |
+| `detect src/` | bersih | bersih |
+| `detect`, 19 layar × 2 ukuran | 25 temuan | 2 saran |
+| Kontras teks terendah | 5,51:1 | 5,51:1 |
+| Buka lembar hari, prosesor 4× lebih lambat | 580 ms | 81 ms |
+| Skor audit teknis | 15/20 | 18/20 |
+
+| Skor audit | Sebelum | Sesudah | Yang menahan nilai penuh |
+|---|---|---|---|
+| Aksesibilitas | 2 | 3 | Belum dicoba dengan pembaca layar sungguhan |
+| Performa | 3 | 4 | |
+| Tema | 4 | 4 | |
+| Responsif | 2 | 3 | Belum dicoba di HP fisik |
+| Keutuhan kode | 4 | 4 | |
+
+Sepuluh heuristik Nielsen, 0 sampai 4: keadaan sistem 4, bahasa pengguna 3, kendali 4, konsistensi 4, mencegah salah 3, mengenali 3, efisiensi 3, kesederhanaan 4, pulih dari galat 3, bantuan 3. Jumlah 34 dari 40. Bahasa pengguna tertahan di 3 karena beberapa teks asli masih menyebut nama tab spreadsheet.
+
+## Temuan dan perbaikannya
+
+| | Temuan | Perbaikan |
+|---|---|---|
+| P1 | Teks 200% meluap di delapan layar; di mode gym kendalinya keluar layar (WCAG 1.4.4) | Di bawah 15rem isi, kolom menumpuk. Label bilah bawah ikut membesar sampai batas muatnya |
+| P1 | Geser horizontal dan teks terpotong di 320 px (WCAG 1.4.10) | Subnavigasi membungkus, kolom tabel menghitung sendiri jumlahnya |
+| P1 | HP mendatar menyisakan 32 px untuk isi mode gym | Dua kolom: gerakan di kiri, kendali di kanan |
+| P1 | Satu layar yang gagal digambar atau dimuat mengosongkan seluruh aplikasi | `Penjaga`: layar itu saja yang diganti pesan, navigasinya tetap jalan |
+| P2 | Ingatan browser penuh atau mati menghentikan aplikasi | Semua tulisan kecil lewat `data/ingatan.ts`, yang tidak pernah melempar galat |
+| P2 | Tombol masuk yang ditekan sebelum Firebase termuat hanya memulai, tidak masuk | Ketukannya ditunggu lalu diteruskan |
+| P2 | Membuka lembar menggambar ulang 365 baris | `memo` untuk daftar dan barisnya |
+| P2 | Kata panjang tanpa spasi melebarkan lembar dan daftar | Kolom boleh menyusut, kata boleh dipotong |
+| P2 | Baris teks sampai 149 huruf di desktop | `--lebar-teks` 42 → 36rem dan berlaku untuk semua paragraf; kini paling panjang 82 |
+| P2 | Fokus hilang dari pandangan saat berada di tombol kalender isian tanggal | Seluruh isian ditandai |
+| P3 | `aria-controls` merujuk menu yang belum ada | Hanya dipasang saat menu terbuka |
+| P3 | Kata yatim di akhir paragraf | `text-wrap: pretty` |
+| P3 | "Coba lagi sebentar lagi" | "Tunggu sebentar, lalu coba lagi" |
+
+## Yang sengaja dibiarkan
+
+- **`straggler` di Riwayat Strava, 390 px.** Kata "dihitung." sendirian di baris kedua. Isinya keterangan grafik yang panjangnya berubah menurut data.
+- **`unbalanced-heading` di Race, 390 px.** Nama event dari data. `text-wrap: balance` sudah dipasang untuk judul; yang ini nama di dalam baris daftar.
+
+## Keputusan saat saran bertentangan
+
+- Evaluasi gym tetap berbunyi "Isi beban di Log Gym" walau layar bernama itu tidak ada. Dokumen menetapkan kalimatnya persis begitu. Dokumen menang atas `clarify`.
+- "Cara pakai" di Panduan dan pengantar Progres, Lari menyebut nama tab dan sel kuning. Semua teks spreadsheet harus tampil apa adanya. Dokumen menang atas `clarify`.
+- Label bilah bawah menjadi rapat dan "Hari ini" turun dua baris saat teks 200%. Membatasinya lebih kecil akan lebih rapi, tetapi aksesibilitas menang atas `DESIGN.md`. Di 390 px mencapai 200% penuh, di 360 px berhenti di 188% karena lima kata itu tidak muat lagi.
+- Lebar teks turun dari 42 ke 36rem setelah desain beku. Aksesibilitas menang atas `DESIGN.md`; angkanya diubah di `token.css`.
+
+## Yang dijalankan
+
+| Perintah | Isi |
+|---|---|
+| `npm run periksa` | Tipe, tes, `cek:batas`, build, `cek:privasi`. Juga di CI |
+| `npm run uji:alur` | 20 alur di browser, termasuk jari, keyboard, teks ekstrem, dan layar yang gagal dimuat |
+| `npm run uji:sinkron` | 9 skenario dua perangkat, offline, ditolak, dan versi baru, dengan server Firestore tiruan |
+| `npm run uji:audit` | Kontras, nama kendali, ARIA, fokus, 320 px, teks 200%, mendatar, kecepatan |
+| `node skrip/layar.mjs` | 77 layar: terang dan gelap, 360 sampai 1440 px |
+
+Tiga uji browser butuh data asli, jadi hanya jalan di laptop, tidak di CI.
+
+## Belum diuji
+
+- Login Google dan aturan Firestore yang sungguhan. Ujinya memakai server tiruan.
+- HP fisik: memasang aplikasi, layar tetap menyala, getar, dan papan ketik angka.
+- Pembaca layar sungguhan (TalkBack, NVDA). Yang diperiksa struktur dan namanya.
+- Safari dan Firefox. Semua uji memakai Edge.

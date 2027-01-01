@@ -4,6 +4,7 @@ import { useKeadaan } from './data/gudang.ts';
 import { useRute } from './data/rute.ts';
 import { pasangTema, temaTersimpan } from './data/tema.ts';
 import { Kerangka } from './komponen/Kerangka.tsx';
+import { Penjaga } from './komponen/Penjaga.tsx';
 import { VersiBaru } from './komponen/VersiBaru.tsx';
 import type { Tema } from './inti/jenis.ts';
 import { hitung } from './inti/turunan.ts';
@@ -33,7 +34,7 @@ function useHariIni() {
   return hari;
 }
 
-export const App = () => <><Isi /><VersiBaru /></>;
+export const App = () => <><Penjaga utuh><Isi /></Penjaga><VersiBaru /></>;
 
 function Isi() {
   const k = useKeadaan();
@@ -60,8 +61,8 @@ function Isi() {
   if (!k.isi || !t) return <main className="pintu"><h1 className="judul-halaman">Road to Marathon 2027</h1><p className={k.pesan ? 'nada-bahaya' : 'redup'} role="status">{k.pesan || 'Membuka catatan…'}</p></main>;
 
   const p = { seed: k.isi, t, catatan };
-  if (halaman === 'sesi') return <PintuModeGym {...p} rute={rute} />;
+  if (halaman === 'sesi') return <Penjaga key="sesi" tempat={rute.join('/')} utuh><PintuModeGym {...p} rute={rute} /></Penjaga>;
   const layar = halaman === 'rencana' ? <Rencana {...p} rute={rute} /> : halaman === 'gym' ? <Gym {...p} rute={rute} /> : halaman === 'progres' ? <Progres {...p} rute={rute} />
     : halaman === 'race' ? <Race {...p} /> : halaman === 'panduan' ? <Panduan {...p} rute={rute} /> : halaman === 'pengaturan' ? <Pengaturan {...p} /> : <HariIni {...p} />;
-  return <Kerangka aktif={JUDUL[halaman] ? `#/${halaman}` : '#/'}>{layar}</Kerangka>;
+  return <Kerangka aktif={JUDUL[halaman] ? `#/${halaman}` : '#/'}><Penjaga tempat={rute.join('/')}>{layar}</Penjaga></Kerangka>;
 }

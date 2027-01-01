@@ -31,6 +31,8 @@
   --keluarga: Archivo, system-ui, sans-serif;
   --huruf-kecil: 0.8125rem;
   --huruf-sedang: 0.875rem;
+  /* Label bilah bawah ikut membesar hanya sampai lima kata masih muat berjajar. */
+  --huruf-nav: min(0.8125rem, 6.8vw);
   --huruf-isi: 1rem;
   --huruf-sub: 1.25rem;
   --huruf-tombol: 1.0625rem;
@@ -69,7 +71,7 @@
   --tinggi-nav: 4rem;
   --lebar-rel: 13rem;
   --lebar-lembar: 34rem;
-  --lebar-teks: 42rem;
+  --lebar-teks: 36rem;
   --sumbu: 3rem;
   --lebar-isi: 72rem;
 }

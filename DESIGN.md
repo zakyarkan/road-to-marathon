@@ -60,6 +60,9 @@ Tebal 600 untuk angka dan judul, 500 untuk nama dan tombol sekunder, 400 untuk s
 - Titik ubah: 48rem (768) dan 70rem (1120). Di bawah 70rem navigasinya bilah bawah, di atasnya rel kiri.
 - Target sentuh minimal 44 px, 56 px di mode gym. Tombol −/+ 72 px.
 - Baris daftar: nama di kiri, angka rata kanan, garis tipis di antaranya.
+- Paragraf paling lebar `--lebar-teks` (36rem, sekitar 80 huruf). Diturunkan dari 42rem di Tahap 6 karena barisnya terlalu panjang untuk dibaca.
+- Huruf besar (teks 200%) dan layar 320 px: kolom menumpuk, tidak ada yang bergeser ke samping. Label bilah bawah membesar hanya sampai lima katanya masih berjajar (`--huruf-nav`).
+- HP mendatar: mode gym menjadi dua kolom, gerakan di kiri dan kendali di kanan.
 
 ## Komponen kunci
 

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { idHari } from '../data/bentuk.ts';
 import { simpan, simpanBanyak } from '../data/gudang.ts';
+import { ingat, ingatan, lupakan } from '../data/ingatan.ts';
 import { pergi } from '../data/rute.ts';
 import { DetailGerakan } from '../komponen/DetailGerakan.tsx';
 import { teksBeban, teksHasil, teksTarget } from '../komponen/Hari.tsx';
@@ -28,7 +29,7 @@ function Setelan({ nama, nilai, satuan, ubah }: { nama: string; nilai: number; s
 interface Sesi { tanggal: string; posisi: number; jeda: { sampai: number; lama: number } | null; lama: Record<string, number> }
 const KUNCI_SESI = 'marathon-sesi';
 function bacaSesi(tanggal: string): Sesi | null {
-  try { const s = JSON.parse(localStorage.getItem(KUNCI_SESI) ?? 'null') as Sesi | null; return s?.tanggal === tanggal ? s : null; } catch { return null; }
+  try { const s = JSON.parse(ingatan(KUNCI_SESI) ?? 'null') as Sesi | null; return s?.tanggal === tanggal ? s : null; } catch { return null; }
 }
 
 function useLayarMenyala() {
@@ -63,7 +64,7 @@ export function ModeGym({ seed, t, tanggal, mulai }: PropsLayar & { tanggal: str
   const [lembar, setLembar] = useState<'cara' | 'alat' | null>(null);
   const [sekarang, setSekarang] = useState(() => Date.now());
   useLayarMenyala();
-  useEffect(() => { localStorage.setItem(KUNCI_SESI, JSON.stringify({ tanggal, posisi, jeda, lama: lamaJeda } satisfies Sesi)); }, [tanggal, posisi, jeda, lamaJeda]);
+  useEffect(() => { ingat(KUNCI_SESI, JSON.stringify({ tanggal, posisi, jeda, lama: lamaJeda } satisfies Sesi)); }, [tanggal, posisi, jeda, lamaJeda]);
 
   const g = daftar[batas(posisi)]!;
   const target = bacaTarget(g.target);
@@ -115,7 +116,7 @@ export function ModeGym({ seed, t, tanggal, mulai }: PropsLayar & { tanggal: str
     setJeda({ sampai: jeda.sampai + (lama - jeda.lama), lama });
   };
   const tutup = hariIni ? '#/' : `#/rencana/${tanggal}`;
-  const akhiri = () => { simpan(id, ['gym'], true); localStorage.removeItem(KUNCI_SESI); location.hash = tutup; };
+  const akhiri = () => { simpan(id, ['gym'], true); lupakan(KUNCI_SESI); location.hash = tutup; };
   const gantiGerakan = (nama: string | undefined) => {
     simpanBanyak(id, [[['gerakan', g.kunci, 'ganti'], nama], [['gerakan', g.kunci, 'beban'], undefined], [['gerakan', g.kunci, 'rep'], undefined]]);
     setUbahan({ ...ubahan, [g.kunci]: {} }); setSunting(null); setLembar(null);

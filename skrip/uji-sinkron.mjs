@@ -106,6 +106,10 @@ const SKENARIO = {
     t.aturan(() => true); await a.p.evaluate(() => { location.hash = '#/pengaturan'; }); await a.p.getByRole('button', { name: 'Coba lagi' }).click(); await tunggu(() => t.isi(DOK)?.km === 7, 'tidak dikirim ulang'); await a.tersinkron(); assert.equal(await a.antre(), '{}');
     return [t, a];
   },
+  async 'tombol masuk ditekan sebelum Firebase termuat'(s) {
+    const t = await bukaTiruan(); const a = await perangkat(s, t, { sw: 'block' }); await a.ctx.route('**/awan-uji*.js', async (r) => { await new Promise((f) => setTimeout(f, 900)); await r.continue(); });
+    await a.masuk(); await a.p.getByRole('button', { name: 'Menunggu Google…' }).waitFor(); await a.p.getByText('Rencanamu belum ada').waitFor(); return [t, a];
+  },
   async 'akun lain ditolak sejak awal dan tidak melihat apa pun'(s) {
     const t = await bukaTiruan({ boleh: () => false }); const a = await perangkat(s, t, { uid: 'orang-lain' }); await a.masuk();
     await a.p.getByRole('heading', { name: 'Server menolak akun ini' }).waitFor(); assert.equal(await a.p.locator('.nav, .hari, input').count(), 0);

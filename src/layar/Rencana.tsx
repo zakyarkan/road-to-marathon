@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, memo, useEffect, useMemo, useRef, useState } from 'react';
 import { pergi } from '../data/rute.ts';
 import { CatatanGym, CatatanLari, CatatanMingguan, DaftarGerakan, kePanduan, persen, PilihRabu, TargetLari, UbahJadwal } from '../komponen/Hari.tsx';
 import { Ikon } from '../komponen/Ikon.tsx';
@@ -30,7 +30,9 @@ export function Rencana({ seed, t, catatan, rute }: PropsLayar & { rute: string[
   );
 }
 
-function Harian({ t, catatan, sasaran }: PropsLayar & { sasaran: string | undefined }) {
+type PropsHarian = PropsLayar & { sasaran: string | undefined };
+/** 365 baris ini tidak digambar ulang hanya karena lembar di atasnya dibuka. `sasaran` cuma dipakai sekali, saat halaman dibuka. */
+const Harian = memo(function Harian({ t, catatan, sasaran }: PropsHarian) {
   const [cari, setCari] = useState('');
   const [jenis, setJenis] = useState('');
   const [fase, setFase] = useState('');
@@ -68,9 +70,13 @@ function Harian({ t, catatan, sasaran }: PropsLayar & { sasaran: string | undefi
       ))}
     </>
   );
-}
+}, (a, b) => a.t === b.t && a.catatan === b.catatan);
 
-function BarisHari({ h, kini, isi }: { h: HariLengkap; kini: boolean; isi: PropsLayar['catatan']['hari'][string] }) {
+interface PropsBaris { h: HariLengkap; kini: boolean; isi: PropsLayar['catatan']['hari'][string] }
+/** Hanya yang terlihat di barisnya yang menentukan, jadi mengisi satu hari tidak menggambar ulang 364 hari lain. */
+const barisSama = (a: PropsBaris, b: PropsBaris) =>
+  a.kini === b.kini && a.isi?.lari === b.isi?.lari && a.isi?.gym === b.isi?.gym && (['tanggal', 'sesi', 'info', 'km', 'jenis', 'lari', 'gym', 'evaluasi'] as const).every((k) => a.h[k] === b.h[k]);
+const BarisHari = memo(function BarisHari({ h, kini, isi }: PropsBaris) {
   const lewat = h.evaluasi === KALIMAT.terlewat;
   return (
     <li>
@@ -86,7 +92,7 @@ function BarisHari({ h, kini, isi }: { h: HariLengkap; kini: boolean; isi: Props
       </a>
     </li>
   );
-}
+}, barisSama);
 
 function LembarHari(p: PropsLayar & { h: HariLengkap }) {
   const { h } = p;

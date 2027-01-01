@@ -46,7 +46,7 @@ export function Kepala({ t }: { t: Turunan }) {
       <p className="kepala-tanggal"><time dateTime={t.hariIni}>{tanggalPendek(t.hariIni)}</time><StatusSinkron /></p>
       <span className="sisa redup">{t.dasbor.hariMenujuRace} hari lagi</span>
       <div className="menu" ref={wadah}>
-        <button ref={tombol} type="button" aria-label="Menu" aria-expanded={buka} aria-controls="menu-utama" onClick={() => setBuka(!buka)}><Ikon nama="menu" /></button>
+        <button ref={tombol} type="button" aria-label="Menu" aria-expanded={buka} aria-controls={buka ? 'menu-utama' : undefined} onClick={() => setBuka(!buka)}><Ikon nama="menu" /></button>
         {buka && (
           <div className="menu-isi" id="menu-utama">
             <a href="#/panduan" onClick={() => setBuka(false)}>Panduan</a>

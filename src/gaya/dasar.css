@@ -2,10 +2,11 @@
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--latar); color: var(--tinta);
-  font: 400 var(--huruf-isi) / 1.5 var(--keluarga); font-variant-numeric: tabular-nums;
+  font: 400 var(--huruf-isi) / 1.5 var(--keluarga); font-variant-numeric: tabular-nums; overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
 }
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+p, li, dd, small { text-wrap: pretty; }
 ul, ol { list-style: none; }
 button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; }
@@ -18,7 +19,7 @@ svg { display: block; }
 .kecil { font-size: var(--huruf-sedang); line-height: 1.45; }
 .lari { color: var(--biru); }
 .nada-baik { color: var(--baik); } .nada-waspada { color: var(--waspada); } .nada-bahaya { color: var(--bahaya); }
-.subjudul { font-size: var(--huruf-sub); font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
+.subjudul { font-size: var(--huruf-sub); font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; }
 
 .tombol {
   display: flex; align-items: center; justify-content: center; gap: var(--j2); width: 100%; min-height: var(--tombol-utama);

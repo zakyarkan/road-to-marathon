@@ -55,6 +55,8 @@ const potret = async (a) => {
   await p.goto(dasar + a.url); await p.locator('h1').first().waitFor(); await p.evaluate(() => document.fonts.ready);
   await p.waitForFunction(() => document.querySelector('.kepala, .gym, .pintu .tombol') && !document.querySelector('[role=status]')?.textContent.startsWith('Membuka'), null, { timeout: 8000 });
   if (a.aksi) await a.aksi(p);
+  // Ukur dan potret setelah lembar atau gerak lain berhenti di tempatnya.
+  await p.evaluate(() => Promise.allSettled(document.getAnimations().map((x) => x.finished)));
   const u = await p.evaluate(ukur);
   await p.screenshot({ path: `${tujuan}${a.nama}.png` });
   if (a.penuh) {
