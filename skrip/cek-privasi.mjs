@@ -6,6 +6,17 @@ import { fileURLToPath } from 'node:url';
 
 const akar = fileURLToPath(new URL('..', import.meta.url));
 const git = (...a) => execFileSync('git', a, { cwd: akar, maxBuffer: 1 << 30 });
+/** Semua isi riwayat lewat satu proses git, bukan satu proses per berkas. */
+function* bacaRiwayat(daftar) {
+  const b = execFileSync('git', ['cat-file', '--batch'], { cwd: akar, maxBuffer: 1 << 30, input: daftar.map((d) => d.id).join('\n') + '\n' });
+  let i = 0;
+  for (const d of daftar) {
+    const akhir = b.indexOf(10, i); const [, jenis, besar] = b.subarray(i, akhir).toString().split(' ');
+    if (!besar) throw new Error(`objek git tidak terbaca: ${d.nama}`);
+    const isi = b.subarray(akhir + 1, akhir + 1 + Number(besar)); i = akhir + 2 + Number(besar);
+    if (jenis === 'blob') yield [d.nama, isi];
+  }
+}
 const BATAS = 40;
 
 // Ditulis terpotong supaya skrip ini tidak menemukan dirinya sendiri.
@@ -55,16 +66,11 @@ if (existsSync(dist))
 let jumlahRiwayat = 0;
 try {
   const objek = git('rev-list', '--objects', '--all').toString().split('\n').filter((b) => b.includes(' '));
-  for (const b of objek) {
-    const [id, ...sisa] = b.split(' ');
-    const nama = sisa.join(' ');
-    if (!nama || git('cat-file', '-t', id).toString().trim() !== 'blob') continue;
-    periksa(`riwayat:${nama}`, git('cat-file', 'blob', id));
-    jumlahRiwayat++;
-  }
+  const daftar = objek.map((b) => ({ id: b.slice(0, b.indexOf(' ')), nama: b.slice(b.indexOf(' ') + 1) })).filter((d) => d.nama);
+  for (const [nama, isi] of daftar.length ? bacaRiwayat(daftar) : []) { periksa(`riwayat:${nama}`, isi); jumlahRiwayat++; }
   const penulis = git('log', '--all', '--format=%ae%n%ce%n%B').toString();
   if (EMAIL.test(penulis)) temuan.add('riwayat: alamat email pribadi di data commit');
-} catch { /* belum ada commit */ }
+} catch (e) { if (git('rev-list', '-n', '1', '--all').length) throw e; /* kalau tidak, memang belum ada commit */ }
 
 if (temuan.size) {
   console.error(`cek:privasi GAGAL, ${temuan.size} temuan:\n` + [...temuan].join('\n'));

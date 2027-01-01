@@ -29,3 +29,15 @@ export function MulaiKosong() {
     </main>
   );
 }
+
+export function Ditolak() {
+  const { akun } = useKeadaan();
+  return (
+    <main className="pintu">
+      <h1 className="judul-halaman" tabIndex={-1}>Server menolak akun ini</h1>
+      <p className="redup">{akun ? `Kamu masuk sebagai ${akun}. ` : ''}Kalau akunnya sudah benar, blok aturan marathon belum terpasang di Firebase Console. Pasang, lalu coba lagi.</p>
+      <button type="button" className="tombol" onClick={() => ambilBelakang()?.cobaLagi()}>Coba lagi</button>
+      <button type="button" className="tombol tombol-garis" onClick={() => void ambilBelakang()?.keluar()}>Ganti akun</button>
+    </main>
+  );
+}

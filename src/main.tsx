@@ -9,10 +9,13 @@ import './gaya/layar.css';
 import './gaya/gerak.css';
 import { App } from './App.tsx';
 import { atur } from './data/gudang.ts';
+import { mulai } from './data/mulai.ts';
 import { pasangTema, temaTersimpan } from './data/tema.ts';
+import { pantauVersi } from './data/versi.ts';
 
 pasangTema(temaTersimpan());
 if (import.meta.env.DEV) import('./data/lokal.ts').then((m) => m.mulaiLokal()).catch((e: Error) => atur({ pesan: e.message }));
+else { void mulai(); pantauVersi(); }
 
 createRoot(document.getElementById('akar')!).render(
   <StrictMode>

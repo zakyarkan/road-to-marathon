@@ -14,10 +14,12 @@ const ambil = async (n: string) => {
 /** `?isi=uji` memakai catatan karangan dari uji-rumus.json. Perubahan hanya hidup di memori. */
 export async function mulaiLokal() {
   pakaiBelakang({
-    tulis: () => {}, masuk: async () => {}, keluar: async () => atur({ tahap: 'keluar' }),
+    tulis: () => {}, cobaLagi: () => {}, masuk: async () => {}, keluar: async () => atur({ tahap: 'keluar' }),
     impor: async (isi, lapor) => { lapor(1, 1); atur({ isi, tahap: 'siap' }); }, pulihkan: async (dok) => atur({ dok }),
   });
   const q = new URLSearchParams(location.search);
+  if (q.get('versi') === 'baru') atur({ versiBaru: () => location.reload() });
+  if (q.get('isi') === 'ditolak') return atur({ tahap: 'ditolak', akun: 'contoh@contoh.test', sinkron: { jenis: 'ditolak' } });
   if (q.get('isi') === 'keluar') return atur({ tahap: 'keluar' });
   if (q.get('isi') === 'kosong') return atur({ tahap: 'kosong', sinkron: { jenis: 'contoh' } });
   const seed: Seed = await ambil('seed.json');

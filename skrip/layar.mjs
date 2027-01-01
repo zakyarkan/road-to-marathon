@@ -27,7 +27,10 @@ const ADEGAN = [
     { nama: `istirahat-${ukuran.width}`, ukuran, tema: 'dark', url: `${ASLI}#/gym/sesi`, aksi: mulaiSet },
     { nama: `masuk-${ukuran.width}`, ukuran, tema: 'light', url: `?isi=keluar#/` },
     { nama: `kosong-${ukuran.width}`, ukuran, tema: 'dark', url: `?isi=kosong#/` },
+    { nama: `ditolak-${ukuran.width}`, ukuran, tema: 'light', url: `?isi=ditolak#/` },
+    { nama: `versi-baru-${ukuran.width}`, ukuran, tema: 'dark', url: `${UJI}&versi=baru#/` },
   ]),
+  { nama: 'versi-baru-1440', ukuran: UKURAN[1440], tema: 'light', url: `${UJI}&versi=baru#/` },
 ];
 
 const browser = await chromium.launch({ channel: 'msedge' });

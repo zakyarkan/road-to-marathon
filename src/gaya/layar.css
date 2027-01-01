@@ -157,6 +157,12 @@ progress { accent-color: var(--tinta); height: var(--j2); }
 .grafik-titik-otot { stroke: var(--tinta); stroke-width: 7; stroke-linecap: round; }
 .grafik-titik-lari, .grafik-titik-redup { stroke: var(--biru); stroke-width: 7; stroke-linecap: round; } .grafik-titik-redup { stroke: var(--garis-kendali); }
 
+.versi-baru:not([hidden]) { position: fixed; z-index: 15; left: var(--tepi); right: var(--tepi); bottom: calc(var(--tinggi-nav) + var(--j3) + env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: var(--j4); padding: var(--j2) var(--j2) var(--j2) var(--j4); background: var(--permukaan); border: 1px solid var(--garis-kendali); border-radius: var(--radius); font-weight: 500; }
+/* Halaman masuk tidak punya bilah bawah; taruh di atas supaya tombol utama tidak tertutup. Di mode gym ditahan sampai sesinya ditutup. */
+.pintu + .versi-baru { bottom: auto; top: calc(var(--j2) + env(safe-area-inset-top)); }
+.gym + .versi-baru:not([hidden]) { display: none; }
+.kerangka:has(+ .versi-baru:not([hidden])) { padding-bottom: calc(var(--tinggi-nav) + var(--sentuh-gym) + env(safe-area-inset-bottom)); }
+
 /* Race, panduan, pintu masuk */
 .race-kepala { display: grid; gap: var(--j4); }
 .race-kepala .judul-halaman { margin-bottom: var(--j1); }
@@ -195,4 +201,5 @@ progress { accent-color: var(--tinta); height: var(--j2); }
   .nav { display: flex; flex-direction: column; }
   .nav-bawah { display: grid; gap: var(--j1); margin-top: auto; } .nav-bawah .sinkron { padding: var(--j3) var(--j3) 0; }
   .nav-bawah a { font-size: var(--huruf-sedang); }
+  .versi-baru:not([hidden]) { left: auto; right: var(--j5); bottom: var(--j5); width: 22rem; }
 }

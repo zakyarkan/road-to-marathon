@@ -4,12 +4,13 @@ import { useKeadaan } from './data/gudang.ts';
 import { useRute } from './data/rute.ts';
 import { pasangTema, temaTersimpan } from './data/tema.ts';
 import { Kerangka } from './komponen/Kerangka.tsx';
+import { VersiBaru } from './komponen/VersiBaru.tsx';
 import type { Tema } from './inti/jenis.ts';
 import { hitung } from './inti/turunan.ts';
 import { hariIniJakarta } from './inti/waktu.ts';
 import { Gym } from './layar/Gym.tsx';
 import { HariIni } from './layar/HariIni.tsx';
-import { Masuk, MulaiKosong } from './layar/Masuk.tsx';
+import { Ditolak, Masuk, MulaiKosong } from './layar/Masuk.tsx';
 import { PintuModeGym } from './layar/ModeGym.tsx';
 import { Panduan } from './layar/Panduan.tsx';
 import { Pengaturan } from './layar/Pengaturan.tsx';
@@ -32,7 +33,9 @@ function useHariIni() {
   return hari;
 }
 
-export function App() {
+export const App = () => <><Isi /><VersiBaru /></>;
+
+function Isi() {
   const k = useKeadaan();
   const rute = useRute();
   const hariIni = useHariIni();
@@ -52,6 +55,7 @@ export function App() {
   }, [halaman, lalu]);
 
   if (k.tahap === 'keluar') return <Masuk />;
+  if (k.tahap === 'ditolak') return <Ditolak />;
   if (k.tahap === 'kosong') return <MulaiKosong />;
   if (!k.isi || !t) return <main className="pintu"><h1 className="judul-halaman">Road to Marathon 2027</h1><p className={k.pesan ? 'nada-bahaya' : 'redup'} role="status">{k.pesan || 'Membuka catatan…'}</p></main>;
 

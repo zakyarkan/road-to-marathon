@@ -19,6 +19,7 @@
     "periksa": "node skrip/periksa.mjs",
     "layar": "node skrip/layar.mjs",
     "uji:alur": "node skrip/uji-alur.mjs",
+    "uji:sinkron": "node skrip/uji-sinkron.mjs",
     "ikon": "node skrip/ikon.mjs"
   },
   "dependencies": {

@@ -3,13 +3,19 @@ import { useSyncExternalStore } from 'react';
 import type { Seed } from '../inti/jenis.ts';
 import { terapkanPerubahan, type KumpulanDok, type Nilai, type Perubahan } from './bentuk.ts';
 
-export type Tahap = 'memuat' | 'keluar' | 'kosong' | 'siap';
+export type Tahap = 'memuat' | 'keluar' | 'ditolak' | 'kosong' | 'siap';
 export type Sinkron =
   | { jenis: 'tersinkron'; jam: string } | { jenis: 'menyimpan' } | { jenis: 'menyambung' }
   | { jenis: 'offline'; menunggu: number } | { jenis: 'ditolak' } | { jenis: 'galat'; pesan: string } | { jenis: 'contoh' };
-export interface Keadaan { tahap: Tahap; isi: Seed | null; dok: KumpulanDok; sinkron: Sinkron; akun: string | null; pesan: string }
+export interface Keadaan {
+  tahap: Tahap; isi: Seed | null; dok: KumpulanDok; sinkron: Sinkron; akun: string | null; pesan: string;
+  /** Ada kalau versi baru aplikasi sudah terunduh. Memanggilnya memuat ulang halaman. */
+  versiBaru: (() => void) | null;
+}
 export interface Belakang {
   tulis(id: string, perubahan: Perubahan[]): void;
+  /** Menyambung lagi setelah server menolak atau kuota habis. */
+  cobaLagi(): void;
   masuk(): Promise<void>;
   keluar(): Promise<void>;
   /** Menulis seluruh isi dari seed. Tidak pernah menyentuh catatan. */
@@ -18,7 +24,7 @@ export interface Belakang {
   pulihkan(dok: KumpulanDok): Promise<void>;
 }
 
-let keadaan: Keadaan = { tahap: 'memuat', isi: null, dok: {}, sinkron: { jenis: 'menyambung' }, akun: null, pesan: '' };
+let keadaan: Keadaan = { tahap: 'memuat', isi: null, dok: {}, sinkron: { jenis: 'menyambung' }, akun: null, pesan: '', versiBaru: null };
 let belakang: Belakang | null = null;
 const pendengar = new Set<() => void>();
 
