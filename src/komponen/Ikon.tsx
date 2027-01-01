@@ -1,11 +1,18 @@
 import type { ReactNode } from 'react';
 
+const AWAN = <path d="M7 19a4.5 4.5 0 0 1-.7-8.95 6 6 0 0 1 11.5 1.2A3.9 3.9 0 0 1 17.5 19z" />;
 const BENTUK = {
   hari: <><path d="M3 18h18" /><path d="M7 18a5 5 0 0 1 10 0" /><path d="M12 5v4M4.5 9.5l2 2M19.5 9.5l-2 2" /></>,
   rencana: <><path d="M4 6h16M4 12h16M4 18h10" /></>,
   gym: <><path d="M8 12h8" /><path d="M5.5 7v10M8 5.5v13M16 5.5v13M18.5 7v10M3 10.5v3M21 10.5v3" /></>,
   progres: <><path d="M4 4v16h16" /><path d="m7.5 15 4-5 3 2.5L20 6" /></>,
   race: <><path d="M6 21V4" /><path d="M6 5h12l-2.5 4L18 13H6" /></>,
+  panduan: <><path d="M12 6.5C10 5 7 4.5 3.5 4.5v13C7 17.5 10 18 12 19.5c2-1.5 5-2 8.5-2v-13C17 4.5 14 5 12 6.5z" /><path d="M12 6.5v13" /></>,
+  pengaturan: <><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></>,
+  'awan-beres': <>{AWAN}<path d="m9.5 14 2 2 3.5-3.5" /></>,
+  'awan-jalan': <>{AWAN}<path d="M12 16.5v-4M10.25 14 12 12.25 13.75 14" /></>,
+  'awan-putus': <>{AWAN}<path d="m4.5 4.5 15 17" /></>,
+  'awan-galat': <>{AWAN}<path d="M12 11.5v2.5M12 16.5h.01" /></>,
   menu: <><path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth="3" /></>,
   tutup: <path d="m6 6 12 12M18 6 6 18" />,
   kurang: <path d="M5 12h14" />,

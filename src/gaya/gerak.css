@@ -4,6 +4,7 @@
   --laju-laci: cubic-bezier(0.32, 0.72, 0, 1);
   --tekan: 160ms;
   --pindah: 200ms;
+  --singgah: 100ms;
   --lembar-masuk: 320ms;
   --lembar-keluar: 220ms;
   /* Dibaca barbel3d.ts. */
@@ -43,6 +44,14 @@
 .gym-isi[data-arah='mundur'] { --dari: -1.5rem; }
 @starting-style { .gym-isi:is([data-arah='maju'], [data-arah='mundur']) { opacity: 0; transform: translateX(var(--dari)); } }
 
+/* Rel ikon melebar di layar lebar. Ditunda sebentar, supaya kursor yang hanya lewat tidak membukanya dan yang meleset sedikit tidak menutupnya.
+   Dengan keyboard langsung terbuka: fokusnya harus terbaca saat itu juga. */
+@media (min-width: 70rem) and (hover: hover) {
+  .nav::before { transition: transform var(--pindah) var(--laju-keluar) var(--singgah), background-color var(--pindah) ease var(--singgah), border-color var(--pindah) ease var(--singgah); }
+  .nav :is(.nav-judul, a span, .sinkron span) { transition: opacity var(--tekan) var(--laju-keluar) var(--singgah); }
+  .nav:has(:focus-visible) { &::before, .nav-judul, a span, .sinkron span { transition: none; } }
+}
+
 /* Sisa istirahat surut rata, satu detik per detik. */
 .jeda-sisa i { transition: transform 1s linear; }
 
@@ -66,4 +75,5 @@
     .gym-isi:is([data-arah='maju'], [data-arah='mundur']), .versi-baru:not([hidden]) { transform: none; }
   }
   .jeda-sisa i { transition: none; }
+  .nav::before { transition-duration: 0s; }
 }

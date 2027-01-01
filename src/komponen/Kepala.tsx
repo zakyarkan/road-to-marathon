@@ -4,7 +4,7 @@ import { pasangTema, temaTersimpan } from '../data/tema.ts';
 import type { Tema } from '../inti/jenis.ts';
 import type { Turunan } from '../inti/turunan.ts';
 import { tanggalPendek } from '../inti/waktu.ts';
-import { Ikon } from './Ikon.tsx';
+import { Ikon, type NamaIkon } from './Ikon.tsx';
 import { Pilihan } from './Umum.tsx';
 
 const teksSinkron = (s: Sinkron): string => {
@@ -18,10 +18,13 @@ const teksSinkron = (s: Sinkron): string => {
     case 'contoh': return 'Data contoh, tidak disimpan';
   }
 };
-export function StatusSinkron() {
+const IKON_SINKRON: Record<Sinkron['jenis'], NamaIkon> = {
+  tersinkron: 'awan-beres', menyimpan: 'awan-jalan', menyambung: 'awan-jalan', offline: 'awan-putus', contoh: 'awan-putus', ditolak: 'awan-galat', galat: 'awan-galat',
+};
+export function StatusSinkron({ ikon = false }: { ikon?: boolean }) {
   const { sinkron } = useKeadaan();
   const nada = sinkron.jenis === 'ditolak' || sinkron.jenis === 'galat' ? 'nada-bahaya' : sinkron.jenis === 'offline' ? 'nada-waspada' : 'redup';
-  return <span className={`sinkron ${nada}`} role="status">{teksSinkron(sinkron)}</span>;
+  return <span className={`sinkron ${nada}`} role="status">{ikon ? <><Ikon nama={IKON_SINKRON[sinkron.jenis]} /><span>{teksSinkron(sinkron)}</span></> : teksSinkron(sinkron)}</span>;
 }
 
 export function PilihTema() {

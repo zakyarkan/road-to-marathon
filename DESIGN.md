@@ -57,7 +57,7 @@ Tebal 600 untuk angka dan judul, 500 untuk nama dan tombol sekunder, 400 untuk s
 - Lembar detail naik dari bawah di HP dan menjadi panel kanan selebar `--lebar-lembar` mulai 768 px. Di belakangnya lapisan redup `--tirai`.
 - Tabel mengikuti lebar tempatnya: di bawah 42rem tiap baris menjadi blok berlabel, jadi tidak ada geser ke samping.
 - Radius 12 px untuk semua tombol dan permukaan, 8 px untuk kotak centang. Tanpa bayangan.
-- Titik ubah: 48rem (768) dan 70rem (1120). Di bawah 70rem navigasinya bilah bawah, di atasnya rel kiri.
+- Titik ubah: 48rem (768) dan 70rem (1120). Di bawah 70rem navigasinya bilah bawah, di atasnya rel kiri berisi ikon saja.
 - Target sentuh minimal 44 px, 56 px di mode gym. Tombol −/+ 72 px.
 - Baris daftar: nama di kiri, angka rata kanan, garis tipis di antaranya.
 - Paragraf paling lebar `--lebar-teks` (36rem, sekitar 80 huruf). Diturunkan dari 42rem di Tahap 6 karena barisnya terlalu panjang untuk dibaca.
@@ -69,6 +69,8 @@ Tebal 600 untuk angka dan judul, 500 untuk nama dan tombol sekunder, 400 untuk s
 **Profil elevasi.** Kurva monoton, jadi tidak pernah melampaui angka aslinya. Nomor fase berdiri di garis seperti penanda km. Di HP namanya ditulis di bawah garis, karena enam nama tidak muat berjajar; mulai 1120 px langsung di samping nomornya. Fase 5 hanya tiga minggu, jadi namanya ditulis ke kiri dari tandanya. Di atasnya ada input geser sungguhan, sehingga sentuhan, tetikus, keyboard, dan pembaca layar memakai kendali yang sama. Dengan tetikus, minggu di bawah kursor langsung tampil tanpa klik; klik menahannya, dan saat kursor pergi tampilannya kembali ke minggu yang dipilih.
 
 **Angka utama.** Satu angka per baris, keterangan di kanan. Rangka awal menaruh tiga angka sebaris, tetapi pada 48 px "0 dari 1.429 km" tidak muat di 390 px.
+
+**Rel kiri.** Diminta pemilik 1 Januari 2027: seperti taskbar Windows, hanya ikon selebar 72 px (`--lebar-rel-ikon`), dan melebar jadi 208 px (`--lebar-rel`) saat kursor ke sana. Melebarnya di atas isi, jadi halaman tidak bergeser; karena itu ia memakai `--permukaan` dan garis kendali seperti menu. Ikonnya tidak pindah tempat. Fokus keyboard juga membukanya, dan Esc menutupnya. Di layar lebar tanpa kursor (tablet) relnya tetap lebar dengan katanya, karena tidak ada yang bisa digeser ke sana. Status sinkron di rel berupa ikon awan yang bentuknya berbeda tiap keadaan. Kalau bermasalah, kalimatnya juga tampil di bawah tanggal, supaya tidak ada warna tanpa kata.
 
 **Mode gym.** Kendali selalu di bagian bawah, dalam jangkauan jempol; penjelasan di atas. Satu tombol penuh untuk tindakan berikutnya. Hitung mundur mengambil tempat tombol −/+, jadi tidak ada lapisan baru. Di desktop daftar gerakan tampil di kiri.
 
@@ -100,6 +102,7 @@ Semua easing, durasi, dan keyframes ada di `src/gaya/gerak.css`. Tiap gerak haru
 | Pemberitahuan versi baru muncul tiba-tiba | Naik setengah tingginya dan pudar, 320 ms | Jarang terjadi, dan tidak boleh mengagetkan saat sedang mengisi |
 | Piring berganti seketika saat beban diubah | Masuk dari ujung batang 280 ms, keluar 180 ms, selisih 55 dan 30 ms, `--laju-keluar`. Yang terluar lepas dulu. Ditekan lagi di tengah jalan, piringnya berbalik dari tempatnya | Menunjukkan piring mana yang dilepas dan dipasang, sesuai urutan di gym |
 | Cara melakukan gerakan hanya berupa teks | Badannya bergerak dari pose awal ke akhir dan kembali: 1 sampai 1,9 detik sekali jalan mengikuti tempo di "Cara", berhenti sebentar di ujungnya. Tangan dan kaki melengkung di sendinya, bukan lurus | Menjelaskan. Gerakan lebih cepat dipahami dengan dilihat |
+| Rel kiri berisi kata terus-menerus | Melebar 200 ms dengan `--laju-keluar`, katanya memudar masuk 160 ms. Baru mulai setelah kursor singgah 100 ms, begitu juga saat menutup. Dengan keyboard langsung terbuka tanpa gerak | Kesinambungan ruang: menunya keluar dari ikon yang ditunjuk. Jedanya mencegah menu terbuka oleh kursor yang hanya lewat |
 | Peraga berjalan terus | Di lembar bisa dijeda, dan berhenti sendiri saat tergulir keluar layar. Di mode gym berhenti sendiri dalam lima detik, di pose kerjanya | Yang bergerak terus di sebelah angka yang sedang dibaca mengganggu, dan memakai baterai |
 | Peraga hanya terlihat dari satu sisi | Digeser mendatar: menempel di jari. Tombolnya memutar seperempat lingkaran | Melihat punggung atau kaki yang tertutup |
 | Barbel hanya terlihat dari satu sisi | Kamera mengikuti tetikus sampai 20°. Dengan sentuhan diam | Melihat piring kecil yang tertutup piring besar |
@@ -108,7 +111,7 @@ Semua easing, durasi, dan keyframes ada di `src/gaya/gerak.css`. Tiap gerak haru
 
 - Garis pilihan di profil elevasi. Ia harus tepat di bawah jari atau kursor; perpindahan halus justru membuatnya tertinggal.
 - Angka: hitung mundur, beban, repetisi, dan semua hasil. Angka sedang dibaca atau dipakai memutuskan.
-- Mengetik, pindah halaman, menu, dan saringan. Terlalu sering, dan isinya sudah jelas.
+- Mengetik, pindah halaman, menu titik tiga, dan saringan. Terlalu sering, dan isinya sudah jelas.
 - Panel istirahat yang menggantikan tombol −/+. Muncul puluhan kali per sesi dan harus siap ditekan.
 
-**Gerak dikurangi** (`prefers-reduced-motion`): lembar dan gerakan gym hanya memudar tanpa berpindah, tombol meredup tanpa mengecil, garis istirahat melangkah per detik, piring langsung terpasang dan kameranya diam, peraga gerakan menjadi dua pose diam (awal dan akhir) berdampingan. Yang mengikuti jari tetap ada, karena geraknya dari tanganmu sendiri.
+**Gerak dikurangi** (`prefers-reduced-motion`): lembar dan gerakan gym hanya memudar tanpa berpindah, tombol meredup tanpa mengecil, garis istirahat melangkah per detik, piring langsung terpasang dan kameranya diam, peraga gerakan menjadi dua pose diam (awal dan akhir) berdampingan, rel kiri langsung selebar menunya dan hanya katanya yang memudar. Yang mengikuti jari tetap ada, karena geraknya dari tanganmu sendiri.

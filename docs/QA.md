@@ -61,6 +61,7 @@ Sepuluh heuristik Nielsen, 0 sampai 4: keadaan sistem 4, bahasa pengguna 3, kend
 - Peraga gerakan juga memakai Three.js, diminta pemilik proyek dengan gambar contoh. Gambar contohnya berhak cipta, jadi tidak disalin: tubuhnya dibuat sendiri dari bentuk matematika. Beratnya 13 KB kode dan 108 KB tubuh (gzip), ditambah Three.js 130 KB yang dipakai bersama barbel. Semuanya dimuat belakangan dan ikut disimpan untuk offline.
 - Peraga bergerak sendiri lebih dari lima detik di lembar, jadi punya tombol jeda (WCAG 2.2.2). Putar juga punya tombol, karena menggeser saja tidak terjangkau keyboard.
 - Tombol −/+ di semua gerakan kini 56 px di HP yang tingginya sampai 54rem, sebelumnya hanya di gerakan barbel. Kalau tetap 72, peraganya tidak kebagian tempat. Batas 56 px di mode gym masih terpenuhi.
+- Rel kiri hanya ikon sampai kursor ke sana, diminta pemilik. Kata yang tersembunyi tetap terbaca pembaca layar. Menunya bisa ditutup dengan Esc tanpa memindahkan kursor (WCAG 1.4.13), dan status sinkron yang bermasalah ditulis juga di kepala halaman.
 - Hitung mundur di gerakan barbel turun dari 96 ke 64 px di HP yang tingginya sampai 54rem, lalu berlaku juga untuk gerakan lain yang punya peraga. Kalau tetap 96, gambarnya menyusut setiap kali istirahat.
 
 ## Yang dijalankan
@@ -68,7 +69,7 @@ Sepuluh heuristik Nielsen, 0 sampai 4: keadaan sistem 4, bahasa pengguna 3, kend
 | Perintah | Isi |
 |---|---|
 | `npm run periksa` | Tipe, tes, `cek:batas`, build, `cek:privasi`. Juga di CI |
-| `npm run uji:alur` | 28 alur di browser, termasuk jari, keyboard, teks ekstrem, dan layar yang gagal dimuat |
+| `npm run uji:alur` | 29 alur di browser, termasuk jari, keyboard, teks ekstrem, dan layar yang gagal dimuat |
 | `npm run uji:sinkron` | 9 skenario dua perangkat, offline, ditolak, dan versi baru, dengan server Firestore tiruan |
 | `npm run uji:audit` | Kontras, nama kendali, ARIA, fokus, 320 px, teks 200%, mendatar, kecepatan |
 | `npm run uji:tayang` | Situs yang sudah naik: terbuka, bisa dipasang, offline, pintu Google, isinya sama dengan build lokal |

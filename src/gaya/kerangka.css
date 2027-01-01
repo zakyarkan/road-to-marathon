@@ -12,12 +12,32 @@
 }
 .nav a[aria-current='page'] { color: var(--tinta); font-weight: 600; }
 .nav a:focus-visible { outline-offset: -4px; }
-.nav-judul { display: none; }
+.nav :is(.nav-judul, .nav-bawah, .nav-sinkron) { display: none; }
 
 @media (min-width: 70rem) {
   .kerangka { padding: 0 0 0 var(--lebar-rel); }
-  .nav { inset: 0 auto 0 0; width: var(--lebar-rel); border-top: 0; border-right: 1px solid var(--garis); padding: var(--j6) var(--j4); }
-  .nav-judul { display: block; padding: 0 var(--j3) var(--j6); font-weight: 600; line-height: 1.25; }
-  .nav ul { grid-template-columns: 1fr; gap: var(--j1); }
+  .nav { inset: 0 auto 0 0; width: var(--lebar-rel); display: flex; flex-direction: column; border-top: 0; border-right: 1px solid var(--garis); padding: var(--j6) var(--j3); }
+  .nav .nav-judul { display: block; padding: 0 var(--j3) var(--j6); font-weight: 600; line-height: 1.25; }
+  .nav ul { grid-template-columns: minmax(0, 1fr); gap: var(--j1); }
   .nav a { flex-direction: row; justify-content: flex-start; gap: var(--j3); height: var(--sentuh); padding: 0 var(--j3); font-size: var(--huruf-isi); border-radius: var(--radius); }
+  .nav svg { flex-shrink: 0; }
+  .nav .nav-bawah { display: grid; margin-top: auto; }
+  .nav .nav-sinkron { display: block; }
+  .nav .sinkron { display: flex; align-items: flex-start; gap: var(--j3); padding: var(--j3) var(--j3) 0; } .nav .sinkron span { padding-top: 0.1875rem; }
+}
+/* Rel ikon. Melebar di atas isi saat kursor atau fokus keyboard ke sana, jadi isinya tidak ikut bergeser.
+   Tanpa kursor (tablet) tidak ada yang bisa digeser ke sana, jadi relnya tetap lebar seperti di atas. */
+@media (min-width: 70rem) and (hover: hover) {
+  .kerangka { padding-left: var(--lebar-rel-ikon); }
+  .nav { --isi-rel: calc(var(--lebar-rel) - 2 * var(--j3)); width: var(--lebar-rel-ikon); border-right: 0; background: none; }
+  .nav::before { content: ''; position: absolute; z-index: -1; inset: 0 auto 0 0; width: var(--lebar-rel); background: var(--latar); border-right: 1px solid var(--garis); transform: translateX(calc(var(--lebar-rel-ikon) - var(--lebar-rel))); }
+  /* Selebar menu yang terbuka sejak awal, supaya tidak ada baris yang terlipat ulang. Yang belum terlihat tidak bisa ditunjuk. */
+  .nav :is(.nav-judul, .sinkron) { width: var(--isi-rel); pointer-events: none; }
+  .nav a span { white-space: nowrap; pointer-events: none; }
+  .nav :is(.nav-judul, a span, .sinkron span) { opacity: 0; }
+  .nav:is(:hover, :has(:focus-visible)):not([data-tutup]) {
+    &::before { transform: none; background: var(--permukaan); border-color: var(--garis-kendali); }
+    a { width: var(--isi-rel); }
+    :is(.nav-judul, a span, .sinkron span) { opacity: 1; }
+  }
 }

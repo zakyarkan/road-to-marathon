@@ -26,7 +26,6 @@ progress { accent-color: var(--tinta); height: var(--j2); }
 .menu-isi { position: absolute; z-index: 20; top: 100%; right: var(--j3); width: 17rem; padding: var(--j2) var(--j4) var(--j4); background: var(--permukaan); border: 1px solid var(--garis-kendali); border-radius: var(--radius); }
 .menu-isi > a { display: flex; align-items: center; min-height: var(--sentuh); font-weight: 500; }
 .menu-isi .pilihan { margin-top: var(--j2); }
-.nav-bawah { display: none; }
 
 /* Pindah bagian di dalam satu halaman */
 .subnav { display: flex; flex-wrap: wrap; gap: 0 var(--j5); margin-bottom: var(--j5); border-bottom: 1px solid var(--garis); }
@@ -226,9 +225,7 @@ progress { accent-color: var(--tinta); height: var(--j2); }
 }
 @media (min-width: 70rem) {
   html { scrollbar-gutter: stable; }
-  .isi > .kepala .kepala-tanggal .sinkron { display: none; }
-  .nav { display: flex; flex-direction: column; }
-  .nav-bawah { display: grid; gap: var(--j1); margin-top: auto; } .nav-bawah .sinkron { padding: var(--j3) var(--j3) 0; }
-  .nav-bawah a { font-size: var(--huruf-sedang); }
+  /* Yang beres cukup ikon di rel. Yang bermasalah ditulis juga di sini, karena di rel katanya baru terbaca setelah melebar. */
+  .isi > .kepala .kepala-tanggal .sinkron.redup { display: none; }
   .versi-baru:not([hidden]) { left: auto; right: var(--j5); bottom: var(--j5); width: 22rem; }
 }
