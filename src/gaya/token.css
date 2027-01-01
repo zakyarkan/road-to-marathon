@@ -1,5 +1,79 @@
-/* Satu-satunya tempat warna. Isinya dibekukan di akhir Tahap 2 (lihat DESIGN.md). */
+/* Milik Taste. Satu-satunya tempat warna, ukuran huruf, jarak, dan bentuk. Aturannya ada di DESIGN.md. */
+@font-face { font-family: Archivo; font-weight: 400; font-display: swap; src: url('../huruf/archivo-400.woff2') format('woff2'); }
+@font-face { font-family: Archivo; font-weight: 500; font-display: swap; src: url('../huruf/archivo-500.woff2') format('woff2'); }
+@font-face { font-family: Archivo; font-weight: 600; font-display: swap; src: url('../huruf/archivo-600.woff2') format('woff2'); }
+
 :root {
-  --latar: #f5f7f7;
-  --tinta: #15191a;
+  color-scheme: light dark;
+
+  /* Dasar */
+  --latar: light-dark(#f5f7f7, #0f1314);
+  --permukaan: light-dark(#ffffff, #171c1e);
+  --garis: light-dark(#dbe1e2, #2a3235);
+  --garis-kendali: light-dark(#7c888a, #6f7c7f);
+
+  /* Dua tinta: otot dan teks, lalu lari */
+  --tinta: light-dark(#15191a, #edf1f1);
+  --tinta-redup: light-dark(#586264, #9aa5a7);
+  --di-atas-tinta: light-dark(#ffffff, #0f1314);
+  --biru: light-dark(#1f5aa6, #86b5f2);
+  --di-atas-biru: light-dark(#ffffff, #0f1314);
+
+  /* Status, selalu ditemani kata */
+  --baik: light-dark(#1e6b45, #7cc79e);
+  --waspada: light-dark(#8a5a00, #e3b35a);
+  --bahaya: light-dark(#b3261e, #f2938c);
+
+  /* Huruf */
+  --keluarga: Archivo, system-ui, sans-serif;
+  --huruf-kecil: 0.8125rem;
+  --huruf-sedang: 0.875rem;
+  --huruf-isi: 1rem;
+  --huruf-sub: 1.25rem;
+  --huruf-tombol: 1.0625rem;
+  --huruf-tombol-gym: 1.1875rem;
+  --huruf-nilai: 1.75rem;
+  --huruf-judul: 2.5rem;
+  --huruf-gerakan: 2.125rem;
+  --huruf-angka: 3rem;
+  --huruf-angka-gym: 4rem;
+  --huruf-jeda: 6rem;
+  --rapat-nilai: -0.02em;
+  --rapat-judul: -0.025em;
+  --rapat-angka: -0.035em;
+
+  /* Jarak, kelipatan 4 */
+  --j1: 0.25rem;
+  --j2: 0.5rem;
+  --j3: 0.75rem;
+  --j4: 1rem;
+  --j5: 1.5rem;
+  --j6: 2rem;
+  --j7: 3rem;
+  --j8: 4.5rem;
+  --tepi: 1.25rem;
+
+  /* Bentuk dan sentuhan */
+  --radius: 0.75rem;
+  --radius-kecil: 0.5rem;
+  --sentuh: 2.75rem;
+  --sentuh-gym: 3.5rem;
+  --setelan: 4.5rem;
+  --tombol-utama: 3.5rem;
+  --tombol-gym: 4rem;
+  --kotak: 1.75rem;
+  --tinggi-profil: 8.5rem;
+  --tinggi-nav: 4rem;
+  --lebar-rel: 13rem;
+  --lebar-isi: 72rem;
+}
+
+:root[data-tema='terang'] { color-scheme: light; }
+:root[data-tema='gelap'] { color-scheme: dark; }
+
+@media (min-width: 48rem) {
+  :root { --tepi: 2.5rem; --huruf-judul: 3.25rem; --tinggi-profil: 12rem; }
+}
+@media (min-width: 70rem) {
+  :root { --tepi: 4rem; --huruf-judul: 4.5rem; --huruf-gerakan: 3.25rem; --huruf-angka: 3.5rem; --tinggi-profil: 15rem; }
 }
