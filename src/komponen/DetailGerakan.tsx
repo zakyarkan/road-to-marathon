@@ -5,6 +5,7 @@ import { catatanTerisi, type GerakanLengkap, type Turunan } from '../inti/turuna
 import { BULAN_PENDEK, selisihHari, tanggalPendek } from '../inti/waktu.ts';
 import { Grafik, jalur, skala, titik } from './Grafik.tsx';
 import { teksBeban, teksTarget } from './Hari.tsx';
+import { Peraga } from './Peraga.tsx';
 import { Bagian, Tabel } from './Umum.tsx';
 
 export function IsiKamus({ k }: { k: GerakanKamus }) {
@@ -46,6 +47,7 @@ export function DetailGerakan({ nama, kamus, t, ringkas }: { nama: string; kamus
   const berikut = semua.find((g) => g.tanggal >= t.hariIni && !catatanTerisi(g.catatan));
   return (
     <>
+      {!ringkas && <Peraga nama={nama} />}
       {kamus && <IsiKamus k={kamus} />}
       <Bagian judul="Riwayat">
         {berikut && !ringkas && <p>Berikutnya {tanggalPendek(berikut.tanggal)}: {teksTarget(berikut.target)}, {berikut.saran === 'badan' ? 'berat badan' : `saran ${teksBeban(berikut.saran)}`}.</p>}

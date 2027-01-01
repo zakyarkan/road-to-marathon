@@ -1,0 +1,56 @@
+// Otot yang bekerja di tiap gerakan: yang utama, lalu yang membantu. Dipisah dari posenya supaya ringan dimuat di awal.
+import type { Otot } from './otot.ts';
+
+export const OTOT_GERAKAN: Record<string, [utama: Otot[], bantu: Otot[]]> = {
+  'Goblet squat': [['paha depan', 'bokong'], ['paha dalam', 'hamstring']],
+  'Leg press': [['paha depan', 'bokong'], ['paha dalam', 'hamstring']],
+  'Barbell back squat': [['paha depan', 'bokong'], ['punggung bawah', 'hamstring', 'paha dalam']],
+  'Romanian deadlift dumbbell': [['hamstring', 'bokong'], ['punggung bawah', 'paha dalam']],
+  'Romanian deadlift barbel': [['hamstring', 'bokong'], ['punggung bawah', 'paha dalam']],
+  'Bulgarian split squat dumbbell': [['paha depan', 'bokong'], ['paha dalam', 'hamstring']],
+  'Step-up dumbbell': [['bokong', 'paha depan'], ['hamstring', 'betis']],
+  'Leg curl': [['hamstring'], ['betis']],
+  'Hip thrust': [['bokong'], ['hamstring', 'paha depan']],
+  'Calf raise berdiri': [['betis'], []],
+  'Calf raise mesin': [['betis'], []],
+  'Calf raise 1 kaki': [['betis'], []],
+  'Dumbbell bench press': [['dada'], ['dada atas', 'triceps', 'bahu depan']],
+  'Barbell bench press': [['dada'], ['dada atas', 'triceps', 'bahu depan']],
+  'Chest press mesin': [['dada'], ['triceps', 'bahu depan']],
+  'Incline dumbbell press': [['dada atas', 'bahu depan'], ['dada', 'triceps']],
+  'Pec deck': [['dada'], ['bahu depan', 'dada atas']],
+  'Shoulder press duduk': [['bahu depan', 'bahu samping'], ['triceps', 'dada atas', 'pundak']],
+  'Shoulder press mesin': [['bahu depan', 'bahu samping'], ['triceps', 'dada atas', 'pundak']],
+  'Lateral raise': [['bahu samping'], ['bahu depan', 'pundak']],
+  'Triceps pushdown': [['triceps'], ['lengan bawah']],
+  'Triceps overhead extension': [['triceps'], ['bahu depan', 'perut']],
+  'Lat pulldown': [['punggung lebar'], ['biceps', 'punggung tengah', 'bahu belakang']],
+  'Pull-up dibantu': [['punggung lebar'], ['biceps', 'punggung tengah', 'lengan bawah']],
+  'Seated cable row': [['punggung tengah', 'punggung lebar'], ['biceps', 'bahu belakang']],
+  'Row dumbbell 1 tangan': [['punggung tengah', 'punggung lebar'], ['biceps', 'bahu belakang']],
+  'Chest-supported row': [['punggung tengah', 'punggung lebar'], ['bahu belakang', 'biceps']],
+  'Face pull': [['bahu belakang', 'punggung tengah'], ['pundak', 'bahu samping', 'biceps']],
+  'Bicep curl': [['biceps'], ['lengan bawah']],
+  'EZ bar curl': [['biceps'], ['lengan bawah']],
+  'Hammer curl': [['biceps', 'lengan bawah'], []],
+  Plank: [['perut'], ['perut samping', 'bokong', 'bahu depan']],
+  'Side plank': [['perut samping'], ['pinggul', 'perut', 'bahu samping']],
+  'Dead bug': [['perut'], ['perut samping', 'pinggul']],
+  'Hanging knee raise': [['perut'], ['pinggul', 'lengan bawah', 'perut samping']],
+  'Push-up': [['dada'], ['triceps', 'bahu depan', 'perut']],
+  'Push-up kaki di kursi': [['dada atas', 'bahu depan'], ['dada', 'triceps', 'perut']],
+  'Pike push-up': [['bahu depan', 'bahu samping'], ['triceps', 'dada atas', 'pundak']],
+  'Row ransel': [['punggung tengah', 'punggung lebar'], ['biceps', 'bahu belakang']],
+  'Squat ransel': [['paha depan', 'bokong'], ['paha dalam', 'hamstring']],
+  'Bulgarian split squat ransel': [['paha depan', 'bokong'], ['paha dalam', 'hamstring']],
+  'Split squat tanpa beban': [['paha depan', 'bokong'], ['paha dalam', 'hamstring']],
+  'Glute bridge': [['bokong'], ['hamstring', 'punggung bawah']],
+  'Glute bridge 1 kaki': [['bokong', 'hamstring'], ['punggung bawah', 'perut']],
+  'Romanian deadlift 1 kaki': [['hamstring', 'bokong'], ['punggung bawah', 'paha dalam']],
+  'Pogo jump': [['betis'], ['paha depan']],
+};
+
+/** Nama lain untuk gerakan yang sama persis. Gerakan pengganti yang berbeda sengaja tidak diberi peraga. */
+const SAMA: Record<string, string> = { 'RDL dumbbell': 'Romanian deadlift dumbbell', 'Bicep curl dumbbell': 'Bicep curl', 'Shoulder press dumbbell': 'Shoulder press duduk', 'Leg press ringan': 'Leg press' };
+/** Nama peraganya, atau `undefined` kalau gerakan itu tidak punya. */
+export const namaPeraga = (nama: string) => { const n = SAMA[nama] ?? nama; return n in OTOT_GERAKAN ? n : undefined; };

@@ -12,7 +12,7 @@ Tidak ada gambar di `data-pribadi/referensi/` saat desain ini dibuat, jadi arahn
 
 - **Lari = biru. Otot dan teks = tinta.** Berlaku untuk angka, grafik, centang, dan tombol. "Mulai sesi gym" karena itu hitam (putih di tema gelap), sedangkan aksi utama untuk lari biru.
 - Jenis sesi dibedakan dengan kata, bukan warna tambahan.
-- Hijau, kuning, dan merah hanya untuk status dan selalu ditemani kata.
+- Hijau, kuning, dan merah hanya untuk status dan selalu ditemani kata. Satu pengecualian: merah `--otot` menandai otot yang bekerja di peraga gerakan, seperti gambar anatomi, dan nama ototnya tetap ditulis di bawahnya.
 - Fokus keyboard memakai garis biru di semua tempat.
 
 Kontras dihitung dari token (rasio terang / gelap):
@@ -72,7 +72,9 @@ Tebal 600 untuk angka dan judul, 500 untuk nama dan tombol sekunder, 400 untuk s
 
 **Mode gym.** Kendali selalu di bagian bawah, dalam jangkauan jempol; penjelasan di atas. Satu tombol penuh untuk tindakan berikutnya. Hitung mundur mengambil tempat tombol −/+, jadi tidak ada lapisan baru. Di desktop daftar gerakan tampil di kiri.
 
-**Barbel.** Satu-satunya gambar 3D, disetujui 1 Januari 2027 setelah desain beku, sebagai pengecualian dari "tanpa pustaka". Hanya di empat gerakan barbel, karena hanya di sana ada yang perlu dihitung: piring apa di tiap sisi. Warnanya tinta, bukan biru, dan tidak memakai bayangan jatuh. Tempatnya sisa tinggi di antara daftar set dan kendali: teks di bawahnya kalau sisanya 9rem atau lebih, di sampingnya kalau 3rem sampai 9rem, dan hanya teks kalau kurang. Supaya muat di HP yang tingginya sampai 54rem, tombol −/+ memakai tinggi 56 px dan hitung mundur 64 px. Tinggi kendali sama di semua keadaan, jadi barbelnya tidak berubah ukuran saat istirahat. Mulai 1120 px barbelnya di kanan tombol bantuan. Teksnya selalu ada, jadi gambarnya boleh gagal.
+**Peraga gerakan.** Badan berotot abu-abu yang melakukan gerakannya, otot utama merah, otot pembantu merah muda. Diminta pemilik 1 Januari 2027. Ada di paling atas lembar gerakan dan di lembar "Cara", tingginya tetap (`--tinggi-peraga`) supaya isi di bawahnya tidak bergeser. Di bawahnya nama otot, tombol jeda, dan tombol putar. Alatnya sengaja polos dan abu-abu supaya yang dilihat ototnya. Bayangan di lantai hanya penanda pijakan; ini satu-satunya tempat bayangan dipakai. Di mode gym ada versi kecil di sisa tinggi di bawah set (mulai 1120 px di kanan nama gerakan), tanpa tombol, dan menyentuhnya membuka "Cara". Kalau sisanya kurang dari 5,5rem tidak ditampilkan. Gerakan barbel memakai tempat itu untuk barbelnya, jadi peraganya ada di "Cara". Gerakan pengganti yang tidak ada di Kamus tidak diberi peraga, kecuali kalau memang gerakan yang sama dengan nama lain.
+
+**Barbel.** Disetujui 1 Januari 2027 setelah desain beku, sebagai pengecualian dari "tanpa pustaka". Hanya di empat gerakan barbel, karena hanya di sana ada yang perlu dihitung: piring apa di tiap sisi. Warnanya tinta, bukan biru, dan tidak memakai bayangan jatuh. Tempatnya sisa tinggi di antara daftar set dan kendali: teks di bawahnya kalau sisanya 9rem atau lebih, di sampingnya kalau 3rem sampai 9rem, dan hanya teks kalau kurang. Supaya muat di HP yang tingginya sampai 54rem, tombol −/+ memakai tinggi 56 px dan hitung mundur 64 px. Tinggi kendali sama di semua keadaan, jadi barbelnya tidak berubah ukuran saat istirahat. Mulai 1120 px barbelnya di kanan tombol bantuan. Teksnya selalu ada, jadi gambarnya boleh gagal.
 
 **Tanda kurang dan hubung.** Nilai kosong ditulis "–". Rentang memakai "–" tanpa spasi. Perkalian memakai "×".
 
@@ -97,6 +99,9 @@ Semua easing, durasi, dan keyframes ada di `src/gaya/gerak.css`. Tiap gerak haru
 | Garis sisa istirahat melompat tiap detik | Surut rata, `1s linear` | Gerak tetap memakai `linear`. Garisnya sampai tepat saat angkanya berganti |
 | Pemberitahuan versi baru muncul tiba-tiba | Naik setengah tingginya dan pudar, 320 ms | Jarang terjadi, dan tidak boleh mengagetkan saat sedang mengisi |
 | Piring berganti seketika saat beban diubah | Masuk dari ujung batang 280 ms, keluar 180 ms, selisih 55 dan 30 ms, `--laju-keluar`. Yang terluar lepas dulu. Ditekan lagi di tengah jalan, piringnya berbalik dari tempatnya | Menunjukkan piring mana yang dilepas dan dipasang, sesuai urutan di gym |
+| Cara melakukan gerakan hanya berupa teks | Badannya bergerak dari pose awal ke akhir dan kembali: 1 sampai 1,9 detik sekali jalan mengikuti tempo di "Cara", berhenti sebentar di ujungnya. Tangan dan kaki melengkung di sendinya, bukan lurus | Menjelaskan. Gerakan lebih cepat dipahami dengan dilihat |
+| Peraga berjalan terus | Di lembar bisa dijeda, dan berhenti sendiri saat tergulir keluar layar. Di mode gym berhenti sendiri dalam lima detik, di pose kerjanya | Yang bergerak terus di sebelah angka yang sedang dibaca mengganggu, dan memakai baterai |
+| Peraga hanya terlihat dari satu sisi | Digeser mendatar: menempel di jari. Tombolnya memutar seperempat lingkaran | Melihat punggung atau kaki yang tertutup |
 | Barbel hanya terlihat dari satu sisi | Kamera mengikuti tetikus sampai 20°. Dengan sentuhan diam | Melihat piring kecil yang tertutup piring besar |
 
 **Sengaja tidak dianimasikan**
@@ -106,4 +111,4 @@ Semua easing, durasi, dan keyframes ada di `src/gaya/gerak.css`. Tiap gerak haru
 - Mengetik, pindah halaman, menu, dan saringan. Terlalu sering, dan isinya sudah jelas.
 - Panel istirahat yang menggantikan tombol −/+. Muncul puluhan kali per sesi dan harus siap ditekan.
 
-**Gerak dikurangi** (`prefers-reduced-motion`): lembar dan gerakan gym hanya memudar tanpa berpindah, tombol meredup tanpa mengecil, garis istirahat melangkah per detik, piring langsung terpasang dan kameranya diam. Yang mengikuti jari tetap ada, karena geraknya dari tanganmu sendiri.
+**Gerak dikurangi** (`prefers-reduced-motion`): lembar dan gerakan gym hanya memudar tanpa berpindah, tombol meredup tanpa mengecil, garis istirahat melangkah per detik, piring langsung terpasang dan kameranya diam, peraga gerakan menjadi dua pose diam (awal dan akhir) berdampingan. Yang mengikuti jari tetap ada, karena geraknya dari tanganmu sendiri.

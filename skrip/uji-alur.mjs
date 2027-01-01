@@ -108,7 +108,7 @@ const ALUR = {
   }],
   'gerak: lembar masuk, pindah hari tanpa meluncur lagi, ditarik turun, lalu dikurangi': ['?hari=2027-01-02#/rencana', async (p) => {
     const jari = await jariDi(p); const jalan = () => p.evaluate(() => document.querySelector('dialog')?.getAnimations().map((a) => a.transitionProperty) ?? []);
-    const buka = async () => { await p.locator('#h-2027-01-05').click(); return p.evaluate(() => document.querySelector('dialog').getAnimations().map((a) => a.transitionProperty)); };
+    const buka = async () => { await p.locator('#h-2027-01-05').click(); return p.evaluate(async () => { while (!document.querySelector('dialog')) await new Promise(requestAnimationFrame); return document.querySelector('dialog').getAnimations().map((a) => a.transitionProperty); }); };
     assert.deepEqual(await buka(), ['transform']); await p.waitForFunction(() => !document.querySelector('dialog').getAnimations().length);
     const d = p.locator('dialog'); const geser = () => p.evaluate(() => Math.round(new DOMMatrix(getComputedStyle(document.querySelector('dialog')).transform).m42));
     await d.evaluate((e) => { e.scrollTop = 9999; }); await p.locator('.lembar-pindah a').last().click(); await p.waitForURL(/2027-01-06/); assert.deepEqual(await jalan(), []); assert.equal(await d.evaluate((e) => e.scrollTop), 0); assert.equal(await fokus(p), seed.rencana[5].sesi);
@@ -140,7 +140,7 @@ const ALUR = {
     // Ukurannya tidak berubah saat istirahat, dan bebannya tetap terlihat.
     const kotak = () => kanvas.evaluate((e) => [e.clientWidth, e.clientHeight].join('x')); const k = await kotak(); await p.getByRole('button', { name: 'Set 1 selesai' }).click(); await p.getByRole('timer').waitFor(); assert.equal(await kotak(), k); assert.equal(await teks(), 'Tiap sisi 10 + 1,25 kg'); await p.getByRole('button', { name: 'Lewati' }).click(); assert.equal(await kotak(), k);
     await p.getByRole('button', { name: 'Berikutnya' }).click(); await p.getByLabel('Gerakan 2 dari').waitFor(); await kanvas.waitFor(); assert.equal(await jum(p, 'canvas'), 1); assert.equal(await teks(), 'Tiap sisi 2,5 kg');
-    await p.getByRole('button', { name: 'Berikutnya' }).click(); await p.getByLabel('Gerakan 3 dari').waitFor(); assert.equal(await jum(p, '.barbel'), 0); assert.equal(await jum(p, 'canvas'), 0);
+    await p.getByRole('button', { name: 'Berikutnya' }).click(); await p.getByLabel('Gerakan 3 dari').waitFor(); assert.equal(await jum(p, '.barbel'), 0); assert.equal(await jum(p, '.barbel canvas'), 0);
     await p.emulateMedia({ reducedMotion: 'reduce' }); await p.getByRole('button', { name: 'Sebelumnya' }).click(); await kanvas.waitFor(); await diam(); const m = await bingkai(); await tambah.click(); await p.waitForTimeout(400); assert.ok((await bingkai()) - m <= 1, 'gerak dikurangi seharusnya langsung jadi');
   }],
   'barbel: beban yang tidak bisa dipasang diberi yang terdekat': ['?hari=2027-07-09&isi=uji#/gym/sesi/2027-07-09/1', async (p) => {
@@ -148,9 +148,35 @@ const ALUR = {
     assert.ok(beban % 2.5, 'data uji seharusnya memakai beban ganjil'); assert.match(t, /^Terdekat [\d,]+ kg, tiap sisi /);
   }],
   'barbel: tanpa 3D dan di layar pendek tinggal teksnya, Three.js tidak dimuat': ['?hari=2027-07-09#/gym/sesi/2027-07-09/3', async (p) => {
-    const muat = []; p.on('request', (r) => /three/.test(r.url()) && muat.push(r.url()));
-    await p.setViewportSize({ width: 360, height: 640 }); await p.getByRole('button', { name: 'Sebelumnya' }).click(); await p.locator('.barbel p').waitFor(); await p.waitForTimeout(300); assert.match(await p.locator('.barbel p').innerText(), /Tiap sisi\s+2,5/); assert.equal(await jum(p, 'canvas'), 0); assert.deepEqual(muat, []);
+    await p.setViewportSize({ width: 360, height: 640 }); const muat = []; p.on('request', (r) => /three|tubuh/.test(r.url()) && muat.push(r.url())); await p.reload(); await p.getByRole('button', { name: 'Sebelumnya' }).click(); await p.locator('.barbel p').waitFor(); await p.waitForTimeout(300); assert.match(await p.locator('.barbel p').innerText(), /Tiap sisi\s+2,5/); assert.equal(await jum(p, 'canvas'), 0); assert.deepEqual(muat, []);
     await p.evaluate(() => { HTMLCanvasElement.prototype.getContext = () => null; }); await p.setViewportSize(HP); await p.waitForFunction(() => !document.querySelector('.barbel-kanvas')); assert.match(await p.locator('.barbel p').innerText(), /Tiap sisi\s+2,5/); assert.ok(await p.locator('.barbel p').isVisible());
+  }],
+  'peraga: tampil saat gerakan diklik, bergerak, bisa dijeda dan diputar, berhenti saat ditutup': ['?hari=2027-01-02#/gym/kamus', async (p) => {
+    await p.getByRole('link', { name: /^Goblet squat/ }).click(); const kanvas = p.locator('dialog .peraga canvas'); await kanvas.waitFor(); assert.equal(await jum(p, 'canvas'), 1);
+    const bingkai = () => kanvas.evaluate((e) => Number(e.dataset.bingkai)); const maju = async (apa) => { const n = await bingkai(); await p.waitForFunction((m) => Number(document.querySelector('dialog .peraga canvas').dataset.bingkai) > m + 2, n).catch(() => assert.fail(apa)); };
+    const diam = async () => { for (let a = -1, b; (b = await bingkai()) !== a; a = b) await p.waitForTimeout(150); }; const gambar = () => p.locator('.peraga-kanvas').screenshot().then((b) => b.toString('base64'));
+    assert.match(await p.locator('.peraga figcaption').innerText(), /^Bekerja: paha depan, bokong\s+Membantu: paha dalam, hamstring$/); await maju('tidak bergerak');
+    await p.getByRole('button', { name: 'Jeda gerakan' }).click(); await diam(); const depan = await gambar(); const n = await bingkai(); await p.waitForTimeout(400); assert.equal(await bingkai(), n, 'masih menggambar padahal dijeda');
+    await p.getByRole('button', { name: /^Putar badan/ }).click(); await maju('tidak berputar'); await diam(); const samping = await gambar(); assert.notEqual(samping, depan); assert.equal(await p.getByRole('button', { name: 'Jalankan gerakan' }).count(), 1);
+    const k = await p.locator('.peraga-kanvas').boundingBox(); await p.mouse.move(k.x + 100, k.y + 100); await p.mouse.down(); await p.mouse.move(k.x + 220, k.y + 104, { steps: 4 }); await p.mouse.up(); await diam(); assert.notEqual(await gambar(), samping);
+    await p.getByRole('button', { name: 'Jalankan gerakan' }).click(); await maju('tidak jalan lagi'); await kanvas.evaluate((e) => { window.lama = e; });
+    await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('dialog')); const a = await p.evaluate(() => window.lama.dataset.bingkai); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => window.lama.dataset.bingkai), a, 'masih menggambar setelah ditutup');
+  }],
+  'peraga: semua gerakan di kamus punya gambar, dengan gerak dikurangi jadi dua pose diam': ['?hari=2027-01-02#/gym/kamus', async (p) => {
+    await p.emulateMedia({ reducedMotion: 'reduce' }); await p.setViewportSize({ width: 360, height: 700 });
+    for (const k of seed.kamus) { await p.evaluate((s) => { location.hash = '#/gym/kamus/' + s; }, slug(k.gerakan)); await p.locator('dialog h2', { hasText: new RegExp('^' + k.gerakan + '$') }).waitFor(); await p.locator('dialog .peraga canvas').waitFor(); assert.equal(await jum(p, '.peraga button'), 1, k.gerakan); }
+    const n = await p.locator('canvas').getAttribute('data-bingkai'); await p.waitForTimeout(400); assert.equal(await p.locator('canvas').getAttribute('data-bingkai'), n, 'bergerak padahal gerak dikurangi');
+  }],
+  'peraga: di mode gym sekilas lalu diam, disentuh membuka cara, dan kembali setelah ditutup': ['?hari=2027-01-02#/gym/sesi/2027-01-02/1', async (p) => {
+    const kecil = p.locator('.peraga-sekilas canvas'); await kecil.waitFor(); const bingkai = () => kecil.evaluate((e) => Number(e.dataset.bingkai)); const a = await bingkai(); await p.waitForTimeout(600); assert.ok((await bingkai()) > a, 'tidak bergerak');
+    await p.waitForTimeout(5200); const b = await bingkai(); await p.waitForTimeout(400); assert.equal(await bingkai(), b, 'belum berhenti setelah lima detik');
+    await p.getByRole('button', { name: /^Lihat gerakan/ }).click(); await p.locator('dialog .peraga canvas').waitFor(); assert.equal(await jum(p, 'canvas'), 1); await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('dialog')); await kecil.waitFor(); assert.equal(await jum(p, 'canvas'), 1);
+    await p.getByRole('button', { name: 'Berikutnya' }).click(); await p.getByLabel('Gerakan 2 dari').waitFor(); await kecil.waitFor(); assert.equal(await jum(p, 'canvas'), 1);
+  }],
+  'peraga: tanpa 3D atau berkasnya gagal dimuat, caranya tetap terbaca': ['?hari=2027-01-02#/gym/kamus', async (p) => {
+    p.abaikan = /ERR_FAILED/; await p.route(/tubuh/, (r) => r.abort()); await p.evaluate(() => { location.hash = '#/gym/kamus/leg-press'; }); await p.getByText('Cara melakukan').waitFor(); await p.waitForFunction(() => !document.querySelector('.peraga')); await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('dialog'));
+    await p.unroute(/tubuh/); await p.evaluate(() => { location.hash = '#/gym/kamus/leg-press'; }); await p.locator('dialog .peraga canvas').waitFor();
+    await p.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; }); await p.reload(); await p.getByText('Cara melakukan').waitFor(); await p.waitForFunction(() => !document.querySelector('.peraga'));
   }],
   'pengaturan mengalir ke zona, split, dan tema': ['?hari=2027-01-02#/pengaturan', async (p) => {
     await p.getByLabel('HR maksimal').fill('190'); await p.getByLabel('Target marathon').fill('4:45:00'); await p.keyboard.press('Enter');

@@ -24,6 +24,9 @@
   --waspada: light-dark(#8a5a00, #e3b35a);
   --bahaya: light-dark(#b3261e, #f2938c);
 
+  /* Otot yang bekerja di peraga gerakan. Hanya di sana. */
+  --otot: light-dark(#d13324, #e2503f);
+
   /* Lapisan redup di belakang lembar */
   --tirai: light-dark(rgb(21 25 26 / 0.4), rgb(0 0 0 / 0.6));
 
@@ -68,6 +71,7 @@
   --tombol-gym: 4rem;
   --kotak: 1.75rem;
   --tinggi-profil: 8.5rem;
+  --tinggi-peraga: min(18rem, 60dvh);
   --tinggi-nav: 4rem;
   --lebar-rel: 13rem;
   --lebar-lembar: 34rem;
@@ -83,5 +87,7 @@
   :root { --tepi: 2.5rem; --huruf-judul: 3.25rem; --tinggi-profil: 12rem; }
 }
 @media (min-width: 70rem) {
-  :root { --tepi: 4rem; --huruf-judul: 4.5rem; --huruf-gerakan: 3.25rem; --huruf-angka: 3.5rem; --tinggi-profil: 15rem; }
+  :root { --tepi: 4rem; --huruf-judul: 4.5rem; --huruf-gerakan: 3.25rem; --huruf-angka: 3.5rem; --tinggi-profil: 15rem; --tinggi-peraga: min(21rem, 50dvh); }
 }
+/* Laptop pendek: nama gerakan dua baris, target, dan set harus muat di atas kendalinya. */
+@media (min-width: 70rem) and (max-height: 50rem) { .gym { --huruf-gerakan: 2.5rem; } }

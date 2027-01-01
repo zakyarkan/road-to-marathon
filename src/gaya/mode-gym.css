@@ -41,6 +41,11 @@
   .barbel-kanvas + p { inset: auto 0 var(--j1); width: auto; flex-flow: row wrap; align-items: baseline; }
 }
 
+/* Peraga gerakan di tempat yang sama, untuk gerakan selain barbel. Kalau sisanya terlalu pendek, tidak ditampilkan dan tidak dimuat. */
+.peraga-sekilas { container: peraga / size; flex: 1 1 0; min-height: 0; max-height: 18rem; margin: calc(-1 * var(--j3)) 0; }
+.peraga-sekilas .peraga-kanvas { display: none; width: 100%; height: 100%; cursor: pointer; }
+@container peraga (min-height: 5.5rem) { .peraga-sekilas .peraga-kanvas { display: block; } }
+
 .gym-kendali { padding: var(--j4) var(--tepi); border-top: 1px solid var(--garis); display: grid; gap: var(--j3); }
 .setelan { display: grid; grid-template-columns: var(--setelan) 1fr var(--setelan); align-items: center; }
 .setelan button { display: grid; place-items: center; width: var(--setelan); height: var(--setelan); border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--garis-kendali); }
@@ -77,6 +82,11 @@
   .gym-isi:has(.barbel) { display: grid; grid-template-columns: minmax(0, 1fr); align-content: space-evenly; }
   .gym-isi > div:first-child { grid-area: 1 / 1; }
   .barbel { grid-area: 1 / 1; place-self: end; width: min(24rem, 100% - 17rem); height: 6.5rem; margin: 0; }
+  /* Peraganya di kanan nama dan target, setinggi keduanya. Set tetap selebar halaman. */
+  .gym-isi:has(.peraga-sekilas) { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; column-gap: var(--j6); align-content: space-evenly; }
+  .gym-isi:has(.peraga-sekilas) > .gym-fakta { grid-area: 2 / 1; } .gym-isi:has(.peraga-sekilas) > .gym-set { grid-area: 3 / 1 / auto / -1; }
+  .peraga-sekilas { grid-area: 1 / 2 / 3 / auto; max-height: none; margin: 0; }
+  @media (max-height: 50rem) { .gym-isi { padding-top: var(--j5); } .gym-isi:has(.peraga-sekilas) { grid-template-columns: minmax(0, 1fr) 14rem; row-gap: var(--j4); } }
 }
 @container (max-width: 18rem) {
   .gym-fakta { grid-template-columns: minmax(0, 1fr); }
@@ -99,15 +109,15 @@
 }
 @media (max-width: 69.99rem) { .gym-kendali .pasangan { display: grid; gap: var(--j3); } }
 @media (max-width: 69.99rem) {
-  .gym:has(.barbel) :is(.jeda, .gym-selesai) { --dua-baris: calc(2 * var(--setelan) + 2 * var(--j3)); min-height: calc(var(--dua-baris) + var(--tombol-gym)); align-content: space-between; }
-  .gym:has(.barbel) .gym-set { min-height: calc(var(--sentuh-gym) + 2px); }
+  .gym:has(.barbel, .peraga-sekilas) :is(.jeda, .gym-selesai) { --dua-baris: calc(2 * var(--setelan) + 2 * var(--j3)); min-height: calc(var(--dua-baris) + var(--tombol-gym)); align-content: space-between; }
+  .gym:has(.barbel, .peraga-sekilas) .gym-set { min-height: calc(var(--sentuh-gym) + 2px); }
 }
 /* Laptop kecil: "42,5 kg" harus muat di antara dua tombolnya. */
 @media (min-width: 70rem) and (max-width: 79.99rem) { .gym-kendali .pasangan { gap: var(--j5); } .setelan output { font-size: var(--huruf-angka); } }
-/* Gerakan barbel: kendalinya dipadatkan seperti di layar pendek supaya barbelnya muat, dan tingginya sama di semua keadaan supaya barbelnya tidak berubah ukuran. */
+/* Kendalinya dipadatkan seperti di layar pendek supaya barbel atau peraganya muat, dan tingginya sama di semua keadaan supaya gambarnya tidak berubah ukuran. */
 @media (max-height: 54rem) and (max-width: 69.99rem) {
-  .gym:has(.barbel) { .setelan button { height: var(--sentuh-gym); } .setelan output { font-size: var(--huruf-angka); } .gym-isi { padding-top: var(--j4); gap: var(--j4); } .gym-kendali { padding-block: var(--j3); gap: var(--j2); } .jeda output { font-size: var(--huruf-angka-gym); } }
-  .gym:has(.barbel) :is(.jeda, .gym-selesai) { --dua-baris: calc(2 * var(--sentuh-gym) + var(--j3) + var(--j2)); }
+  .gym:has(.barbel, .peraga-sekilas) { .setelan button { height: var(--sentuh-gym); } .setelan output { font-size: var(--huruf-angka); } .gym-isi { padding-top: var(--j4); gap: var(--j4); } .gym-kendali { padding-block: var(--j3); gap: var(--j2); } .jeda output { font-size: var(--huruf-angka-gym); } }
+  .gym:has(.barbel, .peraga-sekilas) :is(.jeda, .gym-selesai) { --dua-baris: calc(2 * var(--sentuh-gym) + var(--j3) + var(--j2)); }
 }
 @media (max-height: 46rem) and (max-width: 69.99rem) {
   .setelan button { height: var(--sentuh-gym); } .setelan output { font-size: var(--huruf-angka); } .gym-isi { padding-top: var(--j4); gap: var(--j4); } .gym-kendali { padding-block: var(--j3); gap: var(--j2); }

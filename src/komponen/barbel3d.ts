@@ -1,4 +1,4 @@
-// Satu-satunya berkas yang memakai Three.js. Dimuat belakangan, hanya kalau ada tempat untuk menggambarnya.
+// Barbel di mode gym. Bersama folder peraga/, satu-satunya yang memakai Three.js. Dimuat belakangan, hanya kalau ada tempat untuk menggambarnya.
 // Kanvasnya satu untuk semua gerakan, dan hanya menggambar saat ada yang berubah. Diam berarti tidak memakai baterai.
 import {
   AmbientLight, Color, ColorManagement, CylinderGeometry, DirectionalLight, Group, LatheGeometry, LinearSRGBColorSpace, Mesh,

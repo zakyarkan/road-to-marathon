@@ -46,6 +46,11 @@
 /* Sisa istirahat surut rata, satu detik per detik. */
 .jeda-sisa i { transition: transform 1s linear; }
 
+/* Peraga muncul setelah dimuat. Menggeser mendatar memutar badannya, menggeser tegak tetap menggulir lembar. */
+.peraga-kanvas { touch-action: pan-y; }
+.peraga-kanvas canvas { transition: opacity var(--pindah) ease; }
+@starting-style { .peraga-kanvas canvas { opacity: 0; } }
+
 .versi-baru { --luar: translateY(50%); transition: transform var(--lembar-masuk) var(--laju-keluar), opacity var(--lembar-masuk) var(--laju-keluar); }
 .pintu + .versi-baru { --luar: translateY(-50%); }
 @starting-style { .versi-baru:not([hidden]) { opacity: 0; transform: var(--luar); } }

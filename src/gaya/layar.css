@@ -122,6 +122,18 @@ progress { accent-color: var(--tinta); height: var(--j2); }
 .fakta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--j4) var(--j5); }
 .fakta dt { font-size: var(--huruf-sedang); color: var(--tinta-redup); line-height: 1.35; } .fakta dd { font-size: var(--huruf-sub); font-weight: 600; line-height: 1.35; } .fakta dd.kecil { font-size: var(--huruf-sedang); font-weight: 400; }
 .fakta-rapat { gap: var(--j2) var(--j5); } .fakta-rapat dd { font-size: var(--huruf-isi); }
+/* Peraga gerakan. Tempatnya sudah dipesan sebelum gambarnya dimuat, jadi isi di bawahnya tidak bergeser. */
+.peraga { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--j3); margin: 0; }
+.peraga-kanvas { height: var(--tinggi-peraga); cursor: grab; } .peraga-kanvas:active { cursor: grabbing; }
+.peraga-kanvas canvas { display: block; width: 100%; height: 100%; }
+.peraga-kaki { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--j2) var(--j4); }
+.peraga figcaption { flex: 1 1 10rem; display: grid; gap: var(--j1); font-size: var(--huruf-sedang); }
+.peraga figcaption p { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--j2); }
+.peraga figcaption i { width: 0.75rem; height: 0.75rem; margin-top: 0.3em; border-radius: 50%; background: var(--otot); box-shadow: inset 0 0 0 1.5px var(--otot); }
+.peraga figcaption i[data-bantu] { background: color-mix(in srgb, var(--otot) 42%, var(--permukaan)); }
+.peraga-kaki > div { display: flex; gap: var(--j2); }
+.peraga button { display: grid; place-items: center; width: var(--sentuh); height: var(--sentuh); border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--garis-kendali); }
+
 .kamus-isi, .temuan { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--j4); max-width: var(--lebar-teks); overflow-wrap: break-word; }
 .kamus-isi dt { font-size: var(--huruf-sedang); color: var(--tinta-redup); } .temuan dt { font-weight: 600; }
 .kamus-isi dd, .temuan dd { text-wrap: pretty; }

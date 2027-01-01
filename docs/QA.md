@@ -58,14 +58,17 @@ Sepuluh heuristik Nielsen, 0 sampai 4: keadaan sistem 4, bahasa pengguna 3, kend
 - Label bilah bawah menjadi rapat dan "Hari ini" turun dua baris saat teks 200%. Membatasinya lebih kecil akan lebih rapi, tetapi aksesibilitas menang atas `DESIGN.md`. Di 390 px mencapai 200% penuh, di 360 px berhenti di 188% karena lima kata itu tidak muat lagi.
 - Lebar teks turun dari 42 ke 36rem setelah desain beku. Aksesibilitas menang atas `DESIGN.md`; angkanya diubah di `token.css`.
 - Barbel 3D memakai Three.js, padahal dokumen menetapkan tanpa pustaka grafik. Diminta dan dipilih sendiri oleh pemilik proyek. Batasnya: satu berkas (`barbel3d.ts`), 135 KB gzip yang dimuat belakangan, dan tidak dimuat di layar yang terlalu pendek.
-- Hitung mundur di gerakan barbel turun dari 96 ke 64 px di HP yang tingginya sampai 54rem. Kalau tetap 96, barbelnya menyusut setiap kali istirahat.
+- Peraga gerakan juga memakai Three.js, diminta pemilik proyek dengan gambar contoh. Gambar contohnya berhak cipta, jadi tidak disalin: tubuhnya dibuat sendiri dari bentuk matematika. Beratnya 13 KB kode dan 108 KB tubuh (gzip), ditambah Three.js 130 KB yang dipakai bersama barbel. Semuanya dimuat belakangan dan ikut disimpan untuk offline.
+- Peraga bergerak sendiri lebih dari lima detik di lembar, jadi punya tombol jeda (WCAG 2.2.2). Putar juga punya tombol, karena menggeser saja tidak terjangkau keyboard.
+- Tombol −/+ di semua gerakan kini 56 px di HP yang tingginya sampai 54rem, sebelumnya hanya di gerakan barbel. Kalau tetap 72, peraganya tidak kebagian tempat. Batas 56 px di mode gym masih terpenuhi.
+- Hitung mundur di gerakan barbel turun dari 96 ke 64 px di HP yang tingginya sampai 54rem, lalu berlaku juga untuk gerakan lain yang punya peraga. Kalau tetap 96, gambarnya menyusut setiap kali istirahat.
 
 ## Yang dijalankan
 
 | Perintah | Isi |
 |---|---|
 | `npm run periksa` | Tipe, tes, `cek:batas`, build, `cek:privasi`. Juga di CI |
-| `npm run uji:alur` | 24 alur di browser, termasuk jari, keyboard, teks ekstrem, dan layar yang gagal dimuat |
+| `npm run uji:alur` | 28 alur di browser, termasuk jari, keyboard, teks ekstrem, dan layar yang gagal dimuat |
 | `npm run uji:sinkron` | 9 skenario dua perangkat, offline, ditolak, dan versi baru, dengan server Firestore tiruan |
 | `npm run uji:audit` | Kontras, nama kendali, ARIA, fokus, 320 px, teks 200%, mendatar, kecepatan |
 | `npm run uji:tayang` | Situs yang sudah naik: terbuka, bisa dipasang, offline, pintu Google, isinya sama dengan build lokal |
@@ -76,6 +79,7 @@ Sepuluh heuristik Nielsen, 0 sampai 4: keadaan sistem 4, bahasa pengguna 3, kend
 ## Belum diuji
 
 - Login Google sampai selesai dan aturan Firestore yang sungguhan. Yang terbukti: jendela Google terbuka untuk domain ini. Sisanya diuji dengan server tiruan.
-- HP fisik: kelancaran barbel 3D, memasang aplikasi, layar tetap menyala, getar, dan papan ketik angka.
+- HP fisik: kelancaran barbel dan peraga gerakan, memasang aplikasi, layar tetap menyala, getar, dan papan ketik angka.
 - Pembaca layar sungguhan (TalkBack, NVDA). Yang diperiksa struktur dan namanya.
+- Ketepatan pose peraga menurut pelatih. Posenya disusun dari teks "Cara melakukan" dan diperiksa dengan dilihat.
 - Safari dan Firefox. Semua uji memakai Edge.

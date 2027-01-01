@@ -26,9 +26,11 @@ await langkah('bisa dipasang', async () => {
   for (const i of m.icons) assert.equal((await ctx.request.get(new URL(i.src, new URL('manifest.webmanifest', ALAMAT)).href)).status(), 200, i.src);
   return `${m.name}, ${m.display}, ${m.icons.length} ikon`;
 });
-await langkah('jalan offline, termasuk alamat dalam', async () => {
+await langkah('jalan offline, termasuk alamat dalam dan peraga gerakan', async () => {
+  const peraga = [...new Set([...(await (await ctx.request.get(ALAMAT + 'sw.js')).text()).matchAll(/assets\/(?:adegan|three|tubuh)[\w.-]+\.(?:js|bin)/g)].map((m) => m[0]))]; assert.equal(peraga.length, 3, `berkas peraga di service worker: ${peraga}`);
   await p.reload(); await p.waitForFunction(() => !!navigator.serviceWorker.controller); await ctx.setOffline(true);
-  await p.reload(); await masuk.waitFor(); await p.goto(ALAMAT + '#/gym/sesi'); await p.reload(); await masuk.waitFor(); await ctx.setOffline(false);
+  await p.reload(); await masuk.waitFor(); await p.goto(ALAMAT + '#/gym/sesi'); await p.reload(); await masuk.waitFor();
+  const ukuran = await p.evaluate((a) => Promise.all(a.map((u) => fetch(u).then((r) => r.arrayBuffer()).then((b) => b.byteLength))), peraga.map((n) => ALAMAT + n)); await ctx.setOffline(false); assert.ok(ukuran.every((n) => n > 10000), `ukuran ${ukuran}`);
 });
 await langkah('tidak ada galat di konsol', async () => assert.deepEqual(galat.filter((g) => !/ERR_INTERNET_DISCONNECTED/.test(g)), []));
 await langkah('pintu Google terbuka untuk domain ini', async () => {
@@ -40,10 +42,10 @@ await langkah('pintu Google terbuka untuk domain ini', async () => {
 await langkah('isinya sama dengan build di sini', async () => {
   if (!fs.existsSync('dist/index.html')) return 'dilewati, belum ada dist/';
   // Sidik di nama berkas berbeda antara Windows dan Linux, jadi yang dibandingkan isinya, tanpa nama itu.
-  const polos = (t) => t.replace(/([A-Za-z][\w.]*)-[\w-]{8}\.(js|css)/g, '$1.$2'); const jenis = (n) => polos(n.split('/').pop());
-  const situs = [...(await (await ctx.request.get(ALAMAT + 'sw.js')).text()).matchAll(/assets\/[\w.-]+\.(?:js|css)/g)].map((m) => m[0]); const sini = fs.readdirSync('dist/assets').filter((n) => /\.(js|css)$/.test(n));
+  const polos = (t) => t.replace(/([A-Za-z][\w.]*)-[\w-]{8}\.(js|css|bin)/g, '$1.$2'); const jenis = (n) => polos(n.split('/').pop());
+  const situs = [...(await (await ctx.request.get(ALAMAT + 'sw.js')).text()).matchAll(/assets\/[\w.-]+\.(?:js|css|bin)/g)].map((m) => m[0]); const sini = fs.readdirSync('dist/assets').filter((n) => /\.(js|css|bin)$/.test(n));
   assert.deepEqual(situs.map(jenis).sort(), sini.map(jenis).sort());
-  for (const n of sini) { const r = await ctx.request.get(ALAMAT + situs.find((x) => jenis(x) === jenis(n))); assert.ok(polos(await r.text()) === polos(fs.readFileSync(`dist/assets/${n}`, 'utf8')), `${n} berbeda. Sudah dibangun dari commit yang tayang?`); }
+  for (const n of sini) { const r = await ctx.request.get(ALAMAT + situs.find((x) => jenis(x) === jenis(n))); const sama = n.endsWith('.bin') ? (await r.body()).equals(fs.readFileSync(`dist/assets/${n}`)) : polos(await r.text()) === polos(fs.readFileSync(`dist/assets/${n}`, 'utf8')); assert.ok(sama, `${n} berbeda. Sudah dibangun dari commit yang tayang?`); }
   return `${sini.length} berkas`;
 });
 console.log(`${lulus} dari 6 lolos`); await b.close();

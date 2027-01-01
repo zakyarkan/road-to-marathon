@@ -12,6 +12,9 @@ const BENTUK = {
   tambah: <path d="M5 12h14M12 5v14" />,
   cek: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   cari: <><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></>,
+  jeda: <path d="M9 6v12M15 6v12" />,
+  main: <path d="m8.5 5.5 10 6.5-10 6.5z" />,
+  putar: <><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5" /><path d="M19.5 3.5v4h-4" /></>,
   lanjut: <path d="m9 5 7 7-7 7" />,
 } satisfies Record<string, ReactNode>;
 

@@ -10,6 +10,7 @@ import { Ikon } from '../komponen/Ikon.tsx';
 import { Isian } from '../komponen/Isian.tsx';
 import { StatusSinkron } from '../komponen/Kepala.tsx';
 import { Lembar } from '../komponen/Lembar.tsx';
+import { Peraga } from '../komponen/Peraga.tsx';
 import { angka } from '../inti/angka.ts';
 import { bacaTarget, BARBEL, BEBAN, jedaBawaan, repTerisi } from '../inti/gym.ts';
 import type { GerakanLengkap } from '../inti/turunan.ts';
@@ -189,7 +190,8 @@ export function ModeGym({ seed, t, tanggal, mulai }: PropsLayar & { tanggal: str
             );
           })}
         </ol>
-        {BARBEL.has(g.gerakan) && <Barbel beban={beban} />}
+        {/* Kanvasnya satu, jadi yang di sini mengalah selama lembarnya terbuka. */}
+        {BARBEL.has(g.gerakan) ? <Barbel beban={beban} /> : lembar === 'cara' ? <div className="peraga-sekilas" /> : <Peraga nama={g.gerakan} buka={() => setLembar('cara')} />}
       </section>
 
       <section className="gym-kendali" aria-label="Isi set">
@@ -231,6 +233,7 @@ export function ModeGym({ seed, t, tanggal, mulai }: PropsLayar & { tanggal: str
 
       {lembar === 'cara' && (
         <Lembar judul={g.gerakan} atas="Cara" tutup={() => setLembar(null)}>
+          <Peraga nama={g.gerakan} />
           <div className="isian"><Isian key={g.kunci} label="Catatan untuk gerakan ini" jenis="panjang" lebar nilai={g.catatan?.catatan} simpan={(n) => simpan(id, ['gerakan', g.kunci, 'catatan'], n)} /></div>
           <DetailGerakan nama={g.gerakan} kamus={kamus} t={t} ringkas />
         </Lembar>
