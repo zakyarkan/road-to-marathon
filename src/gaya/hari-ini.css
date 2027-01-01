@@ -31,8 +31,6 @@
 .profil-dasar { stroke: var(--garis-kendali); stroke-width: 1; }
 .profil-titik { position: absolute; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: var(--biru); box-shadow: var(--tepi-titik); pointer-events: none; }
 .profil-pilih { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--tinta); pointer-events: none; }
-.profil-puncak { position: absolute; bottom: 100%; transform: translateX(-100%); padding-right: var(--j2); margin-bottom: 2px; font-size: var(--huruf-kecil); line-height: 1.2; white-space: nowrap; pointer-events: none; }
-.profil-tiang { position: absolute; top: calc(-1 * var(--j5)); width: 1px; background: var(--tinta); pointer-events: none; }
 /* Input dilebihkan setengah pegangan di tiap sisi, supaya minggu yang terpilih tepat di bawah jari. */
 .profil-geser { appearance: none; position: absolute; top: calc(-1 * var(--j5)); left: calc(-0.5 * var(--j4)); width: calc(100% + var(--j4)); height: calc(100% + var(--j5)); margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
 .profil-geser::-webkit-slider-thumb { appearance: none; width: var(--j4); height: var(--sentuh); }

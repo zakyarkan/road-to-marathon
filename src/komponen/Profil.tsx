@@ -30,7 +30,6 @@ export function Profil({ minggu, kini }: { minggu: Minggu[]; kini: number }) {
   const [lewat, setLewat] = useState<number | null>(null);
   const tampil = lewat ?? pilih;
   const lebar = minggu.length - 1;
-  const race = minggu.findLastIndex((x) => x.mulai <= TANGGAL_RACE);
   const puncak = Math.max(...minggu.map((m) => Math.max(m.kmTarget, m.kmAktual)));
   const y = (km: number) => 100 - (km / puncak) * 100;
   const persen = (i: number) => `${(i / lebar) * 100}%`;
@@ -60,8 +59,6 @@ export function Profil({ minggu, kini }: { minggu: Minggu[]; kini: number }) {
           <path className="profil-rencana" d={rencana} vectorEffect="non-scaling-stroke" />
           <path className="profil-dasar" d={`M0,100H${lebar}`} vectorEffect="non-scaling-stroke" />
         </svg>
-        <p className="profil-puncak" style={{ left: persen(race) }}>Marathon, {HARI_RACE}</p>
-        <span className="profil-tiang" style={{ left: persen(race), bottom: `${100 - y(minggu[race]!.kmTarget)}%` }} />
         {tampil !== kini && <span className="profil-pilih" style={{ left: persen(tampil) }} />}
         <span className="profil-titik" style={{ left: persen(kini), top: `${y(kini > 0 ? minggu[kini]!.kmAktual : 0)}%` }} />
         <input className="profil-geser" type="range" min={0} max={lebar} value={pilih} onChange={(e) => { setPilih(Number(e.target.value)); setLewat(null); }}

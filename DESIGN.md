@@ -85,7 +85,7 @@ Tebal 600 untuk angka dan judul, 500 untuk nama dan tombol sekunder, 400 untuk s
 
 ## Komponen kunci
 
-**Profil elevasi.** Kurva monoton, jadi tidak pernah melampaui angka aslinya. Nomor fase berdiri di garis seperti penanda km. Di HP namanya ditulis di bawah garis, karena enam nama tidak muat berjajar; mulai 1120 px langsung di samping nomornya. Fase 5 hanya tiga minggu, jadi namanya ditulis ke kiri dari tandanya. Di atasnya ada input geser sungguhan, sehingga sentuhan, tetikus, keyboard, dan pembaca layar memakai kendali yang sama. Dengan tetikus, minggu di bawah kursor langsung tampil tanpa klik; klik menahannya, dan saat kursor pergi tampilannya kembali ke minggu yang dipilih.
+**Profil elevasi.** Kurva monoton, jadi tidak pernah melampaui angka aslinya. Puncaknya tidak diberi tulisan atau garis, diminta pemilik 2 Januari 2027; tanggalnya muncul saat minggunya dipilih. Nomor fase berdiri di garis seperti penanda km. Di HP namanya ditulis di bawah garis, karena enam nama tidak muat berjajar; mulai 1120 px langsung di samping nomornya. Fase 5 hanya tiga minggu, jadi namanya ditulis ke kiri dari tandanya. Di atasnya ada input geser sungguhan, sehingga sentuhan, tetikus, keyboard, dan pembaca layar memakai kendali yang sama. Dengan tetikus, minggu di bawah kursor langsung tampil tanpa klik; klik menahannya, dan saat kursor pergi tampilannya kembali ke minggu yang dipilih.
 
 **Angka utama.** Satu angka per baris, keterangan di kanan. Rangka awal menaruh tiga angka sebaris, tetapi pada 48 px "0 dari 1.429 km" tidak muat di 390 px.
 
