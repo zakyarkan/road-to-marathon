@@ -53,6 +53,7 @@ Ketiga skill ini masing-masing merasa berhak mengatur semuanya: Taste juga bicar
 
 ## Catatan kerja
 
+- Pengecualian yang disetujui pemilik (1 Januari 2027): Three.js, hanya untuk barbel di mode gym, hanya di `src/komponen/barbel3d.ts`, dan selalu dimuat belakangan. Grafik tetap SVG buatan sendiri.
 - `npm run periksa` menjalankan semua pemeriksaan (tipe, tes, cek:batas, build, lalu cek:privasi). Wajib lolos sebelum commit.
 - `.claude/skills/` tidak dilacak git. Pasang ulang dengan tiga perintah di bagian 2, dan tambahkan `--no-hooks` untuk Impeccable.
 - `SKILL.md` Taste membawa hook `gate.mjs`. Baca berkasnya langsung, jangan dipanggil sebagai skill, supaya hook itu tidak menyala.

@@ -8,7 +8,7 @@ const server = await createServer({ root: fileURLToPath(new URL('..', import.met
 await server.listen(); const dasar = server.resolvedUrls.local[0]; const browser = await chromium.launch({ channel: 'msedge' });
 const UJI = '?hari=2027-07-04&isi=uji';
 const LAYAR = Object.fromEntries([['hari-ini', '#/'], ['rencana', '#/rencana'], ['hari', '#/rencana/2027-07-04'], ['mingguan', '#/rencana/mingguan'], ['minggu', '#/rencana/mingguan/20'], ['gym', '#/gym'], ['program', '#/gym/program'], ['kamus', '#/gym/kamus'], ['gerakan', '#/gym/gerakan/leg-press'], ['sesi', '#/gym/sesi'], ['berat', '#/progres'], ['lari', '#/progres/lari'], ['strava', '#/progres/strava'], ['race', '#/race'], ['panduan', '#/panduan'], ['pengaturan', '#/pengaturan']].map(([n, h]) => [n, UJI + h])
-  .concat([['sesi-isi', '?hari=2027-01-02#/gym/sesi'], ['masuk', '?isi=keluar#/'], ['kosong', '?isi=kosong#/'], ['ditolak', '?isi=ditolak#/']]));
+  .concat([['sesi-isi', '?hari=2027-01-02#/gym/sesi'], ['sesi-barbel', '?hari=2027-07-09#/gym/sesi'], ['masuk', '?isi=keluar#/'], ['kosong', '?isi=kosong#/'], ['ditolak', '?isi=ditolak#/']]));
 
 const periksa = () => {
   const masalah = []; const catat = (jenis, apa) => masalah.push(`${jenis}: ${apa}`);
@@ -79,6 +79,7 @@ const tengah = async (f) => { const x = []; for (let i = 0; i < 5; i++) x.push(a
 const KETIK = "const e=document.querySelector(a[0]);Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,a[1]);e.dispatchEvent(new Event('input',{bubbles:true}))";
 { const p = await lambat('rencana'); angka.push(['buka lembar hari', await tengah(async (i) => { const ms = await sampaiTampil(p, `location.hash='#/rencana/2027-0'+a`, `${5 + (i % 4)}-1${i}`); return ms; })]); await p.keyboard.press('Escape'); await p.waitForTimeout(300); angka.push(['cari di rencana', await tengah((i) => sampaiTampil(p, KETIK, ['input[type=search]', ['l', 'lo', 'lon', 'long', ''][i]]))]); await p.context().close(); }
 { const p = await lambat('hari-ini'); angka.push(['geser profil', await tengah((i) => sampaiTampil(p, KETIK, ['.profil-geser', String(5 + i * 7)]))]); angka.push(['centang', await tengah(() => sampaiTampil(p, "document.querySelector('.centang input').click()"))]); await p.context().close(); }
+{ const p = await lambat('sesi-barbel'); await p.locator('.barbel canvas').waitFor(); angka.push(['tambah beban barbel', await tengah(() => sampaiTampil(p, "document.querySelector('.setelan button:last-child').click()"))]); await p.context().close(); }
 { const p = await lambat('sesi-isi'); angka.push(['tambah beban', await tengah(() => sampaiTampil(p, "document.querySelector('.setelan button:last-child').click()"))]); await p.context().close(); }
 await browser.close(); await server.close();
 const ringkas = new Map(); for (const t of temuan) { const [di, apa] = [t.slice(0, 24).trim(), t.slice(25)]; (ringkas.get(apa) ?? ringkas.set(apa, []).get(apa)).push(di); }

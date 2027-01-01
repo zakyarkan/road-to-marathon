@@ -15,6 +15,21 @@ export const BEBAN: Record<string, [awal: number, naik: number]> = {
 };
 export const PULL_UP = 'Pull-up dibantu';
 
+/** Gerakan yang memakai barbel lurus. EZ bar tidak termasuk, karena berat batangnya berbeda-beda. */
+export const BARBEL = new Set(['Hip thrust', 'Barbell back squat', 'Romanian deadlift barbel', 'Barbell bench press']);
+export const BATANG = 20;
+/** Berat piring yang umum di gym (kg), terbesar dulu. Semuanya kelipatan yang terkecil. */
+export const PIRING = [20, 15, 10, 5, 2.5, 1.25];
+const TERKECIL = 1.25;
+/** Piring di tiap sisi, urut seperti cara memasangnya. `jadi` adalah beban terdekat yang bisa dipasang; kalau seri, yang lebih ringan. */
+export function isiBarbel(beban: number): { piring: number[]; jadi: number } {
+  const jumlah = Math.max(0, Math.ceil((beban - BATANG) / (2 * TERKECIL) - 0.5));
+  const piring: number[] = [];
+  let sisa = jumlah;
+  for (const p of PIRING) for (const n = p / TERKECIL; sisa >= n; sisa -= n) piring.push(p);
+  return { piring, jadi: BATANG + jumlah * 2 * TERKECIL };
+}
+
 export type Tahap = 1 | 2 | 3 | 4 | 5 | 6;
 export function tahapGym(minggu: number, sesi: SesiGym | 'Gym'): Tahap {
   if (sesi === 'Rumah' && (minggu === 16 || minggu === 24 || minggu === 38)) return 5;

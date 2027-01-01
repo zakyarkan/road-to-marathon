@@ -3,6 +3,7 @@ import { idHari } from '../data/bentuk.ts';
 import { simpan, simpanBanyak } from '../data/gudang.ts';
 import { ingat, ingatan, lupakan } from '../data/ingatan.ts';
 import { pergi } from '../data/rute.ts';
+import { Barbel } from '../komponen/Barbel.tsx';
 import { DetailGerakan } from '../komponen/DetailGerakan.tsx';
 import { teksBeban, teksHasil, teksTarget } from '../komponen/Hari.tsx';
 import { Ikon } from '../komponen/Ikon.tsx';
@@ -10,7 +11,7 @@ import { Isian } from '../komponen/Isian.tsx';
 import { StatusSinkron } from '../komponen/Kepala.tsx';
 import { Lembar } from '../komponen/Lembar.tsx';
 import { angka } from '../inti/angka.ts';
-import { bacaTarget, BEBAN, jedaBawaan, repTerisi } from '../inti/gym.ts';
+import { bacaTarget, BARBEL, BEBAN, jedaBawaan, repTerisi } from '../inti/gym.ts';
 import type { GerakanLengkap } from '../inti/turunan.ts';
 import { formatPace, tanggalPendek } from '../inti/waktu.ts';
 import type { PropsLayar } from './HariIni.tsx';
@@ -188,6 +189,7 @@ export function ModeGym({ seed, t, tanggal, mulai }: PropsLayar & { tanggal: str
             );
           })}
         </ol>
+        {BARBEL.has(g.gerakan) && <Barbel beban={beban} />}
       </section>
 
       <section className="gym-kendali" aria-label="Isi set">

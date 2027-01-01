@@ -25,6 +25,7 @@ const ADEGAN = [
   ...Object.values(UKURAN).slice(0, 2).flatMap((ukuran) => [
     { nama: `hari-ini-asli-${ukuran.width}`, ukuran, tema: 'light', url: `${ASLI}#/`, penuh: true },
     { nama: `istirahat-${ukuran.width}`, ukuran, tema: 'dark', url: `${ASLI}#/gym/sesi`, aksi: mulaiSet },
+    { nama: `barbel-${ukuran.width}`, ukuran, tema: 'light', url: `?hari=2027-07-09#/gym/sesi`, aksi: async (p) => { for (let i = 0; i < 9; i++) await p.getByRole('button', { name: 'Tambah beban' }).click(); await p.waitForTimeout(500); } },
     { nama: `masuk-${ukuran.width}`, ukuran, tema: 'light', url: `?isi=keluar#/` },
     { nama: `kosong-${ukuran.width}`, ukuran, tema: 'dark', url: `?isi=kosong#/` },
     { nama: `ditolak-${ukuran.width}`, ukuran, tema: 'light', url: `?isi=ditolak#/` },

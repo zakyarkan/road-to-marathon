@@ -72,6 +72,8 @@ Tebal 600 untuk angka dan judul, 500 untuk nama dan tombol sekunder, 400 untuk s
 
 **Mode gym.** Kendali selalu di bagian bawah, dalam jangkauan jempol; penjelasan di atas. Satu tombol penuh untuk tindakan berikutnya. Hitung mundur mengambil tempat tombol −/+, jadi tidak ada lapisan baru. Di desktop daftar gerakan tampil di kiri.
 
+**Barbel.** Satu-satunya gambar 3D, disetujui 1 Januari 2027 setelah desain beku, sebagai pengecualian dari "tanpa pustaka". Hanya di empat gerakan barbel, karena hanya di sana ada yang perlu dihitung: piring apa di tiap sisi. Warnanya tinta, bukan biru, dan tidak memakai bayangan jatuh. Tempatnya sisa tinggi di antara daftar set dan kendali: teks di bawahnya kalau sisanya 9rem atau lebih, di sampingnya kalau 3rem sampai 9rem, dan hanya teks kalau kurang. Supaya muat di HP yang tingginya sampai 54rem, tombol −/+ memakai tinggi 56 px dan hitung mundur 64 px. Tinggi kendali sama di semua keadaan, jadi barbelnya tidak berubah ukuran saat istirahat. Mulai 1120 px barbelnya di kanan tombol bantuan. Teksnya selalu ada, jadi gambarnya boleh gagal.
+
 **Tanda kurang dan hubung.** Nilai kosong ditulis "–". Rentang memakai "–" tanpa spasi. Perkalian memakai "×".
 
 ## Tidak dipakai
@@ -94,6 +96,8 @@ Semua easing, durasi, dan keyframes ada di `src/gaya/gerak.css`. Tiap gerak haru
 | Geser gerakan gym baru bereaksi setelah jari diangkat | Isinya menempel di jari, seperlima jarak di ujung daftar; yang baru masuk 24 px dari arahnya, 200 ms | Kesinambungan ruang dan tanda bahwa daftar sudah habis |
 | Garis sisa istirahat melompat tiap detik | Surut rata, `1s linear` | Gerak tetap memakai `linear`. Garisnya sampai tepat saat angkanya berganti |
 | Pemberitahuan versi baru muncul tiba-tiba | Naik setengah tingginya dan pudar, 320 ms | Jarang terjadi, dan tidak boleh mengagetkan saat sedang mengisi |
+| Piring berganti seketika saat beban diubah | Masuk dari ujung batang 280 ms, keluar 180 ms, selisih 55 dan 30 ms, `--laju-keluar`. Yang terluar lepas dulu. Ditekan lagi di tengah jalan, piringnya berbalik dari tempatnya | Menunjukkan piring mana yang dilepas dan dipasang, sesuai urutan di gym |
+| Barbel hanya terlihat dari satu sisi | Kamera mengikuti tetikus sampai 20°. Dengan sentuhan diam | Melihat piring kecil yang tertutup piring besar |
 
 **Sengaja tidak dianimasikan**
 
@@ -102,4 +106,4 @@ Semua easing, durasi, dan keyframes ada di `src/gaya/gerak.css`. Tiap gerak haru
 - Mengetik, pindah halaman, menu, dan saringan. Terlalu sering, dan isinya sudah jelas.
 - Panel istirahat yang menggantikan tombol −/+. Muncul puluhan kali per sesi dan harus siap ditekan.
 
-**Gerak dikurangi** (`prefers-reduced-motion`): lembar dan gerakan gym hanya memudar tanpa berpindah, tombol meredup tanpa mengecil, garis istirahat melangkah per detik. Yang mengikuti jari tetap ada, karena geraknya dari tanganmu sendiri.
+**Gerak dikurangi** (`prefers-reduced-motion`): lembar dan gerakan gym hanya memudar tanpa berpindah, tombol meredup tanpa mengecil, garis istirahat melangkah per detik, piring langsung terpasang dan kameranya diam. Yang mengikuti jari tetap ada, karena geraknya dari tanganmu sendiri.

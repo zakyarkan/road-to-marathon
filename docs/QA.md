@@ -57,23 +57,25 @@ Sepuluh heuristik Nielsen, 0 sampai 4: keadaan sistem 4, bahasa pengguna 3, kend
 - "Cara pakai" di Panduan dan pengantar Progres, Lari menyebut nama tab dan sel kuning. Semua teks spreadsheet harus tampil apa adanya. Dokumen menang atas `clarify`.
 - Label bilah bawah menjadi rapat dan "Hari ini" turun dua baris saat teks 200%. Membatasinya lebih kecil akan lebih rapi, tetapi aksesibilitas menang atas `DESIGN.md`. Di 390 px mencapai 200% penuh, di 360 px berhenti di 188% karena lima kata itu tidak muat lagi.
 - Lebar teks turun dari 42 ke 36rem setelah desain beku. Aksesibilitas menang atas `DESIGN.md`; angkanya diubah di `token.css`.
+- Barbel 3D memakai Three.js, padahal dokumen menetapkan tanpa pustaka grafik. Diminta dan dipilih sendiri oleh pemilik proyek. Batasnya: satu berkas (`barbel3d.ts`), 135 KB gzip yang dimuat belakangan, dan tidak dimuat di layar yang terlalu pendek.
+- Hitung mundur di gerakan barbel turun dari 96 ke 64 px di HP yang tingginya sampai 54rem. Kalau tetap 96, barbelnya menyusut setiap kali istirahat.
 
 ## Yang dijalankan
 
 | Perintah | Isi |
 |---|---|
 | `npm run periksa` | Tipe, tes, `cek:batas`, build, `cek:privasi`. Juga di CI |
-| `npm run uji:alur` | 20 alur di browser, termasuk jari, keyboard, teks ekstrem, dan layar yang gagal dimuat |
+| `npm run uji:alur` | 24 alur di browser, termasuk jari, keyboard, teks ekstrem, dan layar yang gagal dimuat |
 | `npm run uji:sinkron` | 9 skenario dua perangkat, offline, ditolak, dan versi baru, dengan server Firestore tiruan |
 | `npm run uji:audit` | Kontras, nama kendali, ARIA, fokus, 320 px, teks 200%, mendatar, kecepatan |
 | `npm run uji:tayang` | Situs yang sudah naik: terbuka, bisa dipasang, offline, pintu Google, isinya sama dengan build lokal |
-| `node skrip/layar.mjs` | 77 layar: terang dan gelap, 360 sampai 1440 px |
+| `node skrip/layar.mjs` | 79 layar: terang dan gelap, 360 sampai 1440 px |
 
 `uji:alur`, `uji:audit`, dan `layar.mjs` butuh data asli, jadi hanya jalan di laptop, tidak di CI.
 
 ## Belum diuji
 
 - Login Google sampai selesai dan aturan Firestore yang sungguhan. Yang terbukti: jendela Google terbuka untuk domain ini. Sisanya diuji dengan server tiruan.
-- HP fisik: memasang aplikasi, layar tetap menyala, getar, dan papan ketik angka.
+- HP fisik: kelancaran barbel 3D, memasang aplikasi, layar tetap menyala, getar, dan papan ketik angka.
 - Pembaca layar sungguhan (TalkBack, NVDA). Yang diperiksa struktur dan namanya.
 - Safari dan Firefox. Semua uji memakai Edge.

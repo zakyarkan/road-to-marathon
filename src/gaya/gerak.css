@@ -6,6 +6,9 @@
   --pindah: 200ms;
   --lembar-masuk: 320ms;
   --lembar-keluar: 220ms;
+  /* Dibaca barbel3d.ts. */
+  --piring-masuk: 280ms;
+  --piring-keluar: 180ms;
 }
 
 /* Tekan. Yang punya badan mengecil, yang hanya teks atau ikon meredup. */
