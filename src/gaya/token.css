@@ -27,6 +27,12 @@
   --waspada: light-dark(#7a4f00, #e3b35a);
   --bahaya: light-dark(#a5211a, #f2938c);
 
+  /* Kalender: hari yang selesai, versi mudanya untuk rest day dan hari yang baru sebagian, lalu api streak. */
+  --selesai: light-dark(#1d7d4b, #55bd87);
+  --di-atas-selesai: light-dark(#ffffff, #0f1314);
+  --selesai-muda: light-dark(rgb(29 125 75 / 0.2), rgb(85 189 135 / 0.26));
+  --api: light-dark(#b8500f, #f2a25c);
+
   /* Otot yang bekerja di peraga gerakan. Hanya di sana. */
   --otot: light-dark(#d13324, #e2503f);
 
@@ -103,6 +109,7 @@
   --tombol-utama: 3.5rem;
   --tombol-gym: 4rem;
   --kotak: 1.75rem;
+  --kotak-hari: 2rem;
   --tinggi-profil: 8.5rem;
   --tinggi-peraga: min(18rem, 60dvh);
   --tinggi-nav: 4rem;

@@ -56,6 +56,27 @@ export function ringkasBulan(rencana: Hari[], c: PerHari, hariIni: string): Ring
   });
 }
 
+export type StatusHari = 'selesai' | 'sebagian' | 'istirahat' | 'terlewat' | 'belum';
+/** Keadaan satu hari di kalender. Rest day yang ditambahi sesi tetap rest day sampai sesinya dikerjakan. */
+export function statusHari(h: Hari, c: PerHari, hariIni: string): StatusHari {
+  const jadwal = sesi(h);
+  const beres = centang(h, c);
+  if (beres && beres >= jadwal) return 'selesai';
+  if (beres) return 'sebagian';
+  if (!jadwal) return 'istirahat';
+  return h.tanggal < hariIni ? 'terlewat' : 'belum';
+}
+/** Hari berturut-turut sampai hari ini tanpa ada latihan yang terlewat. Rest day ikut dihitung. Hari ini yang belum dikerjakan belum menambah, tetapi juga belum memutus. */
+export function streakHarian(rencana: Hari[], c: PerHari, hariIni: string): number {
+  let n = 0;
+  for (const h of rencana) {
+    if (h.tanggal > hariIni) break;
+    const s = statusHari(h, c, hariIni);
+    if (s === 'terlewat') n = 0; else if (s !== 'belum') n++;
+  }
+  return n;
+}
+
 export const mingguBerjalan = (minggu: MingguRencana[], tanggal: string) => minggu.findLast((m) => m.mulai <= tanggal) ?? null;
 export function beratTerakhir(minggu: MingguRencana[], c: PerMinggu): number | null {
   for (const m of minggu.toReversed()) { const b = c[m.minggu]?.berat; if (b) return b; }

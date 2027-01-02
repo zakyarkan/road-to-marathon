@@ -23,6 +23,8 @@ const BENTUK = {
   main: <path d="m8.5 5.5 10 6.5-10 6.5z" />,
   putar: <><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5" /><path d="M19.5 3.5v4h-4" /></>,
   lanjut: <path d="m9 5 7 7-7 7" />,
+  mundur: <path d="m15 5-7 7 7 7" />,
+  api: <path stroke="none" fill="currentColor" fillRule="evenodd" d="M12 2c1 3.5 3.2 5 4.7 6.8 1.5 1.9 2.8 3.7 2.8 6.4a7.5 7.5 0 0 1-15 0c0-2.2.8-3.9 2-5.3.6 1.3 1.3 2 2.3 2.4C8.6 8.5 9.7 5 12 2zM12 20.5a2.9 2.9 0 0 0 2.9-2.9c0-1.7-1.4-2.5-2.3-4.1-.4 1.5-3.5 2.1-3.5 4.2A2.9 2.9 0 0 0 12 20.5z" />,
 } satisfies Record<string, ReactNode>;
 
 export type NamaIkon = keyof typeof BENTUK;

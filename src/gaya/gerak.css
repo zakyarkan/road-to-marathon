@@ -24,6 +24,7 @@
 .centang input:checked + .kotak svg { opacity: 1; transform: none; }
 .centang:active .kotak { transform: scale(0.94); }
 .gym-set li, .gym-langkah i { transition: border-color var(--tekan) ease, background-color var(--tekan) ease; }
+.kal-kisi li { transition: background-color var(--tekan) ease; }
 
 /* Lembar: naik dari bawah di HP, masuk dari kanan di layar lebar, dan pergi lewat jalan yang sama. */
 .lembar { --luar: translateY(calc(100% + 1.5rem)); transition: transform var(--lembar-masuk) var(--laju-laci), opacity var(--lembar-masuk) var(--laju-keluar); }

@@ -15,6 +15,7 @@
 .hari-judul h1 { font-size: var(--huruf-judul); font-weight: 600; line-height: 1.04; letter-spacing: var(--rapat-judul); text-wrap: balance; margin: var(--j3) 0 var(--j4); }
 .hari-judul p { max-width: var(--lebar-teks); }
 .hari-info { margin-top: var(--j3); color: var(--tinta-redup); }
+.hari-tautan .tautan:not(:last-child) { margin-right: var(--j5); }
 
 /* Target lari: satu baris angka biru */
 .target-lari { display: flex; flex-wrap: wrap; gap: var(--j3) var(--j6); margin-top: var(--j5); }
@@ -85,6 +86,36 @@
 .tujuh a > :first-child { white-space: nowrap; }
 .tujuh .istirahat { color: var(--tinta-redup); }
 
+/* Kalender. Tanggal dan streak di kiri; kalau tempatnya sempit, di atas. */
+.hari-samping { display: contents; }
+.hari-samping > * { min-width: 0; }
+.hari-kalender { container-type: inline-size; }
+.kal { display: grid; gap: var(--j4); }
+.kal-kepala { display: grid; grid-template: 'bulan bulan panah' auto 'tanggal streak streak' auto / auto minmax(0, 1fr) auto; align-items: center; column-gap: var(--j4); }
+.kal-kepala h2 { grid-area: bulan; }
+.kal-tanggal { grid-area: tanggal; display: flex; align-items: center; min-height: calc(1.05 * var(--huruf-angka)); }
+.kal-tanggal p { font-size: var(--huruf-angka); font-weight: 600; line-height: 1.05; letter-spacing: var(--rapat-angka); }
+.kal-streak { grid-area: streak; display: flex; align-items: center; gap: var(--j1); }
+.kal-streak strong { font-size: var(--huruf-sub); font-weight: 600; }
+.kal-streak svg { flex: none; margin-left: calc(-1 * var(--j1)); color: var(--api); } .kal-streak[data-padam] svg { color: var(--garis-kendali); }
+.kal-panah { grid-area: panah; display: flex; margin: calc(-1 * var(--j2)) calc(-1 * var(--j3)) calc(-1 * var(--j2)) 0; }
+.kal-panah button { display: grid; place-items: center; width: var(--sentuh); height: var(--sentuh); border-radius: 50%; }
+.kal-panah button:disabled { opacity: 0.35; cursor: default; }
+.kal-pekan, .kal-kisi { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.375rem; text-align: center; }
+.kal-pekan { margin-bottom: 0.375rem; font-size: var(--huruf-kecil); color: var(--tinta-redup); }
+.kal-kisi li { display: grid; place-items: center; min-height: 2.5rem; border-radius: var(--radius-kecil); background: var(--pil); font-size: var(--huruf-sedang); font-weight: 500; }
+.kal-kisi li:is([data-status='istirahat'], [data-status='sebagian']) { background: var(--selesai-muda); }
+.kal-kisi li[data-status='selesai'] { background: var(--selesai); color: var(--di-atas-selesai); font-weight: 600; }
+.kal-kisi li[data-status='istirahat'][data-nanti] { background: none; font-weight: 400; color: var(--tinta-redup); }
+.kal-kisi li[aria-current] { outline: 2px solid var(--tinta); outline-offset: 1px; }
+@container (width >= 24rem) {
+  .kal { grid-template-columns: minmax(7rem, 1fr) minmax(0, 18.0625rem); align-items: start; }
+  /* Setinggi lima baris, jadi panahnya diam di tempat walau bulannya empat atau enam baris. */
+  .kal-kepala { grid-template: 'bulan' auto 'tanggal' auto 'streak' auto 'panah' 1fr / minmax(0, 1fr); row-gap: var(--j1); min-height: calc(1.5 * var(--huruf-kecil) + 5 * (var(--kotak-hari) + 0.375rem)); }
+  .kal-panah { align-self: end; margin: 0 0 calc(-1 * var(--j3)) calc(-1 * var(--j3)); }
+  .kal-kisi li { min-height: var(--kotak-hari); }
+}
+
 /* Per bulan */
 .bulan { width: 100%; border-collapse: collapse; }
 .bulan th, .bulan td { text-align: left; font-weight: 400; vertical-align: baseline; padding: var(--j3) var(--j4) var(--j3) 0; border-top: 1px solid var(--garis); }
@@ -117,8 +148,10 @@
   .hari { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--j8); row-gap: var(--j5); align-items: start; grid-template-rows: auto 1fr; }
   /* Urutan di layar lebar. Bagian yang tidak ada hari itu tidak meninggalkan celah. */
   .hari > * { grid-column: 1 / -1; order: 4; }
-  .hari > .hari-judul { grid-column: 1; grid-row: 1; order: 1; } .hari > .hari-angka { grid-column: 2; grid-row: 1 / 3; order: 2; }
+  .hari > .hari-judul { grid-column: 1; grid-row: 1; order: 1; } .hari > .hari-samping { display: grid; gap: var(--j5); grid-column: 2; grid-row: 1 / 3; order: 2; }
   .hari > .hari-aksi { grid-column: 1; grid-row: 2; order: 3; width: 24rem; }
+  /* Hari tanpa gym: di samping kalender ada catatan lari, atau timbangan di hari Senin. */
+  .hari:not(:has(> .hari-aksi)) > .hari-lari, .hari:not(:has(> :is(.hari-aksi, .hari-lari))) > .hari-minggu:not(.hari-refleksi) { grid-column: 1; grid-row: 2; order: 3; }
   .hari > .hari-gerakan { grid-column: 1; order: 5; } .hari > .hari-tujuh { order: 6; } .hari:has(.hari-gerakan) > .hari-tujuh { grid-column: 2; }
   .hari > .hari-refleksi { order: 7; } .hari > .hari-bulan { order: 8; }
   .hari-judul h1 { margin-top: 0; }

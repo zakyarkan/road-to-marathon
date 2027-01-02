@@ -13,6 +13,7 @@ Tidak ada gambar di `data-pribadi/referensi/` saat desain ini dibuat, jadi arahn
 - **Lari = biru. Otot dan teks = tinta.** Berlaku untuk angka, grafik, centang, dan tombol. "Mulai sesi gym" karena itu hitam (putih di tema gelap), sedangkan aksi utama untuk lari biru.
 - Jenis sesi dibedakan dengan kata, bukan warna tambahan.
 - Hijau, kuning, dan merah hanya untuk status dan selalu ditemani kata. Satu pengecualian: merah `--otot` menandai otot yang bekerja di peraga gerakan, seperti gambar anatomi, dan nama ototnya tetap ditulis di bawahnya.
+- Kalender di Hari ini memakai hijaunya sendiri (`--selesai`) dan api streak memakai oranye (`--api`), diminta pemilik 2 Januari 2027. Di kotaknya tidak ada kata, jadi beda terang gelapnya dibuat besar dan keadaannya dibacakan ke pembaca layar.
 - Fokus keyboard memakai garis biru di semua tempat.
 
 Kontras dihitung dari token di warna langit yang paling tidak menguntungkan (rasio terang / gelap):
@@ -89,6 +90,8 @@ Tebal 600 untuk angka dan judul, 500 untuk nama dan tombol sekunder, 400 untuk s
 
 **Angka utama.** Satu angka per baris, keterangan di kanan. Rangka awal menaruh tiga angka sebaris, tetapi pada 48 px "0 dari 1.429 km" tidak muat di 390 px.
 
+**Kalender.** Dipilih pemilik 2 Januari 2027 dari dua contoh. Satu kotak per hari, angkanya selalu ada. Hijau penuh kalau semua latihan hari itu selesai, hijau muda untuk rest day yang sudah lewat dan hari yang baru sebagian, abu-abu untuk yang belum atau terlewat, tanpa kotak untuk rest day yang belum tiba. Jadi yang hijau, penuh atau muda, semuanya masuk streak. Di kirinya nama bulan, tanggal hari ini, dan streak; kalau kartunya kurang dari 24rem, pindah ke atas. Panahnya tidak bergeser walau jumlah baris tiap bulan berbeda. Di bulan lain tanggalnya diganti "Ke hari ini". Mulai 1120 px kartunya di bawah angka utama, jadi di hari tanpa gym catatan lari (atau timbangan hari Senin) naik ke sampingnya supaya tidak ada ruang kosong.
+
 **Rel kiri.** Diminta pemilik 1 Januari 2027: seperti taskbar Windows, hanya ikon selebar 72 px (`--lebar-rel-ikon`), dan melebar jadi 208 px (`--lebar-rel`) saat kursor ke sana. Melebarnya di atas isi, jadi halaman tidak bergeser, dan isi yang tertutup terlihat buram di baliknya. Ikonnya tidak pindah tempat. Fokus keyboard juga membukanya, dan Esc menutupnya. Di layar lebar tanpa kursor (tablet) relnya tetap lebar dengan katanya, karena tidak ada yang bisa digeser ke sana. Status sinkron di rel berupa ikon awan yang bentuknya berbeda tiap keadaan. Kalau bermasalah, kalimatnya juga tampil di bawah tanggal, supaya tidak ada warna tanpa kata.
 
 **Mode gym.** Kendali selalu di bagian bawah, dalam jangkauan jempol; penjelasan di atas. Satu tombol penuh untuk tindakan berikutnya. Hitung mundur mengambil tempat tombol −/+, jadi tidak ada lapisan baru. Di desktop daftar gerakan tampil di kiri.
@@ -112,6 +115,7 @@ Semua easing, durasi, dan keyframes ada di `src/gaya/gerak.css`. Tiap gerak haru
 | Tombol tidak bereaksi saat ditekan | `scale(0.97)`, 160 ms, `--laju-keluar` | Umpan balik. Kilat sentuh bawaan dimatikan, jadi tanpa ini tekanan di HP tidak terasa |
 | Tautan, baris daftar, dan ikon tidak bereaksi | Meredup ke 0,55 seketika, pulih dalam 160 ms | Umpan balik. Baris selebar layar yang mengecil terlihat goyang, jadi cukup meredup |
 | Centang muncul tiba-tiba | Warna kotak 160 ms, tandanya dari `scale(0.9)` dan pudar | Penanda keadaan, paling banyak beberapa kali sehari |
+| Kotak hari di kalender berganti warna tiba-tiba | Warna 160 ms, angkanya diam | Penanda keadaan: menghubungkan centang yang baru ditekan dengan kalendernya |
 | Garis set berganti warna tiba-tiba | Warna garis 160 ms | Penanda keadaan. Terjadi sekitar 28 kali per sesi, jadi dibuat hampir tidak terasa |
 | Lembar muncul dan hilang seketika | Masuk 320 ms, keluar 220 ms, `--laju-laci`, latar ikut meredup | Kesinambungan ruang: terlihat datang dari mana dan pergi ke mana. Keluar lewat jalan yang sama, sedikit lebih cepat |
 | Lembar hanya bisa ditutup dengan tombol | Di HP, kepalanya bisa ditarik turun: menempel di jari, menutup kalau dijentik atau lewat seperempat tinggi | Gestur yang biasa dicoba orang pada lembar bawah. Tombol tutup dan Esc tetap ada |

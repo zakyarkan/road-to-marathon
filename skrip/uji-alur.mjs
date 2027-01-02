@@ -23,6 +23,9 @@ const fokus = (p) => p.evaluate(() => document.activeElement?.textContent?.trim(
 /** Sentuhan baru terasa di bingkai berikutnya, jadi nilainya ditunggu sebentar. */
 async function tunggu(f, harap) { let n; for (let i = 0; i < 40; i++) { if ((n = await f()) === harap) return; await new Promise((r) => setTimeout(r, 25)); } assert.equal(n, harap); }
 
+/** Layar "Membuka…" juga punya h1. Tanpa ditunggu, yang dihitung di awal uji bisa nol saat laptop sibuk. */
+const dimuat = (p) => p.waitForFunction(() => !/^Membuka/.test(document.querySelector('.pintu p')?.textContent ?? ''));
+
 /** Selisih warna terbesar (0–255) antara dua foto. Foto layar yang sama persis pun kadang berselisih 1–2 tingkat, jadi "sama" berarti paling banyak 4. */
 const selisih = (p, a, b) => p.evaluate(async (dua) => {
   const [x, y] = await Promise.all(dua.map(async (t) => { const i = await createImageBitmap(new Blob([Uint8Array.from(atob(t), (c) => c.charCodeAt(0))])); const c = new OffscreenCanvas(i.width, i.height).getContext('2d'); c.drawImage(i, 0, 0); return c.getImageData(0, 0, i.width, i.height).data; }));
@@ -56,6 +59,27 @@ const ALUR = {
   'ketikan tersimpan saat pindah layar tanpa keluar dari isian': ['?hari=2027-01-05#/', async (p) => {
     await p.getByRole('textbox', { name: 'Catatan' }).fill('uji'); await p.evaluate(() => { location.hash = '#/race'; }); await p.locator('.race-kepala').waitFor();
     await p.goBack(); assert.equal(await p.getByRole('textbox', { name: 'Catatan' }).inputValue(), 'uji');
+  }],
+  'kalender: hari selesai terisi, rest day masuk streak, yang terlewat memutus': ['?hari=2027-01-02#/', async (p) => {
+    const hari = (n) => p.locator('.kal-kisi li').nth(n - 1).getAttribute('data-status'); const streak = async () => Number(await p.locator('.kal-streak strong').textContent());
+    assert.equal(await p.locator('.kal-tanggal p').evaluate((e) => e.lastChild.textContent), '2'); assert.deepEqual([await hari(1), await hari(2), await streak()], ['istirahat', 'belum', 1]);
+    await p.getByLabel('Gym selesai').check(); await tunggu(() => hari(2), 'selesai'); assert.equal(await streak(), 2);
+    assert.deepEqual(await p.locator('.kal-kisi li > [aria-hidden]').allTextContents(), Array.from({ length: 31 }, (_, i) => String(i + 1)), 'angkanya hilang');
+    await p.getByLabel('Gym selesai').uncheck(); await tunggu(() => hari(2), 'belum'); assert.equal(await streak(), 1);
+    // Besoknya: kemarin terlewat, lalu diisi belakangan.
+    await p.goto(`${dasar}?hari=2027-01-03#/`); await p.locator('.kal-streak[data-padam]').waitFor(); assert.deepEqual([await hari(2), await streak()], ['terlewat', 0]);
+    await p.evaluate(() => { location.hash = '#/rencana/2027-01-02'; }); await p.locator('dialog').getByLabel('Gym selesai').check(); await p.evaluate(() => { location.hash = '#/'; }); await p.locator('.kal').waitFor();
+    assert.deepEqual([await hari(2), await streak()], ['selesai', 2]); await p.getByLabel('Gym selesai').check(); await tunggu(() => hari(3), 'selesai'); assert.equal(await streak(), 3);
+    // Hari dengan lari dan gym: satu saja sudah masuk streak, tetapi kotaknya baru penuh setelah keduanya.
+    await p.goto(`${dasar}?hari=2027-01-10#/`); await p.getByLabel('Gym selesai').check(); await tunggu(() => hari(10), 'sebagian'); assert.equal(await streak(), 1);
+    await p.getByLabel('Lari selesai').check(); await tunggu(() => hari(10), 'selesai'); assert.equal(await streak(), 1);
+    // Panahnya diam di tempat di bulan yang empat, lima, dan enam baris.
+    const maju = p.getByRole('button', { name: 'Bulan berikutnya' }); const tempat = () => maju.evaluate((e) => Math.round(e.getBoundingClientRect().top + scrollY)); const awal = await tempat();
+    for (const [nama, kolom, jumlah] of [['Februari', 1, 28], ['Maret', 1, 31], ['April', 4, 30], ['Mei', 6, 31]]) {
+      await maju.click(); await p.getByRole('heading', { name: nama }).waitFor(); assert.equal(await tempat(), awal, nama); assert.equal(await jum(p, '.kal-kisi li'), jumlah);
+      assert.equal(await p.locator('.kal-kisi li').first().evaluate((e) => Math.round((e.getBoundingClientRect().left - e.parentElement.getBoundingClientRect().left) / (e.parentElement.clientWidth / 7)) + 1), kolom, nama);
+    }
+    assert.equal(await jum(p, '.kal-tanggal p'), 0); await p.getByRole('button', { name: 'Ke hari ini' }).click(); await p.getByRole('heading', { name: 'Januari' }).waitFor(); assert.equal(await fokus(p), 'Januari');
   }],
   'senin: timbang dan tautan mobilitas': ['?hari=2027-01-04#/', async (p) => {
     await p.getByLabel('Berat, kg').fill('70,4'); await p.keyboard.press('Enter');
@@ -115,8 +139,8 @@ const ALUR = {
     assert.equal(await p.locator('.bagian h2').textContent(), 'Push day, Sab, 2 Jan'); assert.equal(await jum(p, '.bagian .daftar li'), banyak); assert.match(await p.locator('.bagian .beban').first().textContent(), /× \d/);
   }],
   'tombol sesi gym: mulai, lanjutkan, selesaikan, lalu hilang setelah selesai': ['?hari=2027-01-02#/', async (p) => {
-    const aksi = p.locator('.hari-aksi .tombol'); const ke = (r) => p.evaluate((x) => { location.hash = x; }, r); const centang = p.getByLabel('Gym selesai'); const banyak = await jum(p, '.gerakan li');
-    assert.equal(await aksi.textContent(), 'Mulai sesi gym'); await aksi.click(); await p.getByRole('button', { name: 'Set 1 selesai' }).click(); await p.getByRole('timer').waitFor(); await ke('#/'); await centang.waitFor();
+    const aksi = p.locator('.hari-aksi .tombol'); const ke = (r) => p.evaluate((x) => { location.hash = x; }, r); const centang = p.getByLabel('Gym selesai');
+    assert.equal(await aksi.textContent(), 'Mulai sesi gym'); const banyak = await jum(p, '.gerakan li'); assert.ok(banyak > 3); await aksi.click(); await p.getByRole('button', { name: 'Set 1 selesai' }).click(); await p.getByRole('timer').waitFor(); await ke('#/'); await centang.waitFor();
     assert.equal(await aksi.textContent(), 'Lanjutkan sesi gym');
     // Selesai sebelum semua set terisi: tombolnya hilang, dan tab Gym menawarkan sesi berikutnya.
     await centang.check(); await tunggu(() => aksi.count(), 0); await ke('#/gym'); const berikut = p.locator('.gym-berikut'); await berikut.waitFor(); assert.doesNotMatch(await berikut.textContent(), /Hari ini|Lanjutkan/);
@@ -366,7 +390,7 @@ await Promise.all(Array.from({ length: 5 }, async () => {
   for (let a; (a = antre.shift()); ) {
     const [nama, [url, f]] = a; const ctx = await browser.newContext({ viewport: HP, locale: 'id-ID', timezoneId: 'Asia/Jakarta', hasTouch: true });
     const p = await ctx.newPage(); p.setDefaultTimeout(6000); const galat = []; p.on('pageerror', (e) => galat.push(e.message)); p.on('console', (m) => m.type() === 'error' && galat.push(m.text()));
-    try { await p.goto(dasar + url); await p.locator('h1').first().waitFor(); await f(p); assert.deepEqual(galat.filter((g) => !p.abaikan?.test(g)), []); hasil.push([true, nama]); } catch (e) { hasil.push([false, nama, String(e.stack).split('\n').filter((b) => !b.includes('node_modules')).slice(0, 9).join('\n     ')]); }
+    try { await p.goto(dasar + url); await p.locator('h1').first().waitFor(); await dimuat(p); await f(p); assert.deepEqual(galat.filter((g) => !p.abaikan?.test(g)), []); hasil.push([true, nama]); } catch (e) { hasil.push([false, nama, String(e.stack).split('\n').filter((b) => !b.includes('node_modules')).slice(0, 9).join('\n     ')]); }
     await ctx.close();
   }
 }));

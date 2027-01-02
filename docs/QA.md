@@ -84,7 +84,7 @@ Sepuluh heuristik Nielsen, 0 sampai 4: keadaan sistem 4, bahasa pengguna 3, kend
 | Perintah | Isi |
 |---|---|
 | `npm run periksa` | Tipe, tes, `cek:batas`, build, `cek:privasi`. Juga di CI |
-| `npm run uji:alur` | 32 alur di browser, termasuk jari, keyboard, teks ekstrem, dan layar yang gagal dimuat |
+| `npm run uji:alur` | 33 alur di browser, termasuk jari, keyboard, teks ekstrem, dan layar yang gagal dimuat |
 | `npm run uji:sinkron` | 9 skenario dua perangkat, offline, ditolak, dan versi baru, dengan server Firestore tiruan |
 | `npm run uji:audit` | Kontras dari gambar layar, nama kendali, ARIA, fokus, 320 px, teks 200%, mendatar, kecepatan. Sebagian layar saja: `npm run uji:audit -- hari-ini,sesi` |
 | `npm run uji:tayang` | Situs yang sudah naik: terbuka, bisa dipasang, offline, pintu Google, isinya sama dengan build lokal |

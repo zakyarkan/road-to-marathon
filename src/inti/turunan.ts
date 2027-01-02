@@ -6,7 +6,7 @@ import type { CatatanGerakan, CatatanHari, CatatanMinggu, CatatanRace, CatatanTe
 import { makanPerFase, timbanganBulanan } from './makan.ts';
 import { paceAktual, tabelPace, targetHR, targetPace, zonaHR } from './pace.ts';
 import { checkpoint, splitMarathon } from './race.ts';
-import { dasbor, ringkasBulan, ringkasMinggu, TANGGAL_RACE } from './ringkasan.ts';
+import { dasbor, ringkasBulan, ringkasMinggu, streakHarian, TANGGAL_RACE } from './ringkasan.ts';
 
 export interface Catatan {
   hari: Record<string, CatatanHari | undefined>;
@@ -47,6 +47,7 @@ export function hitung(seed: Seed, c: Catatan, hariIni: string) {
   return {
     hariIni, pengaturan, zona, pace, hari, gym, riwayat, minggu,
     bulan: ringkasBulan(hari, c.hari, hariIni),
+    streak: streakHarian(hari, c.hari, hariIni),
     dasbor: dasbor(hari, seed.mingguan, c.hari, c.minggu, hariIni),
     makan: makanPerFase(seed.makan.fase, seed.mingguan, ringkasMinggu(seed.rencana, seed.mingguan, {}, hariIni), pengaturan),
     timbangan: timbanganBulanan(seed.mingguan, c.minggu, hariIni),

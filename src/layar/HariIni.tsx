@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { CatatanGym, CatatanLari, CatatanMingguan, DaftarGerakan, kePanduan, persen, PilihRabu, TargetLari, TombolSesi, UbahJadwal } from '../komponen/Hari.tsx';
+import { Kalender } from '../komponen/Kalender.tsx';
 import { Kepala } from '../komponen/Kepala.tsx';
 import { Lembar } from '../komponen/Lembar.tsx';
 import { Profil } from '../komponen/Profil.tsx';
@@ -62,14 +63,17 @@ export function HariIni({ seed, t, catatan }: PropsLayar) {
           </section>
         )}
 
-        <section className="hari-angka" aria-label="Angka utama">
-          <dl className="angka-utama">
-            <div><dt>target minggu ini {d.targetBeratMingguIni === null ? '–' : `${angkaTetap(d.targetBeratMingguIni)} kg`}</dt><dd>{d.beratTerakhir === null ? '–' : angkaTetap(d.beratTerakhir)}<small>kg</small></dd></div>
-            <div><dt>dari {d.sesiGymTotal} sesi gym</dt><dd>{d.sesiGymSelesai}</dd></div>
-            <div><dt>dari {angka(d.kmRencana, 0)} km lari</dt><dd className="lari">{angka(d.kmTahunIni, 0)}<small>km</small></dd></div>
-          </dl>
-          <p className="redup kecil di-bawah">Kepatuhan {persen(d.kepatuhan)}, target 85%. Fase {d.fase.replace(/^\d /, '')}. {kini.streak ? `${kini.streak} minggu beruntun di atas 80%. ` : ''}<a className="tautan" href={`#/rencana/mingguan/${h.minggu}`}>Catatan minggu {h.minggu}</a></p>
-        </section>
+        <div className="hari-samping">
+          <section className="hari-angka" aria-label="Angka utama">
+            <dl className="angka-utama">
+              <div><dt>target minggu ini {d.targetBeratMingguIni === null ? '–' : `${angkaTetap(d.targetBeratMingguIni)} kg`}</dt><dd>{d.beratTerakhir === null ? '–' : angkaTetap(d.beratTerakhir)}<small>kg</small></dd></div>
+              <div><dt>dari {d.sesiGymTotal} sesi gym</dt><dd>{d.sesiGymSelesai}</dd></div>
+              <div><dt>dari {angka(d.kmRencana, 0)} km lari</dt><dd className="lari">{angka(d.kmTahunIni, 0)}<small>km</small></dd></div>
+            </dl>
+            <p className="redup kecil di-bawah">Kepatuhan {persen(d.kepatuhan)}, target 85%. Fase {d.fase.replace(/^\d /, '')}. {kini.streak ? `${kini.streak} minggu beruntun di atas 80%. ` : ''}<a className="tautan" href={`#/rencana/mingguan/${h.minggu}`}>Catatan minggu {h.minggu}</a></p>
+          </section>
+          <Kalender t={t} catatan={catatan} kini={h.tanggal} />
+        </div>
 
         {nama === 'Minggu' && <section className="hari-minggu hari-refleksi" aria-labelledby="jm"><h2 className="subjudul" id="jm">Tutup minggu {h.minggu}</h2><CatatanMingguan key={h.minggu} minggu={h.minggu} isi={catatan.minggu[h.minggu] ?? {}} apa="refleksi" /></section>}
 

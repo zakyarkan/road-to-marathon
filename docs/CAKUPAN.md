@@ -51,6 +51,7 @@ Setiap blok di spreadsheet dan tempatnya di aplikasi. Nama blok saja, tanpa isin
 | **Data Strava** | 295 aktivitas, semua kolom | Progres, Riwayat Strava |
 | **Dashboard** | Angka utama | Hari ini; hitung mundur di kepala setiap halaman |
 | | Sesi hari ini dan tujuh hari ke depan | Hari ini |
+| | Kalender sebulan dan streak harian (tidak ada di spreadsheet) | Hari ini |
 | | Tabel per bulan dan fokusnya | Hari ini |
 | | Grafik | Profil setahun di Hari ini; Progres |
 

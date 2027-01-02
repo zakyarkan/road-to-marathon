@@ -6,7 +6,7 @@ import { bacaTarget, hitungGym, tahapGym, type EntriGym } from '../src/inti/gym.
 import type { HariRencana, IsiRace } from '../src/inti/jenis.ts';
 import { tabelPace, targetPace, zonaHR } from '../src/inti/pace.ts';
 import { splitMarathon } from '../src/inti/race.ts';
-import { ringkasMinggu } from '../src/inti/ringkasan.ts';
+import { ringkasMinggu, statusHari, streakHarian } from '../src/inti/ringkasan.ts';
 import { bacaDurasi, formatDurasi, hariIniJakarta, tambahHari } from '../src/inti/waktu.ts';
 
 describe('waktu', () => {
@@ -94,6 +94,29 @@ it('streak berhenti di minggu yang gagal dan kosong untuk minggu berjalan', () =
   const rencana = minggu.map((m) => ({ tanggal: m.mulai, minggu: m.minggu, jenis: 'Gym', lari: false, gym: true, km: null }) as HariRencana);
   const r = ringkasMinggu(rencana, minggu, { '2027-01-04': { gym: true } }, '2027-01-19');
   expect(r.map((x) => [x.kepatuhan, x.streak])).toEqual([[1, 1], [0, 0], [0, null]]);
+});
+
+describe('streak harian', () => {
+  // Jumat rest day, lalu gym, lari + gym, rest day, lari, gym.
+  const pola = [[0, 0], [0, 1], [1, 1], [0, 0], [1, 0], [0, 1]];
+  const rencana = pola.map(([lari, gym], i) => ({ tanggal: tambahHari('2027-01-01', i), lari: !!lari, gym: !!gym }) as HariRencana);
+  const c = { '2027-01-02': { gym: true }, '2027-01-03': { lari: true, gym: true }, '2027-01-05': { lari: true } };
+  const streak = (hari: string, catatan: Parameters<typeof streakHarian>[1] = c) => streakHarian(rencana, catatan, hari);
+  it('rest day ikut dihitung, mulai 1 Januari', () => { expect(['2026-12-31', '2027-01-01', '2027-01-02', '2027-01-04'].map((t) => streak(t))).toEqual([0, 1, 2, 4]); });
+  it('hari ini yang belum dikerjakan belum memutus, kemarin yang terlewat memutus', () => {
+    expect([streak('2027-01-06'), streak('2027-01-07')]).toEqual([5, 0]);
+    expect(['2027-01-02', '2027-01-03', '2027-01-04', '2027-01-05'].map((t) => streak(t, {}))).toEqual([1, 0, 1, 1]);
+  });
+  it('mengisi yang terlewat menyambung lagi', () => { expect(streak('2027-01-07', { ...c, '2027-01-06': { gym: true } })).toBe(6); });
+  it('baru sebagian: tidak memutus, tetapi belum selesai', () => {
+    const s = { ...c, '2027-01-03': { lari: true } };
+    expect([statusHari(rencana[2]!, s, '2027-01-04'), streak('2027-01-04', s)]).toEqual(['sebagian', 4]);
+  });
+  it('sesi tambahan di rest day tidak memutus kalau batal', () => {
+    const tambahan = { ...rencana[0]!, gym: true, gymTambahan: true };
+    expect([{}, { '2027-01-01': { gym: true } }].map((x) => statusHari(tambahan, x, '2027-01-02'))).toEqual(['istirahat', 'selesai']);
+  });
+  it('keadaan tiap hari', () => { expect(rencana.map((h) => statusHari(h, { '2027-01-02': { gym: true } }, '2027-01-05'))).toEqual(['istirahat', 'selesai', 'terlewat', 'istirahat', 'belum', 'belum']); });
 });
 
 it('split marathon berjumlah tepat sama dengan target', () => {
