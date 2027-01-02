@@ -80,7 +80,7 @@ export function Tabel({ nama, kolom, baris, kini }: { nama: string; kolom: Kolom
   );
 }
 
-export function Bagian({ judul, samping, children, id }: { judul: string; samping?: ReactNode; children: ReactNode; id?: string }) {
+export function Bagian({ judul, samping, children, id }: { judul: ReactNode; samping?: ReactNode; children: ReactNode; id?: string }) {
   const sendiri = useId();
   return (
     <section className="bagian" aria-labelledby={id ?? sendiri}>

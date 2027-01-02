@@ -15,7 +15,8 @@ Setiap blok di spreadsheet dan tempatnya di aplikasi. Nama blok saja, tanpa isin
 | **Log Gym** | Gerakan, sesi, target, alat, saran beban | Mode gym; Hari ini; lembar hari |
 | | Beban, repetisi per set, catatan ✎ | Mode gym |
 | | Hasil | Mode gym; Hari ini; riwayat gerakan |
-| | Riwayat per gerakan dan grafik beban | Gym, Riwayat |
+| | Riwayat per sesi | Gym, Riwayat |
+| | Riwayat per gerakan, grafik beban, saran berikutnya | Gym, Kamus dan lembar gerakannya |
 | **Program Gym** | Pengantar, pembagian minggu, aturan naik beban | Gym, Program |
 | | Enam tahap dan tabelnya | Gym, Program |
 | | Rabu versi gym | Gym, Program; pilihan Rabu di Hari ini dan lembar hari |

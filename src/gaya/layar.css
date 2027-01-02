@@ -107,7 +107,7 @@ progress { accent-color: var(--tinta); height: var(--j2); }
 .daftar .nama { font-weight: 500; min-width: 0; overflow-wrap: anywhere; } .daftar small { display: block; font-size: var(--huruf-sedang); font-weight: 400; color: var(--tinta-redup); } .daftar .beban { font-weight: 600; white-space: nowrap; } .daftar small.nada-waspada { color: var(--waspada); }
 .daftar > li > * > .redup:last-child { text-align: right; }
 .aktivitas-angka { text-align: right; } .aktivitas { margin: var(--j2) 0 var(--j4); }
-.gym-berikut { display: grid; gap: var(--j3); margin-bottom: var(--j5); } .isi > .kecil + .daftar { margin-top: var(--j3); }
+.gym-berikut { display: grid; gap: var(--j3); margin-bottom: var(--j5); } .riwayat-ket { margin-top: var(--j3); } .isi > .bagian + .tombol { margin-top: var(--j5); }
 
 .tabel { width: 100%; border-collapse: collapse; }
 .tabel th, .tabel td { text-align: left; font-weight: 400; vertical-align: baseline; padding: var(--j3) var(--j4) var(--j3) 0; border-top: 1px solid var(--garis); }

@@ -111,7 +111,8 @@ const ALUR = {
     }
     await p.getByRole('button', { name: 'Selesaikan sesi' }).click(); await p.waitForURL(/#\/$/);
     assert.equal(await p.getByLabel('Gym selesai').isChecked(), true); assert.equal(await jum(p, '.gerakan .hasil'), await jum(p, '.gerakan li'));
-    await p.goto(p.url().replace(/#.*/, '#/gym')); assert.match(await p.locator('.daftar').first().textContent(), /Belum ada catatan/);
+    const banyak = await jum(p, '.gerakan li'); await p.evaluate(() => { location.hash = '#/gym'; }); await p.getByText('1 sesi', { exact: true }).waitFor();
+    assert.equal(await p.locator('.bagian h2').textContent(), 'Push day, Sab, 2 Jan'); assert.equal(await jum(p, '.bagian .daftar li'), banyak); assert.match(await p.locator('.bagian .beban').first().textContent(), /× \d/);
   }],
   'tombol sesi gym: mulai, lanjutkan, selesaikan, lalu hilang setelah selesai': ['?hari=2027-01-02#/', async (p) => {
     const aksi = p.locator('.hari-aksi .tombol'); const ke = (r) => p.evaluate((x) => { location.hash = x; }, r); const centang = p.getByLabel('Gym selesai'); const banyak = await jum(p, '.gerakan li');
@@ -129,6 +130,26 @@ const ALUR = {
     assert.equal(await aksi.textContent(), 'Selesaikan sesi gym'); await aksi.click(); await tunggu(() => aksi.count(), 0); assert.equal(await centang.isChecked(), true); await tunggu(() => centang.evaluate((e) => e === document.activeElement), true);
     // Set masih bisa dibetulkan lewat daftar gerakan, tanpa diminta menyelesaikan lagi.
     await p.locator('.gerakan a').last().click(); await p.locator('.gym-selesai').waitFor(); assert.equal(await p.getByRole('button', { name: 'Selesaikan sesi' }).count(), 0); await p.locator('.gym-selesai .tombol').click(); await centang.waitFor(); assert.equal(await aksi.count(), 0);
+  }],
+  'riwayat gym hanya berisi sesi yang sudah dikerjakan, saran bebannya di kamus': ['?hari=2027-01-03#/', async (p) => {
+    const ke = (r) => p.evaluate((x) => { location.hash = x; }, r); const judul = () => p.locator('.bagian h2').allTextContents(); const cari = p.getByRole('searchbox'); const sesi = (n) => p.getByText(`${n} sesi`, { exact: true }).waitFor();
+    const saran = Object.fromEntries(await p.locator('.gerakan li').evaluateAll((l) => l.map((e) => [e.querySelector('.nama').textContent, e.querySelector('.beban').textContent])));
+    await ke('#/gym'); await p.getByText(/^Belum ada sesi gym yang selesai/).waitFor(); assert.equal(await cari.count(), 0); assert.equal(await p.getByText('Saran berikutnya').count(), 0);
+    // Sesi kemarin yang setnya tercatat tetapi lupa dicentang tetap tampil, dengan keterangannya.
+    await ke('#/gym/sesi/2027-01-02/1'); await p.getByRole('button', { name: 'Set 1 selesai' }).click(); await p.getByRole('button', { name: 'Set 2 selesai' }).waitFor(); await ke('#/gym'); await sesi(1);
+    assert.deepEqual(await judul(), ['Push day, Sab, 2 Jan']); assert.match(await p.locator('.riwayat-ket').textContent(), /^Belum dicentang selesai, 1 dari \d gerakan dicatat$/);
+    // Kamus: setiap gerakan sekali, menurut sesinya, dan sarannya sama dengan di Hari ini.
+    await ke('#/gym/kamus'); await p.getByText('46 gerakan').waitFor(); assert.deepEqual(await judul(), ['Leg day', 'Push day', 'Pull day', 'Full Body rumah', 'Gerakan pengganti']);
+    const kamus = await p.locator('.bagian .daftar li').evaluateAll((l) => l.map((e) => [e.querySelector('.nama').firstChild.textContent, e.querySelector('.beban').textContent])); assert.equal(new Set(kamus.map((k) => k[0])).size, 46);
+    assert.ok(Object.keys(saran).length > 4); for (const [n, b] of Object.entries(saran)) assert.equal(kamus.find((k) => k[0] === n)?.[1], b, n);
+    await cari.fill('push day'); assert.deepEqual(await judul(), ['Push day']);
+    // Riwayat panjang: terbaru di atas, sepuluh dulu, bisa dicari dengan nama lama maupun baru.
+    await p.goto(p.url().replace(/\?.*/, '?hari=2027-07-04&isi=uji#/gym')); await sesi(88); assert.equal((await judul()).length, 10);
+    const tanggal = await p.locator('.bagian-kepala a').evaluateAll((l) => l.map((e) => e.getAttribute('href'))); assert.deepEqual(tanggal, tanggal.toSorted().reverse());
+    await p.getByRole('button', { name: 'Tampilkan 10 lagi' }).click(); assert.equal((await judul()).length, 20);
+    await cari.fill('leg day'); assert.ok((await judul()).every((x) => x.startsWith('Leg day, '))); await cari.fill('pull-up dibantu'); const lama = await p.locator('[role=status].kecil').textContent(); await cari.fill('assisted pull-up'); assert.equal(await p.locator('[role=status].kecil').textContent(), lama); assert.ok(parseInt(lama) > 0);
+    await cari.fill('zzz'); await p.getByText(/^Tidak ada sesi yang cocok/).waitFor(); await cari.fill('');
+    await p.locator('.bagian .daftar a').first().click(); await p.locator('dialog .kamus-isi').waitFor(); await p.keyboard.press('Escape'); await p.waitForURL(/#\/gym$/); await p.locator('.bagian-kepala a').first().click(); await p.locator('dialog[open]').waitFor(); await p.waitForURL(/#\/rencana\/2027-/);
   }],
   'gym: geser pindah gerakan, tautan gerakan, alamat salah': ['?hari=2027-01-02#/gym/sesi/2027-01-02/3', async (p) => {
     await p.getByText('3/', { exact: false }).first().waitFor();

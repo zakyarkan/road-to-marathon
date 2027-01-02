@@ -10,7 +10,9 @@ export type BarisEfektif = BarisLog & { kunci: string; asalnya: string | null };
 
 export const SESI_GYM: SesiGym[] = ['Kaki', 'Dorong', 'Tarik', 'Rumah'];
 export const namaSesiGym = (s: SesiGym) => (s === 'Rumah' ? 'Full Body rumah' : istilah(`Gym ${s}`));
-const BAGIAN_GYM = new RegExp(SESI_GYM.map(namaSesiGym).join('|'));
+const BAGIAN_GYM = new RegExp([...SESI_GYM.map(namaSesiGym), 'Full Body di gym'].join('|'));
+/** "Long run 8 km + Pull day" menjadi "Pull day". Nama yang ditulis sendiri dibiarkan utuh. */
+export const bagianGym = (sesi: string) => sesi.match(BAGIAN_GYM)?.[0] ?? sesi;
 
 export function terapkan(seed: Seed, catatan: Record<string, CatatanHari | undefined>): { hari: HariEfektif[]; log: BarisEfektif[] } {
   const perTanggal = new Map<string, BarisLog[]>();

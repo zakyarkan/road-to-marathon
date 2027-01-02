@@ -12,7 +12,7 @@ body::before {
 
 /* Kartu: satu per bagian halaman. Melebar sebesar bantalannya, jadi teksnya tetap sejajar dengan judul. Di dalam lembar tidak ada kartu lagi, karena lembarnya sendiri sudah kaca. */
 .isi :is(.hari > section:not(.hari-judul, .hari-aksi), .bagian, .pekan, .gym-berikut, .isi-panduan):not(.lembar *),
-.isi > :is(.mingguan, .daftar) {
+.isi > .mingguan {
   margin-inline: calc(-1 * var(--dalam)); padding: 1.25rem var(--dalam);
   border-radius: var(--radius-kartu); background: var(--kaca); box-shadow: var(--angkat-kartu);
 }
