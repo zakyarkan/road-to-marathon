@@ -1,6 +1,7 @@
 // xlsx -> data-pribadi/seed.json. Hanya jalan di laptop; berkas masukan dan hasilnya tidak pernah masuk repo.
+// seed-spreadsheet.json sama persis dengan spreadsheet, dipakai tes rumus. seed.json sudah memuat data-pribadi/ubahan.json, kalau ada.
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import XLSX from 'xlsx';
 import { periksaSeed } from '../src/inti/kontrol.ts';
@@ -156,11 +157,36 @@ const isi = {
   kontrol: JSON.parse(readFileSync(berkas('angka-kontrol.json'), 'utf8')),
   awal, rencana, logGym, program, kamus, makan, mingguan, fokusBulan, pace, race, panduan, analisis, strava,
 };
-const seed = { versi: createHash('sha256').update(JSON.stringify(isi)).digest('hex').slice(0, 12), ...isi };
+const beriVersi = (x) => ({ versi: createHash('sha256').update(JSON.stringify(x)).digest('hex').slice(0, 12), ...x });
+function tulis(nama, seed) {
+  const hasil = periksaSeed(seed);
+  const gagal = hasil.filter((h) => !h.cocok);
+  for (const h of gagal) console.error(`TIDAK COCOK  ${h.nama}\n  harus ${h.harus}\n  dapat ${h.dapat}`);
+  if (gagal.length) { console.error(`\nekstrak berhenti: ${gagal.length} dari ${hasil.length} angka kontrol tidak cocok. ${nama} tidak ditulis.`); process.exit(1); }
+  writeFileSync(berkas(nama), JSON.stringify(seed));
+  console.log(`${nama}: ${hasil.length} dari ${hasil.length} angka kontrol cocok. Versi ${seed.versi}.`);
+}
 
-const hasil = periksaSeed(seed);
-const gagal = hasil.filter((h) => !h.cocok);
-for (const h of gagal) console.error(`TIDAK COCOK  ${h.nama}\n  harus ${h.harus}\n  dapat ${h.dapat}`);
-if (gagal.length) { console.error(`\nekstrak berhenti: ${gagal.length} dari ${hasil.length} angka kontrol tidak cocok. seed.json tidak ditulis.`); process.exit(1); }
-writeFileSync(berkas('seed.json'), JSON.stringify(seed));
-console.log(`ekstrak selesai: ${hasil.length} dari ${hasil.length} angka kontrol cocok. Versi ${seed.versi}.`);
+// ── Perubahan sesudah spreadsheet dibuat: { beratAwal, teks: [{ dari, jadi }] }
+const satuDesimal = (x) => Math.round(x * 10) / 10;
+function denganUbahan(isi, { beratAwal, teks = [] }) {
+  const baru = structuredClone(isi);
+  if (beratAwal) {
+    // Semua target bergeser sama besar, jadi laju naik per minggunya tetap seperti rencana.
+    const geser = beratAwal - isi.awal.mingguan['00'].berat;
+    baru.awal.mingguan['00'].berat = beratAwal;
+    for (const m of baru.mingguan) m.targetBerat = satuDesimal(m.targetBerat + geser);
+    const k = baru.kontrol;
+    Object.assign(k, { beratAwal: satuDesimal(k.beratAwal + geser), beratAkhir: satuDesimal(k.beratAkhir + geser), jumlahTargetBerat: satuDesimal(k.jumlahTargetBerat + geser * isi.mingguan.length) });
+  }
+  for (const { dari, jadi } of teks) {
+    let kena = 0;
+    const ganti = (x) => { for (const [k, v] of Object.entries(x)) if (typeof v === 'string') { if (v.includes(dari)) { kena++; x[k] = v.replace(dari, () => jadi); } } else if (v && typeof v === 'object') ganti(v); };
+    ganti(baru);
+    if (kena !== 1) throw new Error(`ubahan.json: teks "${dari.slice(0, 30)}…" ditemukan ${kena} kali, seharusnya sekali`);
+  }
+  return baru;
+}
+
+tulis('seed-spreadsheet.json', beriVersi(isi));
+tulis('seed.json', beriVersi(existsSync(berkas('ubahan.json')) ? denganUbahan(isi, JSON.parse(readFileSync(berkas('ubahan.json'), 'utf8'))) : isi));

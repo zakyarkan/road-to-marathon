@@ -29,8 +29,7 @@ const EMAIL = /[a-z0-9._%+-]+@(?:gmail|googlemail|yahoo|ymail|outlook|hotmail|li
 const NAMA_TERLARANG = /(^|\/)data-pribadi\/|\.xlsx$|(^|\/)seed[^/]*\.json$|(^|\/)uji-rumus\.json$/i;
 
 const teksSeed = new Set();
-const fileSeed = join(akar, 'data-pribadi', 'seed.json');
-if (existsSync(fileSeed)) {
+for (const fileSeed of ['seed.json', 'seed-spreadsheet.json'].map((n) => join(akar, 'data-pribadi', n)).filter(existsSync)) {
   const jalan = (x) => {
     if (typeof x === 'string') {
       for (const t of [x, ...x.split('\n')]) if (t.trim().length >= BATAS) teksSeed.add(t.trim());

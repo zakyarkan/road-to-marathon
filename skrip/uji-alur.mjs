@@ -23,6 +23,14 @@ const fokus = (p) => p.evaluate(() => document.activeElement?.textContent?.trim(
 /** Sentuhan baru terasa di bingkai berikutnya, jadi nilainya ditunggu sebentar. */
 async function tunggu(f, harap) { let n; for (let i = 0; i < 40; i++) { if ((n = await f()) === harap) return; await new Promise((r) => setTimeout(r, 25)); } assert.equal(n, harap); }
 
+/** Selisih warna terbesar (0–255) antara dua foto. Foto layar yang sama persis pun kadang berselisih 1–2 tingkat, jadi "sama" berarti paling banyak 4. */
+const selisih = (p, a, b) => p.evaluate(async (dua) => {
+  const [x, y] = await Promise.all(dua.map(async (t) => { const i = await createImageBitmap(new Blob([Uint8Array.from(atob(t), (c) => c.charCodeAt(0))])); const c = new OffscreenCanvas(i.width, i.height).getContext('2d'); c.drawImage(i, 0, 0); return c.getImageData(0, 0, i.width, i.height).data; }));
+  if (x.length !== y.length) return 255; let m = 0; for (let i = 0; i < x.length; i++) m = Math.max(m, Math.abs(x[i] - y[i])); return m;
+}, [a, b]);
+const samaGambar = async (p, a, b, apa) => { const n = await selisih(p, a, b); assert.ok(n <= 4, `${apa}: berselisih ${n}`); };
+const bedaGambar = async (p, a, b, apa) => { const n = await selisih(p, a, b); assert.ok(n > 40, `${apa}: hanya berselisih ${n}`); };
+
 /** Satu jari sungguhan lewat protokol browser, jadi touch-action dan pembatalan ikut teruji. */
 async function jariDi(p) {
   const c = await p.context().newCDPSession(p); const kirim = (type, t) => c.send('Input.dispatchTouchEvent', { type, touchPoints: t });
@@ -141,10 +149,10 @@ const ALUR = {
     const teks = () => p.locator('.barbel p').innerText().then((t) => t.replace(/\s+/g, ' ')); const kanvas = p.locator('.barbel canvas'); const bingkai = () => kanvas.evaluate((e) => Number(e.dataset.bingkai));
     const diam = async () => { for (let a = -1, b; (b = await bingkai()) !== a; a = b) await p.waitForTimeout(150); }; const gambar = () => p.locator('.barbel-kanvas').screenshot().then((b) => b.toString('base64')); const tambah = p.getByRole('button', { name: 'Tambah beban' });
     await kanvas.waitFor(); await diam(); assert.equal(await teks(), 'Tiap sisi Tanpa plate'); const kosong = await gambar();
-    for (let i = 0; i < 9; i++) await tambah.click(); assert.equal(await teks(), 'Tiap sisi 10 + 1,25 kg'); await diam(); const isi = await gambar(); assert.notEqual(isi, kosong);
+    for (let i = 0; i < 9; i++) await tambah.click(); assert.equal(await teks(), 'Tiap sisi 10 + 1,25 kg'); await diam(); const isi = await gambar(); await bedaGambar(p, isi, kosong, 'plate tidak muncul');
     const n = await bingkai(); await p.waitForTimeout(500); assert.equal(await bingkai(), n, 'masih menggambar padahal diam');
     // Ditekan cepat bolak-balik: piring yang sedang keluar dan masuk harus berakhir di susunan yang sama.
-    for (let i = 0; i < 4; i++) { await tambah.click({ delay: 0 }); await p.getByRole('button', { name: 'Kurangi beban' }).click({ delay: 0 }); } await diam(); assert.equal(await gambar(), isi);
+    for (let i = 0; i < 4; i++) { await tambah.click({ delay: 0 }); await p.getByRole('button', { name: 'Kurangi beban' }).click({ delay: 0 }); } await diam(); await samaGambar(p, await gambar(), isi, 'susunan plate berubah');
     // Ukurannya tidak berubah saat istirahat, dan bebannya tetap terlihat.
     const kotak = () => kanvas.evaluate((e) => [e.clientWidth, e.clientHeight].join('x')); const k = await kotak(); await p.getByRole('button', { name: 'Set 1 selesai' }).click(); await p.getByRole('timer').waitFor(); assert.equal(await kotak(), k); assert.equal(await teks(), 'Tiap sisi 10 + 1,25 kg'); await p.getByRole('button', { name: 'Lewati' }).click(); assert.equal(await kotak(), k);
     await p.getByRole('button', { name: 'Berikutnya' }).click(); await p.getByLabel('Gerakan 2 dari').waitFor(); await kanvas.waitFor(); assert.equal(await jum(p, 'canvas'), 1); assert.equal(await teks(), 'Tiap sisi 2,5 kg');
@@ -166,8 +174,8 @@ const ALUR = {
     const diam = async () => { for (let a = -1, b; (b = await bingkai()) !== a; a = b) await p.waitForTimeout(150); }; const gambar = () => p.locator('.peraga-kanvas').screenshot().then((b) => b.toString('base64'));
     assert.match(await p.locator('.peraga figcaption').innerText(), /^Bekerja: paha depan, bokong\s+Membantu: paha dalam, hamstring$/); await maju('tidak bergerak');
     await p.getByRole('button', { name: 'Jeda gerakan' }).click(); await diam(); const depan = await gambar(); const n = await bingkai(); await p.waitForTimeout(400); assert.equal(await bingkai(), n, 'masih menggambar padahal dijeda');
-    await p.getByRole('button', { name: /^Putar badan/ }).click(); await maju('tidak berputar'); await diam(); const samping = await gambar(); assert.notEqual(samping, depan); assert.equal(await p.getByRole('button', { name: 'Jalankan gerakan' }).count(), 1);
-    const k = await p.locator('.peraga-kanvas').boundingBox(); await p.mouse.move(k.x + 100, k.y + 100); await p.mouse.down(); await p.mouse.move(k.x + 220, k.y + 104, { steps: 4 }); await p.mouse.up(); await diam(); assert.notEqual(await gambar(), samping);
+    await p.getByRole('button', { name: /^Putar badan/ }).click(); await maju('tidak berputar'); await diam(); const samping = await gambar(); await bedaGambar(p, samping, depan, 'badan tidak berputar'); assert.equal(await p.getByRole('button', { name: 'Jalankan gerakan' }).count(), 1);
+    const k = await p.locator('.peraga-kanvas').boundingBox(); await p.mouse.move(k.x + 100, k.y + 100); await p.mouse.down(); await p.mouse.move(k.x + 220, k.y + 104, { steps: 4 }); await p.mouse.up(); await diam(); await bedaGambar(p, await gambar(), samping, 'badan tidak ikut digeser');
     await p.getByRole('button', { name: 'Jalankan gerakan' }).click(); await maju('tidak jalan lagi'); await kanvas.evaluate((e) => { window.lama = e; });
     await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('dialog')); const a = await p.evaluate(() => window.lama.dataset.bingkai); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => window.lama.dataset.bingkai), a, 'masih menggambar setelah ditutup');
   }],

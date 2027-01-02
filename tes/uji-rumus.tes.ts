@@ -1,4 +1,4 @@
-// Membandingkan SEMUA nilai di data-pribadi/uji-rumus.json. Di CI berkasnya tidak ada, jadi tes ini dilewati.
+// Membandingkan SEMUA nilai di data-pribadi/uji-rumus.json dengan rencana yang sama persis dengan spreadsheet. Di CI berkasnya tidak ada, jadi tes ini dilewati.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { CatatanGerakan, CatatanHari, CatatanMinggu, Seed } from '../src/inti/jenis.ts';
@@ -11,12 +11,12 @@ import { dasbor, ringkasBulan, ringkasMinggu, TANGGAL_RACE } from '../src/inti/r
 import { bacaDurasi } from '../src/inti/waktu.ts';
 
 const data = (n: string) => new URL(`../data-pribadi/${n}`, import.meta.url);
-const ada = existsSync(data('uji-rumus.json')) && existsSync(data('seed.json'));
+const ada = existsSync(data('uji-rumus.json')) && existsSync(data('seed-spreadsheet.json'));
 if (!ada) console.warn('uji-rumus dilewati: data-pribadi/ tidak ada di mesin ini.');
 
 describe.skipIf(!ada)('uji-rumus.json', () => {
   if (!ada) return;
-  const seed = JSON.parse(readFileSync(data('seed.json'), 'utf8')) as Seed;
+  const seed = JSON.parse(readFileSync(data('seed-spreadsheet.json'), 'utf8')) as Seed;
   const { masukan: m, harapan } = JSON.parse(readFileSync(data('uji-rumus.json'), 'utf8'));
   const hariIni: string = m.hariIni;
   const c: Record<string, CatatanHari> = Object.fromEntries(Object.entries<CatatanHari & { durasiMenit?: number }>(m.harian)
