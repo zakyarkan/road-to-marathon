@@ -44,6 +44,8 @@ export function bacaTarget(target: string): { set: number; rep: number; satuan: 
   };
 }
 export const repTerisi = (c: CatatanGerakan | undefined) => (c?.rep ?? []).filter((r): r is number => typeof r === 'number');
+/** Semua set sudah terisi, berapa pun rep-nya. */
+export const setLengkap = (target: string, c: CatatanGerakan | undefined) => repTerisi(c).length >= bacaTarget(target).set;
 export function tercapai(target: string, c: CatatanGerakan | undefined): boolean {
   const t = bacaTarget(target);
   return repTerisi(c).filter((r) => r >= t.rep).length >= t.set;

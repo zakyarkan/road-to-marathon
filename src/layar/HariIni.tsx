@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CatatanGym, CatatanLari, CatatanMingguan, DaftarGerakan, kePanduan, persen, PilihRabu, TargetLari, UbahJadwal } from '../komponen/Hari.tsx';
+import { CatatanGym, CatatanLari, CatatanMingguan, DaftarGerakan, kePanduan, persen, PilihRabu, TargetLari, TombolSesi, UbahJadwal } from '../komponen/Hari.tsx';
 import { Kepala } from '../komponen/Kepala.tsx';
 import { Lembar } from '../komponen/Lembar.tsx';
 import { Profil } from '../komponen/Profil.tsx';
@@ -57,7 +57,7 @@ export function HariIni({ seed, t, catatan }: PropsLayar) {
 
         {h.gym && (
           <section className="hari-aksi" aria-label="Sesi gym">
-            <a className="tombol" href={`#/gym/sesi/${h.tanggal}`}>{gerakan.some((g) => g.catatan?.rep) ? 'Lanjutkan sesi gym' : 'Mulai sesi gym'}</a>
+            <TombolSesi tanggal={h.tanggal} gerakan={gerakan} selesai={!!isi.gym} />
             <CatatanGym key={h.tanggal} h={h} isi={isi} seed={seed} />
           </section>
         )}

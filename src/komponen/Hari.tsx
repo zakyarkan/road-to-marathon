@@ -3,7 +3,7 @@ import { idHari, idMinggu, type Perubahan } from '../data/bentuk.ts';
 import { simpan, simpanBanyak } from '../data/gudang.ts';
 import { angka } from '../inti/angka.ts';
 import { KALIMAT, nadaEvaluasi } from '../inti/evaluasi.ts';
-import { repTerisi, slug } from '../inti/gym.ts';
+import { repTerisi, setLengkap, slug } from '../inti/gym.ts';
 import { istilah } from '../inti/istilah.ts';
 import { namaSesiGym, SESI_GYM } from '../inti/jadwal.ts';
 import type { CatatanHari, CatatanMinggu, Seed, SesiGym } from '../inti/jenis.ts';
@@ -81,6 +81,18 @@ export function CatatanGym({ h, isi, seed }: { h: HariLengkap; isi: CatatanHari;
       {!h.lari && <Evaluasi h={h} seed={seed} />}
     </>
   );
+}
+
+/** Hilang begitu "Gym selesai" dicentang. Sesudah itu set dibetulkan lewat daftar gerakan. */
+export function TombolSesi({ tanggal, gerakan, selesai }: { tanggal: string; gerakan: GerakanLengkap[]; selesai: boolean }) {
+  if (selesai) return null;
+  if (gerakan.length && gerakan.every((g) => setLengkap(g.target, g.catatan)))
+    return <button type="button" className="tombol" onClick={(e) => {
+      const wadah = e.currentTarget.parentElement; simpan(idHari(tanggal), ['gym'], true);
+      // Tombolnya hilang, jadi fokus keyboard pindah ke centang atau sesi berikutnya.
+      requestAnimationFrame(() => wadah?.querySelector<HTMLElement>('input, a')?.focus());
+    }}>Selesaikan sesi gym</button>;
+  return <a className="tombol" href={`#/gym/sesi/${tanggal}`}>{gerakan.some((g) => g.catatan?.rep) ? 'Lanjutkan sesi gym' : 'Mulai sesi gym'}</a>;
 }
 
 export function PilihRabu({ h, isi, seed }: { h: HariLengkap; isi: CatatanHari; seed: Seed }) {

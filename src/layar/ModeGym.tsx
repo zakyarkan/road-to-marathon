@@ -12,7 +12,7 @@ import { StatusSinkron } from '../komponen/Kepala.tsx';
 import { Lembar } from '../komponen/Lembar.tsx';
 import { Peraga } from '../komponen/Peraga.tsx';
 import { angka } from '../inti/angka.ts';
-import { bacaTarget, BARBEL, BEBAN, jedaBawaan, repTerisi } from '../inti/gym.ts';
+import { bacaTarget, BARBEL, BEBAN, jedaBawaan, repTerisi, setLengkap } from '../inti/gym.ts';
 import { istilah } from '../inti/istilah.ts';
 import type { GerakanLengkap } from '../inti/turunan.ts';
 import { formatPace, tanggalPendek } from '../inti/waktu.ts';
@@ -48,10 +48,9 @@ function useLayarMenyala() {
   }, []);
 }
 
-const jumlahSet = (g: GerakanLengkap) => repTerisi(g.catatan).length;
-const beres = (g: GerakanLengkap) => jumlahSet(g) >= bacaTarget(g.target).set;
+const beres = (g: GerakanLengkap) => setLengkap(g.target, g.catatan);
 
-export function ModeGym({ seed, t, tanggal, mulai }: PropsLayar & { tanggal: string; mulai: number | null }) {
+export function ModeGym({ seed, t, catatan, tanggal, mulai }: PropsLayar & { tanggal: string; mulai: number | null }) {
   const daftar = t.gym.get(tanggal)!;
   const id = idHari(tanggal);
   const hariIni = tanggal === t.hariIni;
@@ -164,7 +163,7 @@ export function ModeGym({ seed, t, tanggal, mulai }: PropsLayar & { tanggal: str
           <li key={x.kunci}>
             <button type="button" aria-current={k === posisi ? 'step' : undefined} onClick={() => pindah(k)}>
               <strong>{istilah(x.gerakan)}</strong><span>{beres(x) ? <><Ikon nama="cek" ukuran={20} /><span className="sr">Selesai</span></> : teksBeban(x.saran)}</span>
-              <span className="redup kecil">{jumlahSet(x) ? teksHasil(x.catatan) : teksTarget(x.target)}</span>
+              <span className="redup kecil">{repTerisi(x.catatan).length ? teksHasil(x.catatan) : teksTarget(x.target)}</span>
             </button>
           </li>
         ))}
@@ -213,7 +212,7 @@ export function ModeGym({ seed, t, tanggal, mulai }: PropsLayar & { tanggal: str
             <p className="redup">{g.hasil}</p>
             {berikut !== undefined
               ? <button type="button" className="tombol" onClick={() => pindah(berikut)}>Lanjut: {istilah(daftar[berikut]!.gerakan)}</button>
-              : <button type="button" className="tombol" onClick={akhiri}>Selesaikan sesi</button>}
+              : <button type="button" className="tombol" onClick={akhiri}>{catatan.hari[tanggal]?.gym ? 'Selesai' : 'Selesaikan sesi'}</button>}
           </div>
         ) : (
           <>

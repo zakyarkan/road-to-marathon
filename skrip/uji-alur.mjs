@@ -113,6 +113,23 @@ const ALUR = {
     assert.equal(await p.getByLabel('Gym selesai').isChecked(), true); assert.equal(await jum(p, '.gerakan .hasil'), await jum(p, '.gerakan li'));
     await p.goto(p.url().replace(/#.*/, '#/gym')); assert.match(await p.locator('.daftar').first().textContent(), /Belum ada catatan/);
   }],
+  'tombol sesi gym: mulai, lanjutkan, selesaikan, lalu hilang setelah selesai': ['?hari=2027-01-02#/', async (p) => {
+    const aksi = p.locator('.hari-aksi .tombol'); const ke = (r) => p.evaluate((x) => { location.hash = x; }, r); const centang = p.getByLabel('Gym selesai'); const banyak = await jum(p, '.gerakan li');
+    assert.equal(await aksi.textContent(), 'Mulai sesi gym'); await aksi.click(); await p.getByRole('button', { name: 'Set 1 selesai' }).click(); await p.getByRole('timer').waitFor(); await ke('#/'); await centang.waitFor();
+    assert.equal(await aksi.textContent(), 'Lanjutkan sesi gym');
+    // Selesai sebelum semua set terisi: tombolnya hilang, dan tab Gym menawarkan sesi berikutnya.
+    await centang.check(); await tunggu(() => aksi.count(), 0); await ke('#/gym'); const berikut = p.locator('.gym-berikut'); await berikut.waitFor(); assert.doesNotMatch(await berikut.textContent(), /Hari ini|Lanjutkan/);
+    await ke('#/'); await centang.uncheck(); assert.equal(await aksi.textContent(), 'Lanjutkan sesi gym');
+    // Semua set terisi, tetapi mode gym ditutup lewat tanda silang.
+    for (let i = 0; i < banyak; i++) {
+      await ke('#/'); await p.locator('.gerakan a').nth(i).click(); await p.getByLabel(`Gerakan ${i + 1} dari`).waitFor(); const set = p.getByRole('button', { name: /^Set \d selesai$/ }); const lewati = p.getByRole('button', { name: 'Lewati' });
+      for (let n = 0; n < 6 && !(await p.getByText('Gerakan selesai. Istirahat').or(p.locator('.gym-selesai')).count()); n++) { if (await lewati.count()) await lewati.click(); await set.click(); await p.getByRole('timer').or(p.locator('.gym-selesai')).first().waitFor(); }
+    }
+    await p.getByRole('button', { name: 'Selesaikan sesi' }).waitFor(); await ke('#/gym'); assert.match(await berikut.textContent(), /Hari ini.*Selesaikan sesi gym/); await ke('#/'); assert.equal(await jum(p, '.gerakan .hasil'), banyak);
+    assert.equal(await aksi.textContent(), 'Selesaikan sesi gym'); await aksi.click(); await tunggu(() => aksi.count(), 0); assert.equal(await centang.isChecked(), true); await tunggu(() => centang.evaluate((e) => e === document.activeElement), true);
+    // Set masih bisa dibetulkan lewat daftar gerakan, tanpa diminta menyelesaikan lagi.
+    await p.locator('.gerakan a').last().click(); await p.locator('.gym-selesai').waitFor(); assert.equal(await p.getByRole('button', { name: 'Selesaikan sesi' }).count(), 0); await p.locator('.gym-selesai .tombol').click(); await centang.waitFor(); assert.equal(await aksi.count(), 0);
+  }],
   'gym: geser pindah gerakan, tautan gerakan, alamat salah': ['?hari=2027-01-02#/gym/sesi/2027-01-02/3', async (p) => {
     await p.getByText('3/', { exact: false }).first().waitFor();
     const geser = (dari, ke) => p.evaluate(([a, b]) => { const e = document.querySelector('.gym-isi'); const t = (x) => new Touch({ identifier: 1, target: e, clientX: x, clientY: 200 }); e.dispatchEvent(new TouchEvent('touchstart', { touches: [t(a)], changedTouches: [t(a)], bubbles: true })); e.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [t(b)], bubbles: true })); }, [dari, ke]);

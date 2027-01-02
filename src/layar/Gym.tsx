@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { pergi } from '../data/rute.ts';
 import { DetailGerakan } from '../komponen/DetailGerakan.tsx';
-import { teksBeban, teksHasil, teksTarget } from '../komponen/Hari.tsx';
+import { teksBeban, teksHasil, teksTarget, TombolSesi } from '../komponen/Hari.tsx';
 import { Kepala } from '../komponen/Kepala.tsx';
 import { Lembar } from '../komponen/Lembar.tsx';
 import { Bagian, Cari, cocok, Kosong, Subnav, Tabel } from '../komponen/Umum.tsx';
@@ -15,7 +15,7 @@ import type { PropsLayar } from './HariIni.tsx';
 
 const TUJUAN: [string, string][] = [['#/gym', 'Riwayat'], ['#/gym/program', 'Program'], ['#/gym/kamus', 'Kamus']];
 
-export function Gym({ seed, t, rute }: PropsLayar & { rute: string[] }) {
+export function Gym({ seed, t, catatan, rute }: PropsLayar & { rute: string[] }) {
   const bagian = rute[1] === 'program' ? 'program' : rute[1] === 'kamus' ? 'kamus' : 'riwayat';
   const dasar = bagian === 'kamus' ? '/gym/kamus' : '/gym';
   const s = bagian === 'kamus' ? rute[2] : rute[1] === 'gerakan' ? rute[2] : undefined;
@@ -26,15 +26,15 @@ export function Gym({ seed, t, rute }: PropsLayar & { rute: string[] }) {
       <Kepala t={t} />
       <h1 className="judul-halaman" tabIndex={-1}>Gym</h1>
       <Subnav nama="Bagian gym" tujuan={TUJUAN} aktif={bagian === 'riwayat' ? '#/gym' : `#/gym/${bagian}`} />
-      {bagian === 'riwayat' ? <Riwayat seed={seed} t={t} /> : bagian === 'program' ? <Program seed={seed} t={t} /> : <Kamus seed={seed} />}
+      {bagian === 'riwayat' ? <Riwayat t={t} catatan={catatan} /> : bagian === 'program' ? <Program seed={seed} t={t} /> : <Kamus seed={seed} />}
       {nama && <Lembar kunci={nama} judul={istilah(nama)} atas={kamus?.otot} tutup={() => pergi(dasar)}><DetailGerakan key={nama} nama={nama} kamus={kamus} t={t} /></Lembar>}
     </>
   );
 }
 
-function Riwayat({ t }: Pick<PropsLayar, 'seed' | 't'>) {
+function Riwayat({ t, catatan }: Pick<PropsLayar, 't' | 'catatan'>) {
   const [cari, setCari] = useState('');
-  const sesi = [...t.gym].find(([tanggal, g]) => tanggal >= t.hariIni && g.some((x) => !catatanTerisi(x.catatan)));
+  const sesi = [...t.gym].find(([tanggal]) => tanggal >= t.hariIni && !catatan.hari[tanggal]?.gym);
   const hari = sesi && t.hari.find((h) => h.tanggal === sesi[0]);
   const kelompok = useMemo(() => SESI_GYM.map((s) => ({ s, gerakan: [...t.riwayat].filter(([, r]) => r.some((g) => g.sesi === s)).filter(([, r]) => r[0]!.sesi === s) })), [t.riwayat]);
   const ada = kelompok.map((k) => ({ ...k, gerakan: k.gerakan.filter(([n]) => !cari || cocok(cari, n, istilah(n))) })).filter((k) => k.gerakan.length);
@@ -43,7 +43,7 @@ function Riwayat({ t }: Pick<PropsLayar, 'seed' | 't'>) {
       {hari && (
         <section className="gym-berikut" aria-label="Sesi berikutnya">
           <div><p className="redup">{hari.tanggal === t.hariIni ? 'Hari ini' : tanggalPendek(hari.tanggal)}</p><p className="subjudul">{hari.sesi}</p></div>
-          <a className="tombol" href={`#/gym/sesi/${hari.tanggal}`}>{sesi[1].some((g) => g.catatan?.rep) ? 'Lanjutkan sesi gym' : 'Mulai sesi gym'}</a>
+          <TombolSesi tanggal={hari.tanggal} gerakan={sesi[1]} selesai={false} />
         </section>
       )}
       <div className="saringan"><Cari label="Cari gerakan" nilai={cari} ubah={setCari} /></div>
